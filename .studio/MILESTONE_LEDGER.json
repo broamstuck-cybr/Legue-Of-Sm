@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "Filtered sunlight persists without shafts. Independent visual/behavior review, 89 tests, 75 High plus 7 phone clocks, lens and state retained, 1,523-step victory with 106 HP and two R. Intentionally not pixel-identical. Added shadow cost, not a speedup or a complete anti-aliasing fix.",
-      "next": "Address the first-fight hitch on compact 512 atlases without moving a full gallery of enemies into every low-memory lobby."
+      "evidence": "Five native worker scenarios incl. forced creation refusal, exact same-browser static uploads through wave 3 and retry. High 75 + Smooth 27 + phone Balanced 7 + compact Auto 7 raw, metadata and battle history unchanged. Minor HUD raster differences. Median worst reinforcement callback fell about 250 ms, with a slower startup proxy. No sustained FPS, physical phone, RAM or VRAM claim.",
+      "next": "Check real basic-combo support-foot travel; compare visible heel-to-toe transfer with unchanged input, contact, timing and earned-action behavior."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,80 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-08-compact-reinforcements",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The compact encounter hitch improved, but steady frame timing did not. Preserve the existing six-axis assessment.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Stage one fiend for 512 starts; build later opponents only when the player starts a match.",
+      "packageSha256": "7259a293d48b47188894f09790d7a93b0d9e9f0a3fe622ac434ac1ba1efda252",
+      "control": "cccbbfbf9434f07492b44fe3dc014df639458154bc3939a5ea5038dd9b0ef74b",
+      "tests": 94,
+      "packageBytes": [
+        8242335,
+        8135760
+      ],
+      "timing": {
+        "profile": "Smooth 512, 1280×720 viewport, 972×548 internal, native Intel WebGL 2. A/C/C/A/C/A, medians of three runs each.",
+        "firstPositiveCallbackMs": [
+          [
+            3607.8,
+            3598.2,
+            3547.1
+          ],
+          [
+            3646.1,
+            3682.6,
+            3903
+          ]
+        ],
+        "medianCallbackMs": [
+          3598.2,
+          3682.6
+        ],
+        "startupDeltaMs": 84.4,
+        "startupDeltaPct": 2.35,
+        "openingMaximumMs": [
+          133.3,
+          66.6
+        ],
+        "reinforcementMaximumMs": [
+          300.1,
+          49.9
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "lobbyFPS": [
+          35.64,
+          35.72
+        ],
+        "battleFPS": [
+          39.68,
+          39.9
+        ],
+        "medianCoarseJsMB": [
+          103,
+          116
+        ]
+      },
+      "payload": {
+        "earlyCpuDonorBytes": 1821800,
+        "sharedIndexBytesSaved": 297168,
+        "laterWorkerTransfers": 5762064,
+        "scenarios": 5,
+        "orderedStartupUploads": 16,
+        "orderedOpponentUploads": 10
+      },
+      "evidence": "Five native worker scenarios incl. forced creation refusal, exact same-browser static uploads through wave 3 and retry. High 75 + Smooth 27 + phone Balanced 7 + compact Auto 7 raw, metadata and battle history unchanged. Minor HUD raster differences. Median worst reinforcement callback fell about 250 ms, with a slower startup proxy. No sustained FPS, physical phone, RAM or VRAM claim.",
+      "next": "Check real basic-combo support-foot travel; compare visible heel-to-toe transfer with unchanged input, contact, timing and earned-action behavior."
+    },
     {
       "id": "render-07-cutout-sun",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

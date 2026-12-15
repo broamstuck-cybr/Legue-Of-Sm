@@ -3,7 +3,7 @@ import {Renderer,makeMaps,presets} from './render.js';
 import {Sanctuary} from './world.js';
 import {Fighters} from './character.js';
 import {Combat,artTiming} from './combat.js';
-import {primeOpponents} from './prime.js';
+import {primeOpponents,queueReinforcements} from './prime.js';
 import {Effects,impactProfile} from './effects.js';
 import {Soundtrack} from './audio.js';
 import {Camera,entrance,YAW,focusPortrait} from './camera.js';
@@ -49,9 +49,10 @@ class Game {
     const p=this.prefs;
     const size=p.quality==='Smooth'||(p.quality==='Auto'&&((navigator.deviceMemory||8)<4||innerWidth<590))?512:1024;
     const maps=makeMaps(size);
-    this.world=new Sanctuary();this.figures=new Fighters();
+    this.world=new Sanctuary();this.figures=new Fighters(size===512);
     loader.textContent='Đang khắc vân đá…';
-    const materialMaps=size===1024?await primeOpponents(maps,this.figures):await maps;
+    const materialMaps=await primeOpponents(maps,this.figures);
+    this.reservePending=this.figures.compact;
     const r=this.renderer=new Renderer(host,materialMaps,p);
     r.onStatus=message=>{if(message)this.ui.toast(message)};
     loader.textContent='Đang thắp đèn…';
@@ -76,7 +77,7 @@ class Game {
       if(document.hidden){blur();this.audio.ctx?.suspend().catch(()=>{})}
       this.last=0;
     });
-    window.addEventListener('pagehide',e=>{if(!e.persisted)this.audio.destroy()});
+    window.addEventListener('pagehide',e=>{if(!e.persisted){this.stopReserve?.();this.audio.destroy()}});
     let start=0,frames=0,inPanel=false;
     const tick=stamp=>{
       try{
@@ -171,6 +172,10 @@ class Game {
     if(!skip)this.play('return');
   }
   startBattle(){
+    if(this.reservePending){
+      this.reservePending=false;
+      this.stopReserve=queueReinforcements(this.figures);
+    }
     this.change('battle');this.camera.reset();this.effects.clear();
     this.ui.toast(''); // A quick retry must not inherit the previous guard hint.
     this.showcase=false;this.cast=null;

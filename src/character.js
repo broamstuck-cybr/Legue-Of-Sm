@@ -1,5 +1,5 @@
 import {V,M,loc,frame,sin,cos,PI,clamp,max,min,abs,lerp,mul} from './math.js';
-import {Mesh,CLOTH,BROCADE,stroke,UP} from './mesh.js';
+import {Mesh,STRIDE,CLOTH,BROCADE,stroke,UP} from './mesh.js';
 import {outfit,azure,deepBlue,crimson} from './wardrobe.js';
 import {pose} from './pose.js';
 import {dress,heroPalette} from './atelier.js';
@@ -32,7 +32,7 @@ function brushSilk(g){
     }
   }
 }
-function model(kind,id){
+export function model(kind,id){
   const offset=id*32,g=new Mesh(kind+':'+id);
   outfit(g,kind,offset);brushSilk(g);
   if(kind==='hero'||kind==='ronin'){g.bone=offset+3;sculptFace(g,kind,browTransfer)}
@@ -136,15 +136,32 @@ class Tail {
     }
   }
 }
+// The fiends share a rigid mesh; only the 32-matrix palette slice differs.
+// On compact starts retain one body until its siblings actually enter.
+function repeatFiend(first,id){
+  const m=new Mesh('fiend:'+id),vertices=first.data.vertices.slice();
+  for(let i=3;i<vertices.length;i+=STRIDE)vertices[i]+=(id-1)*32;
+  m.data={vertices,indices:first.data.indices};
+  return m;
+}
 export class Fighters {
-  constructor(){
+  constructor(compact=false){
+    this.compact=compact;
     this.models=new Map();this.fibers=new Mesh('moving scarf silk',true);this.multiple=new WeakMap();
     this.get('hero',0);
   }
   get(kind,id){
     const key=kind+':'+id;
-    if(!this.models.has(key))this.models.set(key,model(kind,id));
+    if(!this.models.has(key)){
+      const first=this.compact&&kind==='fiend'&&id>1&&this.models.get('fiend:1');
+      this.models.set(key,first?repeatFiend(first,id):model(kind,id));
+    }
     return this.models.get(key);
+  }
+  retain(name,vertices,indices){
+    if(this.models.has(name))return; // the synchronous fallback won the race
+    const m=new Mesh(name);m.data={vertices,indices};
+    this.models.set(name,m);
   }
   update(actors,buffer,t,dt,lobby,baseYaw=-.19){
     const components=[];this.fibers.reset();
