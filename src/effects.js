@@ -10,12 +10,14 @@ const SWEEP_LIMIT=16, MOTES=256, TRAIL_SAMPLES=18, TRAIL_LIFE=.123;
 const boundary=.016; // high enough to clear the raised bronze inlay on the shrine
 const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z);
 
-// A fast, unguarded cut should pick out individual planes of armor. The
-// visual class does not affect the hit event, camera, audio or simulation.
+// Keep the launcher's contact on the armor, not across both bodies.
+// The light flag selects a localized material response, not damage class:
+// W still has its heavy spark, sweep, hitstop, sound and camera pulse.
 export function impactProfile(e,time){
-  const light=e.type==='hit'&&!e.guarded&&!e.heavy&&
-    (e.move==='attack1'||e.move==='attack2'||e.move==='air1');
-  return {time,strength:e.guarded?.38:1,light};
+  const cut=!e.heavy&&(e.move==='attack1'||e.move==='attack2'||e.move==='air1');
+  const launcher=!!e.heavy&&e.move==='w';
+  const light=e.type==='hit'&&!e.guarded&&(cut||launcher);
+  return {time,strength:e.guarded?.38:1,light,launcher:light&&launcher};
 }
 
 // Keep bounded, reusing entries on the next event. A stopped clock never advances a pool.

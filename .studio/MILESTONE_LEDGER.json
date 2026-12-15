@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "10 emulated coarse-pointer profiles: 320×568, 375×667, 540×320, 568×320 and 740×360; root text at 150% DPR 1 and 125% DPR 2; measured asymmetric safe insets. Joystick movement/release, held attack, Q and paired touches, modal close/return all passed. Every final reported action target at least 44 CSS pixels. The last pause-only correction was separately retested on the five relevant landscape cases, all 35 raw canvas frames unchanged. Three additional actual full 150% landscape header replays reached 1,523 steps, two R and 106 HP.",
-      "next": "Check the measured slow frames when a held-attack loss returns to the next match. Verify live mobile controls, settings and keyboard return with unchanged action and camera timing."
+      "evidence": "Thăng Vân keeps the heavy impact. Five native 85-tick pairs: High and Ultra landed contact, High survivor and real miss, 375 Balanced reduced-motion keyboard. 83 additional High controls including guard, second launch and two earned ultimates. 1,523 ticks, 106 HP, 34 input commands and the same duel digest. Separate production High and touch runs retain simulation, contacts and controls. Sparse non-impact residuals remain; not blanket pixel parity.",
+      "next": "Preserve the direct-tick witness for art checks where the phase of camera shake matters. Continue to distinguish elapsed control timing, the stopped simulation, and actual presentation cadence."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,87 @@
     }
   ],
   "candidates": [
+    {
+      "id": "thang-van-armor-return",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "One W launch is clearer. That is not an across-moves combat, frame pacing or full visual release pass.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Keep the launch spark and edge while separating the raised forearm from the target through the W hold and release. No skill, hero mesh, camera, or other game rule change.",
+      "packageSha256": "64f8214dfb5791e32cd63547fde1b9bc4c749bb02d3bc0b975b1f26ef9490425",
+      "control": "6e4741e5fc46b65e948247b4c2c27243f62470f869529f5af74c8cfb4263b177",
+      "tests": 102,
+      "packageBytes": [
+        8226592,
+        8227160
+      ],
+      "timings": {
+        "order": "A/B/B/A, two ordinary Balanced loads each. Mean rates and per-run percentile means; no fixed replay readback in timing.",
+        "resolution": [
+          1280,
+          720
+        ],
+        "internal": [
+          1152,
+          648
+        ],
+        "firstLoggedRAFms": [
+          5368.15,
+          5521.3
+        ],
+        "lobbyFPS": [
+          32.67,
+          33.09
+        ],
+        "battleFPS": [
+          36.63,
+          36.77
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          49.9,
+          41.7
+        ],
+        "battleStallsOver100Mean": [
+          0,
+          0
+        ]
+      },
+      "checks": {
+        "directTicksPerTake": 85,
+        "pairedTakes": 5,
+        "frame63ProjectedCyanHigh": {
+          "caster": [
+            1706,
+            522
+          ],
+          "receiver": [
+            2899,
+            1029
+          ],
+          "centerLumaP90": [
+            246,
+            245.6
+          ]
+        },
+        "matchHash": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713",
+        "pairedPoses": 251,
+        "changedReceiverWords": 16,
+        "controlImages": [
+          75,
+          7
+        ]
+      },
+      "evidence": "Thăng Vân keeps the heavy impact. Five native 85-tick pairs: High and Ultra landed contact, High survivor and real miss, 375 Balanced reduced-motion keyboard. 83 additional High controls including guard, second launch and two earned ultimates. 1,523 ticks, 106 HP, 34 input commands and the same duel digest. Separate production High and touch runs retain simulation, contacts and controls. Sparse non-impact residuals remain; not blanket pixel parity.",
+      "next": "Preserve the direct-tick witness for art checks where the phase of camera shake matters. Continue to distinguish elapsed control timing, the stopped simulation, and actual presentation cadence."
+    },
     {
       "id": "court-lobby-light",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

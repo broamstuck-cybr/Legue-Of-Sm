@@ -330,6 +330,7 @@ class Game {
       const age=flash?this.impactClock-flash.time:Infinity;
       a.lit=flash?flash.strength*(1-clamp(age/.079))**2:0;
       a.lightHit=flash?.light&&age<.117;
+      a.launchHit=a.lightHit&&flash.launcher;
     }
     if(playing)fx.hit.energy*=.71*(1-smooth(.023,.117,this.impactClock-this.impactAt));
     // Foreground writes reversed depth before the more expensive backdrop.

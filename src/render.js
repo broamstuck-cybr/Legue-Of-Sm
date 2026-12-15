@@ -206,8 +206,8 @@ export class Renderer {
     // The pre-existing battle track stays nonnegative outside this blend.
     u.set([dir.x,dir.y,dir.z,cam.courtShade>0?-cam.courtShade:environment.battle],68);
     u.set([q.budget,cam.focus||0,q.steps,p.reducedMotion?0:cam.aperture||0],72);
-    // Before the blur passes, .z controls stone relief, and .w holds one
-    // ordinary-contact bit per actor. Reset together with all frame fields.
+    // Before the blur passes, .z controls stone relief, and .w holds two
+    // eight-bit material masks. Reset together with all frame fields.
     u[82]=+(canTraceStone(p.quality)&&p.relief!==false);
     if(hit)u.set([hit.x,hit.y,hit.z,hit.energy],76);
     for(const a of actors){
@@ -215,6 +215,7 @@ export class Renderer {
       const i=a.id;
       u.set([a.lit??a.flash??0,a.dissolve||0,a.eyeLine?.x||0,a.eyeLine?.y||0],148+i*4);
       if(a.lightHit)u[83]|=1<<i;
+      if(a.launchHit)u[83]|=1<<(i+8);
       if(i===0&&a.kind==='hero'){u[80]=cowlPull(a.cinematicTime);u[81]=a.cheek||0}
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;

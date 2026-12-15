@@ -117,7 +117,7 @@ const SKY=`
   sky=sky+vec3(1.0,0.82,0.57)*(1.0-0.55*strata)*(0.55*pow(disk,57.0)+2.9*pow(disk,490.0)+12.0*smoothstep(0.99945,0.99963,disk));
   return vec4(sky,1.0);
 `;
-// The ordinary-hit mask occupies splash.w only while shading the scene.
+// The contact and launch masks occupy splash.w only while shading the scene.
 const SURFACE=`
   vec3 pos=wp.xyz;
   float kind=nm.w;
@@ -139,12 +139,14 @@ const SURFACE=`
   if(drape){actor=int(tex.w+0.001);kind=16.0;}
   float hurt=0.0;
   bool lightImpact=false;
+  bool launchImpact=false;
   float dissolve=0.0;
   if(wp.w>0.5||drape){
     hurt=u.actors[actor].x;
-    if(hurt>0.0&&u.splash.w>0.5){
+    if((hurt>0.0&&u.splash.w>0.5)||u.splash.w>255.5){
       float contactBits=floor(u.splash.w/exp2(float(actor)));
       lightImpact=mod(contactBits,2.0)>0.5;
+      launchImpact=mod(floor(contactBits/256.0),2.0)>0.5;
     }
     dissolve=u.actors[actor].y;
     if(dissolve>0.0){
@@ -722,6 +724,14 @@ const SURFACE=`
   if(lightImpact){
     float closeToHit=1.0-smoothstep(0.036,0.168,d2);
     spill=1.0-hurt*mix(0.92,0.75,closeToHit);
+  }
+  if(launchImpact){
+    // W pauses the pose for four ticks. Do not refill the whole cuirass
+    // with cyan while the armor pulse fades. The spark, floor and ribbon
+    // still receive their original energy.
+    float glint=pow(1.0-nv,2.3);
+    float center=1.0-smoothstep(0.002,0.050,d2);
+    spill=spill*(0.085+0.54*max(0.52*glint,center));
   }
   if(u.splash.w>0.5&&actor==0&&(wp.w>0.5||drape)){
     // Do not paint the whole swordsman cyan when the blade touches a foe.

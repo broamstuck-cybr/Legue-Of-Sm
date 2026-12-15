@@ -293,17 +293,18 @@ test('an obsolete wide allocation error does not veto the latest narrow ON reque
   assert.ok(r.reflection.w<created[0].w);
 });
 
-test('a light hit on one target does not reclassify another or contaminate the next frame',()=>{
+test('light cuts and W on separate actors share the mirror without contaminating a guard or the next frame',()=>{
   const {r,b}=fixture(),frames=[];
   b.maps=[];b.begin=b.end=()=>{};
   b.pass=(target,u)=>frames.push({target,mask:u[83],first:u[152],second:u[156]});
   const cam={eye:V(0,1,4),aim:V(0,1,0),fov:46};
   const draws={casters:[],echo:[],world:[],mist:[],fx:[],reflectedFx:[]};
-  const actors=[{id:1,lit:.38,lightHit:false},{id:2,lit:1,lightHit:true},{id:7,lit:.6,lightHit:true}];
+  const actors=[{id:1,lit:.38,lightHit:false},{id:2,lit:1,lightHit:true},{id:7,lit:0,lightHit:true,launchHit:true}];
   r.draw(cam,draws,actors,12,null,{battle:1});
   for(const target of [r.reflection,r.beauty]){
     const frame=frames.find(v=>v.target===target);
-    assert.equal(frame.mask,(1<<7)|(1<<2));
+    // Even when the armor pulse has faded, only slot 7 rejects the tail of W's point light.
+    assert.equal(frame.mask,(1<<15)|(1<<7)|(1<<2));
     assert.equal(frame.first,Math.fround(.38));
     assert.equal(frame.second,1);
   }
