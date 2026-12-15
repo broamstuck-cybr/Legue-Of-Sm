@@ -9,6 +9,7 @@ import {Camera,entrance,YAW,focusPortrait} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
 import {UI} from './ui.js';
 import {DamageReadout} from './damage-readout.js';
+import {StillScene,stopPanel} from './still-scene.js';
 import {DIRECTOR,CHARACTER_DIRECTOR} from './director.js';
 
 const query=new URLSearchParams(location.search);
@@ -41,6 +42,7 @@ class Game {
     this.ui=new UI(this.prefs,(name,value)=>this.action(name,value));
     this.controls=new Controls(host,this);
     this.damage=new DamageReadout(this.ui.el.battle);
+    this.still=new StillScene();
   }
   async start(){
     const p=this.prefs;
@@ -60,23 +62,30 @@ class Game {
     }
     if(measuring)window.Legue={snapshot:()=>this.snapshot(),timings:()=>this.history.slice()};
     const blur=()=>{
+      this.still.forget();
       this.controls.clear();
       if(this.mode==='battle')this.action('pause');
       this.last=0;
     };
     window.addEventListener('blur',blur);
+    window.addEventListener('pageshow',()=>this.still.forget());
     document.addEventListener('visibilitychange',()=>{
+      this.still.forget();
       if(document.hidden){blur();this.audio.ctx?.suspend().catch(()=>{})}
       this.last=0;
     });
     window.addEventListener('pagehide',e=>{if(!e.persisted)this.audio.destroy()});
-    let start=0,frames=0;
+    let start=0,frames=0,inPanel=false;
     const tick=stamp=>{
       try{
         if(!document.hidden){
           const dt=this.last?max(0,(stamp-this.last)*.001):0;
           this.last=stamp;
-          if(!dt){start=stamp;frames=0}
+          // A compositor repaint is not a new game frame. Do not let menu
+          // callbacks raise the FPS display or feed Auto resolution.
+          const stopped=stopPanel(this.mode);
+          if(!dt||stopped||inPanel){start=stamp;frames=0}
+          inPanel=stopped;
           if(measuring&&dt>0){
             if(this.history.length>=36000)this.history.splice(0,18000);
             this.history.push([stamp,dt*1000,this.mode,this.renderer.w,this.renderer.h]);
@@ -85,8 +94,16 @@ class Game {
             this.fps=1000*frames/(stamp-start);
             this.renderer.adapt(this.fps,stamp*.001);frames=0;start=stamp;
           }
-          frames++;
-          this.step(min(dt,.083));
+          if(!stopped)frames++;
+          const seconds=min(dt,.083);
+          if(this.still.retained(this.mode,r)){
+            this.elapsed+=seconds;
+            this.audio.update(seconds,this.mode);
+            this.ui.update(this.view());
+          }else{
+            this.step(seconds);
+            this.still.remember(this.mode,r);
+          }
         }
         requestAnimationFrame(tick);
       }catch(e){fail(e)}
@@ -129,15 +146,18 @@ class Game {
         if(value&&!capture)this.audio.unlock();
       }
     }
+    this.still.forget();
     this.persist();
   }
   change(mode,stack=false){
+    this.still.forget();
     this.controls.clear();this.damage.clear();
     if(stack)this.stack.push(this.mode);
     else this.stack.length=0;
     this.mode=mode;this.hidden=false;
   }
   close(){
+    this.still.forget();
     if(this.mode==='photo')this.camera.photo=null;
     this.controls.clear();this.damage.clear();this.mode=this.stack.pop()||'lobby';this.hidden=false;
   }

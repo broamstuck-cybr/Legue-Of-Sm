@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "Native constant lens/quality/color. Unchanged 12/12 GL and GPU resize, toggle and backend-switch hashes. High 71/74 direct captures identical, three movement frames differ by 8 pixels total at most 1 code. Ultra 53/53 identical. Mobile Balanced 16/21 identical, 11 pixels at most 2 codes over the rest. Sequential baseline-only redraws themselves vary in animated lighting. Preserve 1,523-step duel digest in both normal High and reduced motion 375. Four rotated pairs per scene with no GPU disjoint or dropped queries.",
-      "next": "An early-depth sky draw and clipped mirror both failed their broader timing gates. Keep the complete raster. The long intervals on returning from a defeat merit a separately isolated experiment. Only count newly rendered frames in performance claims."
+      "evidence": "Native GL pause, victory and defeat backgrounds were identical before and after a hold and an explicit fresh presentation. One additional submission on demand, zero while stable. Tested resized, reconfigured and restored targets. 75 High and 7 coarse-pointer raw scene hashes exact vs 7b6091a2, 1,523 steps / 106 HP / 2 R / bddf275d. Six composed frames differed by 1/255 on the vitals strip. Separate native WebGPU smoke, no retained-surface claim on Ultra.",
+      "next": "Measure the remaining 66.6 ms interval near the first Oni arrival. Protect startup and active time rather than transferring work to the next input."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,91 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-04-stop-panels",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "A much shorter interval at a genuine retry does not change the steady-play verdict: p95 is still 33.4 ms on this machine. No axis cleared by a static-menu optimization.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Reuse a genuinely still GL scene under paused or finished play, repaint on invalidation, leave live combat and WebGPU submission intact",
+      "packageSha256": "33f25a56fd8b5937d5a9490bafd65d84194501d489302b783034d7f23bf12d52",
+      "tests": 78,
+      "retryComparison": {
+        "control": "7b6091a2",
+        "test": "33f25a56",
+        "order": "A C C A C A",
+        "metric": "first RAF interval at defeat→battle transition (ms), not input latency",
+        "controlMs": [
+          100,
+          100,
+          116.7
+        ],
+        "trialMs": [
+          16.6,
+          16.6,
+          16.8
+        ],
+        "controlMedianFps": [
+          33.35,
+          36.17
+        ],
+        "trialMedianFps": [
+          33.35,
+          36.63
+        ],
+        "allP95Ms": 33.4
+      },
+      "evidence": "Native GL pause, victory and defeat backgrounds were identical before and after a hold and an explicit fresh presentation. One additional submission on demand, zero while stable. Tested resized, reconfigured and restored targets. 75 High and 7 coarse-pointer raw scene hashes exact vs 7b6091a2, 1,523 steps / 106 HP / 2 R / bddf275d. Six composed frames differed by 1/255 on the vitals strip. Separate native WebGPU smoke, no retained-surface claim on Ultra.",
+      "next": "Measure the remaining 66.6 ms interval near the first Oni arrival. Protect startup and active time rather than transferring work to the next input.",
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          199000000,
+          199000000,
+          199000000,
+          199000000
+        ],
+        "lobby": {
+          "fps": 33.72,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.56,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 33.5,
+          "stallsOver100": 0
+        }
+      },
+      "additionalRetry": {
+        "from": "defeat",
+        "activeIntervalsMs": [
+          16.6,
+          33.4,
+          33.3,
+          33.3,
+          50,
+          33.3
+        ],
+        "afterMs": 25765.6,
+        "panelCallbacks": 58
+      }
+    },
     {
       "id": "1001-forelock-transfer",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

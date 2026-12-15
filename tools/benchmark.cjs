@@ -85,6 +85,23 @@ function profile(samples,mode){
     const report={package,browser:browser.version(),viewport,tier,backend:status.renderer.backend,
       renderer:status.renderer.renderer,target:status.renderer.linearTarget,wasHidden:result.wasHidden,boundaries,
       lobby:profile(result.frames.slice(lobbyA,lobbyB),'lobby'),battle:profile(result.frames.slice(battleA),'battle'),starts};
+    // Keep the input workload and the timed loop unchanged. This is the RAF
+    // interval crossing back to live battle, not click latency, display lag,
+    // or a rate for the static result menu behind the retry control.
+    const rows=result.frames.slice(battleA);
+    report.retryEdges=[];
+    for(let i=1;i<rows.length;i++){
+      const previous=rows[i-1][2];
+      if((previous==='defeat'||previous==='victory')&&rows[i][2]==='battle'){
+        let start=i-1;
+        while(start>0&&rows[start-1][2]===previous)start--;
+        const ms=[];
+        for(let j=i;j<rows.length&&j<i+6&&rows[j][2]==='battle';j++)ms.push(+rows[j][1].toFixed(2));
+        report.retryEdges.push({from:previous,activeIntervalsMs:ms,
+          afterMs:+(rows[i][0]-rows[0][0]).toFixed(2),
+          panelCallbacks:i-start});
+      }
+    }
     console.log(JSON.stringify(report,null,2));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
