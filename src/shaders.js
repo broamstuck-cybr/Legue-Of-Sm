@@ -146,8 +146,8 @@ const SURFACE=`
   if(kind==7.0){return vec4(mix(tint.rgb*tint.a+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);}
   float tile=0.0;
   if(kind==1.0||kind==8.0){tile=1.0;}
-  if(kind==2.0||kind==5.0){tile=2.0;}
-  if(kind==3.0||kind==11.0||kind==12.0||kind==15.0){tile=3.0;}
+  if(kind==2.0||kind==5.0||kind==17.0){tile=2.0;}
+  if(kind==3.0||kind==11.0||kind==12.0||kind==15.0||kind==16.0||kind==18.0||kind==19.0){tile=3.0;}
   vec2 uv=tex.xy;
   if(kind==8.0){uv=uv*vec2(3.5,0.58);}
   if(kind==15.0){uv=vec2(uv.x+0.12*uv.y,uv.y);}
@@ -169,6 +169,10 @@ const SURFACE=`
   float rough=data.b;
   float wet=0.0;
   float bump=0.52;
+  if(kind==16.0){bump=0.19;rough=0.67+data.b*0.25;}
+  if(kind==17.0){bump=0.085;steel=0.52;rough=0.23+data.a*0.24;}
+  if(kind==18.0){bump=0.3;rough=0.49+data.a*0.25;}
+  if(kind==19.0){bump=0.03;rough=0.56;}
   float contact=1.0;
   if(kind==4.0){
     wet=smoothstep(0.12,0.87,base.a*0.71+0.29*albedo(uv*2.3,4.0).g)*0.89+0.061;
@@ -233,11 +237,20 @@ const SURFACE=`
     col=col+vec3(0.4,0.126,0.017)*exp(-lightDist*3.95);
   }
   if(wp.w>0.5){
-    col=col+paint*vec3(0.28,0.36,0.435)*sat(dot(n,normalize(vec3(-0.42,0.65,0.72))));
+    float keyLight=sat(dot(n,normalize(vec3(-0.59,0.51,0.69))));
+    float sideLight=sat(dot(n,normalize(vec3(0.75,0.21,0.42))));
+    float shadeRamp=smoothstep(0.07,0.60,keyLight);
+    col=col+paint*(vec3(0.49,0.42,0.34)*(keyLight+shadeRamp*0.44)+vec3(0.093,0.16,0.19)*sideLight);
+    if(kind==16.0){
+      col=col+vec3(0.044,0.096,0.105)*pow(1.0-nv,2.25)*sat(dot(n,vec3(-0.36,0.58,0.58)));
+      col=col*vec3(0.88,0.81,0.76);
+    }
+    if(kind==18.0){col=col+vec3(0.047,0.041,0.029)*pow(sat(dot(n,normalize(vec3(-0.19,0.69,0.92)))),12.0);}
+    if(kind>=15.0){col=col*mix(0.28,1.0,tint.a);}
     float rim=pow(1.0-nv,2.7)*(0.20+0.80*sat(dot(n,vec3(-0.6,0.65,0.42))))*u.fx.z;
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
-    if(kind==3.0||kind==15.0){rim=rim*0.58;}
+    if(kind==3.0||kind>=15.0){rim=rim*0.47;}
     col=col+edge*rim*0.81+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
     col=col+vec3(1.28,1.56,1.66)*hurt*(0.43+0.38*nv+0.27*nl);
   }
@@ -354,6 +367,11 @@ const VERTEX=`
     mat4 joint=skin.mat[id];
     world=(joint*vec4(world,1.0)).xyz;
     normal=normalize((joint*vec4(normal,0.0)).xyz);
+    if(uv.z< -0.5){
+      mat4 adjacent=skin.mat[int(-uv.z)];
+      world=mix(world,(adjacent*vec4(position.xyz,1.0)).xyz,uv.w);
+      normal=normalize(mix(normal,(adjacent*vec4(norm.xyz,0.0)).xyz,uv.w));
+    }
   }
   if(norm.w==12.0){
     float phase=world.x*1.9+world.y*2.6+u.eyeT.w*2.5;

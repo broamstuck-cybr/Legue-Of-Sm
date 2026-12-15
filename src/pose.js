@@ -286,17 +286,28 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
   const {power,az,pitch,reach}=strike;
   const phase=s.cycle*TAU, walk=film?.advancing??s.run;
   const stride=film?.drive??clamp((boots[1].z-boots[0].z)*1.39,-1,1)*walk;
+  // The title pose is a lived-in stance, not a pose held just for the cut.
+  // Transfer load to the right foot, then let the chest and free hand arrive
+  // on separate beats. Keep the same relaxed endpoints when the UI takes over.
+  const settle=hero&&state==='idle'?smooth(.72,1,lobby):0;
+  const transfer=film?settle*smooth(9.12,10.48,a.cinematicTime):settle;
+  if(s.title==null||film)s.title=transfer;
+  else s.title=damp(s.title,transfer,7.6,clamp(dt||0,0,.1));
+  const title=s.title;
+  const counter=film?settle*smooth(9.31,10.88,a.cinematicTime):title;
+  const release=film?settle*smooth(9.52,11.05,a.cinematicTime):title;
+  const breathe=title*(.004*sin(t*1.43)+.002*sin(t*2.2+.4));
   const tick=t+(a.id||0)*.79, idleBreath=sin(tick*1.75)+.17*sin(tick*3.5-.4);
   const breath=film?lerp(idleBreath,film.breath,film.tail):idleBreath;
   const lean=hero?0:a.kind==='ronin'?.07:a.kind==='oni'?.145:.205;
-  const torsoLean=.025+lean+walk*(.082+.135*s.fast)+.55*evade+.245*power-.43*hit+.81*fallen+(film?.settle||0)*.08;
+  const torsoLean=.025+lean+walk*(.082+.135*s.fast)+.55*evade+.245*power-.43*hit+.81*fallen+(film?.settle||0)*.08-counter*.051;
   const pitchX=.027+.043*breath+.068*walk;
   const swing=.135*stride;
   const yaw=.215-.1*walk+.037*sin(tick*.94)+swing+.43*az*power-.23*hit+
-    (film?film.sway*.06-film.elbowEase*.21+film.gaze*film.tail*.19:0);
+    (film?film.sway*.06-film.elbowEase*.21+film.gaze*film.tail*.19:0)+counter*.225;
   const turn=clamp(wrap(s.gaze-s.yaw),-.57,.57);
-  const weight=lerp(-.049+.016*sin(tick*.76),-.038*sin(phase),walk)+(film?film.drive*.048-film.settle*.059+film.sway*.022:0);
-  let h=.965+.004*breath-.10*lean-walk*(.036+.035*s.fast+(film?0:.024*sin(phase*2)))-.063*power-.092*s.land-.183*evade-.061*hit-.346*fallen-(film?.compressed||0);
+  const weight=lerp(-.049+.016*sin(tick*.76),-.038*sin(phase),walk)+(film?film.drive*.048-film.settle*.059+film.sway*.022:0)-title*.066+breathe;
+  let h=.965+.004*breath-.10*lean-walk*(.036+.035*s.fast+(film?0:.024*sin(phase*2)))-.063*power-.092*s.land-.183*evade-.061*hit-.346*fallen-(film?.compressed||0)+title*.005;
   for(let i=0;i<2;i++){
     const foot=boots[i],side=i?1:-1;
     const horizontal=(foot.x-weight-side*.095)**2+foot.z**2;
@@ -311,13 +322,17 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
     spin=TAU*rev*smooth(.015,.1,sec)*(1-smooth(.49,.59,sec))+2*TAU*smooth(.49,.59,sec);
   }
   out[0]=frame(a.x||0,a.y||0,a.z||0,0,s.yaw+spin,0,a.scale||1);
-  out[1]=frame(weight,h,0,.028+evade*.22,-swing*.66+power*az*.21,-.054+.045*stride-(film?.sway||0)*.036);
-  out[2]=frame(weight, h+.15,0,torsoLean+.008*breath,yaw,.027+.057*stride+.11*hit+.14*fallen+(film?.elbowEase||0)*.077);
+  out[1]=frame(weight,h,.016*title,.028+evade*.22,-swing*.66+power*az*.21-title*.157,
+    -.054+.045*stride-(film?.sway||0)*.036-title*.155);
+  out[2]=frame(weight+.033*counter, h+.15,.019*counter,torsoLean+.008*breath,yaw,
+    .027+.057*stride+.11*hit+.14*fallen+(film?.elbowEase||0)*.077+counter*.041);
   const head=point(out[2],0,.595+.006*breath,.021);
   const attention=.024*sin(.83*tick)+.009*sin(2.21*tick);
   const look=film?film.tail:0, aimPitch=film?film.lookPitch:0, aimYaw=film?film.gaze:0;
+  const eyeLead=film?settle*smooth(9.03,9.48,a.cinematicTime):title;
   out[3]=loc(head,rot(lerp(pitchX*.34+.12*torsoLean+.022*cos(tick*.69),aimPitch,look)+.39*fallen,
-                        lerp(turn+.093+attention,aimYaw,look)+.17*az*power,-.061+.016*sin(tick*.89)-.053*hit+(film?.settle||0)*.051));
+                        lerp(turn+.093+attention-title*.132,aimYaw-eyeLead*.042,look)+.17*az*power,
+                        -.061+.016*sin(tick*.89)-.053*hit+(film?.settle||0)*.051+title*.081));
   for(let i=0;i<2;i++){
     const side=i?1:-1,foot=boots[i],hip=point(out[1],side*.095,0,0),id=10+i*3;
     const leg=V(foot.x,foot.y,foot.z);
@@ -338,6 +353,7 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
     lock.x-=film.drive*.025;
     lock.y-=film.drive*.011;
   }
+  lock.y-=.041*release;lock.x+=.026*release;lock.z-=.083*release;
   lock.lerp(reachPoint,power);
   lock.y+=.164*hit+.089*s.air; lock.z+=.107*hit;
   const hand=chain(out,4,right,lock,elbow,.315,.306);
@@ -352,11 +368,12 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
     free.y+=film.settle*.017;
     free.z-=film.drive*.034;
   }
+  free.y+=.105*release;free.z+=.079*release;free.x-=.038*release;
   free.lerp(left.clone().add(V(.206-.096*sin(az),-.283,-.287-.117*reach)),power);
   free.z+=.176*hit+.09*s.air;free.x+=s.air*.155;
-  chain(out,7,left,free,V((hero?.31:.66)-.31*drive+(film?.elbowEase||0)*.31,
+  chain(out,7,left,free,V((hero?.31:.66)-.31*drive+(film?.elbowEase||0)*.31-.21*release,
     -.61-.23*drive-(film?.elbowEase||0)*.51,-1),.315,.306);
-  const rest=V(-.625,-.843+.055*walk,.198-.56*stride-.55*evade).normalize();
+  const rest=V(-.625+.115*release,-.843+.055*walk+.058*release,.198-.56*stride-.55*evade-.079*release).normalize();
   // Interpolate over the unit sphere; linear blends can pass through zero
   // as an overhead pose is released, producing a single-frame flip.
   const aim=rest.clone();

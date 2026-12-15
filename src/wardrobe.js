@@ -1,4 +1,5 @@
 import {CatmullRomCurve3} from 'three';
+import {wardrobeSets} from './atelier.js';
 import {V,M,PI,TAU,sin,cos,abs,lerp,clamp,sqrt,rng,mul,frame,axis,loc,rot} from './math.js';
 import {loft,oval,oct,edges,cap,plate,curve,stroke,circle,block,UP,FRONT,ARMOR,CLOTH,BROCADE,IRON,LIGHT,CHARCOAL} from './mesh.js';
 
@@ -225,8 +226,8 @@ function belts(g,red){
 }
 const rustRed=[.292,.093,.038];
 
-function upperArm(g,s,red,monster){
-  bell(g,[[-.34,.041,.052],[-.301,.061,.06],[-.278,.077,.067],[-.253,.062,.071],[-.194,.079,.075],[-.122,.083,.074],[-.044,.082,.084],[.024,.059,.065],[.049,.032,.035]],monster?ink:night,monster||red||s<0?CLOTH:BROCADE,14);
+function upperArm(g,s,red,monster,tailored){
+  if(!tailored)bell(g,[[-.34,.041,.052],[-.301,.061,.06],[-.278,.077,.067],[-.253,.062,.071],[-.194,.079,.075],[-.122,.083,.074],[-.044,.082,.084],[.024,.059,.065],[.049,.032,.035]],monster?ink:night,monster||red||s<0?CLOTH:BROCADE,14);
   if((s<0&&!red)||monster){
     // Three articulated, swept lames over the right shoulder; each ridge is hand ruled.
     for(let j=0;j<3;j++){
@@ -241,7 +242,7 @@ function upperArm(g,s,red,monster){
       stroke(g,[path[2],ridge,path[8]],.00181,metal,ARMOR,4);
       gem(g,V(s*.057,b-.012,.094),.0057,.0061,monster?fire:light,LIGHT);
     }
-  }else{
+  }else if(!tailored){
     band(g,-.273,.034,.073,.071,black,CLOTH,0,0,.013);
     band(g,-.245,.014,.076,.071,seam,CLOTH,0,0,-.013);
   }
@@ -352,8 +353,9 @@ function beast(g,boss){
 export function outfit(g,kind,offset){
   const red=kind==='ronin',monster=kind==='fiend'||kind==='oni',hero=kind==='hero';
   const joint=i=>g.bone=offset+i;
+  const tailored=hero&&wardrobeSets.has('Atelier');
   joint(1);belts(g,red||monster);
-  joint(2);torso(g,red||monster);
+  joint(2);if(!tailored)torso(g,red||monster);
   if(monster){
     for(let j=0;j<4;j++){
       const y=.137+j*.061,w=.172+j*.0123;
@@ -367,8 +369,8 @@ export function outfit(g,kind,offset){
   if(monster)beast(g,kind==='oni');else{coiffure(g,red);joint(17);plume(g,red)}
   for(const s of [-1,1]){
     const j=s<0?4:7;
-    joint(j);upperArm(g,s,red,monster);
-    joint(j+1);forearm(g,s,red,monster);
+    joint(j);upperArm(g,s,red,monster,tailored);
+    joint(j+1);if(!tailored)forearm(g,s,red,monster);
     joint(j+2);hand(g,s,red,monster);
     for(let part=0;part<3;part++){joint(j+6+part);legs(g,s,red,monster,part)}
   }

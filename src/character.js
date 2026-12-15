@@ -2,6 +2,7 @@ import {V,M,loc,frame,sin,cos,PI,clamp,max,min,abs,lerp,mul} from './math.js';
 import {Mesh,CLOTH,BROCADE,stroke,UP} from './mesh.js';
 import {outfit,azure,deepBlue,crimson} from './wardrobe.js';
 import {pose} from './pose.js';
+import {dress,heroPalette} from './atelier.js';
 import {sculptFace,poseFace} from './face.js';
 
 // 32-matrix slices, indexed by the simulation's stable actor slot, shared across both graphics backends.
@@ -34,6 +35,7 @@ function model(kind,id){
   const offset=id*32,g=new Mesh(kind+':'+id);
   outfit(g,kind,offset);brushSilk(g);
   if(kind==='hero'||kind==='ronin'){g.bone=offset+3;sculptFace(g,kind)}
+  if(kind==='hero')dress(g,offset);
   return g.seal();
 }
 const profiles=[{length:1.14,width:.049,offset:0},{length:.926,width:.042,offset:.89}];
@@ -144,14 +146,15 @@ export class Fighters {
         const faces=poseFace(a,t,head);
         for(let j=0;j<4;j++)mats[20+j]=faces[j]||head;
         const forward=V(0,0,-1).transformDirection(body),side=V(1,0,0).transformDirection(body);
-        const origin=place(body,red?.027:.052,.453,-.112);
+        const origin=place(body,red?.027:.067,.446,-.102);
         m.tails.forEach((tail,k)=>{
           const o=origin.clone();o.y-=.034*k;
           if(dt>0||!tail.nodes.length)tail.simulate(o,side,forward,scale,t,dt,fast,red);
           if((a.dissolve||0)<.41)tail.write(this.fibers,t,scale,red?crimson:azure);
         });
       }
-      for(let j=1;j<mats.length;j++)if(mats[j])mats[j].toArray(buffer,(j+offset)*16);
+      const palette=a.kind==='hero'?heroPalette(mats):mats;
+      for(let j=1;j<palette.length;j++)if(palette[j])palette[j].toArray(buffer,(j+offset)*16);
       a.blade={root:place(weapon,0,.143,0),tip:place(weapon,.045,1.14,0)};
       a.feet=[12,15].map(j=>place(mats[j],0,-.104,.032));
       components.push(this.get(a.kind,a.id));

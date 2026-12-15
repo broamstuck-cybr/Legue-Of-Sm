@@ -205,3 +205,25 @@ test('entrance shoulder anchors are tailored and the free hand reaches the scarf
   assert.ok(direction(at(6.58)).x<-.14&&direction(at(7.45)).x>.16);
   assert.ok(direction(at(6.67)).distanceTo(direction(at(6.63)))<.2,'head snaps in a single frame');
 });
+
+test('title transfers weight to one hip, with asymmetrical hands and no foot skating',()=>{
+  const a=actor(), yaw=-.125, hz=60;
+  let first,last,held;
+  for(let i=0;i<=744;i++){
+    const t=i/hz,d=introTravel(t);
+    Object.assign(a,{x:Math.sin(yaw)*d,z:Math.cos(yaw)*d,cinematicTime:t,state:t<1.89?'run':'idle'});
+    const m=pose(a,t,1/hz,1,yaw);
+    if(i===566)first=m;
+    if(i===639)held=m;
+    if(t>=9.15&&last)for(const k of soles)assert.ok(origin(last[k]).distanceTo(origin(m[k]))<1e-7,'foot skate');
+    last=m;
+  }
+  for(const m of [first,held,last])checkRig(m,1);
+  assert.ok(origin(first[1]).x-origin(held[1]).x>.025,'hip never takes weight');
+  assert.ok(origin(held[9]).y-origin(held[6]).y>.12,'both arms hang alike');
+  const bend=(m,j)=>origin(m[j]).distanceTo(origin(m[j+2]));
+  assert.ok(bend(last,10)>bend(last,13)+.02,'support knee is not straighter than the free knee');
+  delete a.cinematicTime;
+  const lobby=pose(a,12.4+1/hz,1/hz,1,yaw);
+  for(const k of [1,2,3,6,9,12,15,16])assert.ok(origin(last[k]).distanceTo(origin(lobby[k]))<.003,'title to lobby pop');
+});

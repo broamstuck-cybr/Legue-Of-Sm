@@ -12,7 +12,7 @@ ${char?"import {Fighters} from './src/character.js';":""}
 window.begin=async(settings)=>{
  const gen=makeMaps(1024),start=performance.now();
  const world=new Sanctuary();
- const hero={id:0,facing:1,kind:settings.kind||'hero',state:settings.state||'idle',move:settings.move||'',phase:settings.phase||0,x:0,y:0,z:0,scale:1};
+ const hero={id:0,facing:1,kind:settings.kind||'hero',state:settings.state||'idle',move:settings.move||'',phase:settings.phase||0,x:0,y:0,z:0,scale:1,dissolve:0};
  const actors=${char?'[hero]':'[]'};
  const fighters=${char?'new Fighters()':'null'};
  const meshTime=performance.now()-start;
@@ -23,14 +23,14 @@ window.begin=async(settings)=>{
    const cam={eye:V(...shot.slice(0,3)),aim:V(...shot.slice(3,6)),fov:shot[6]};
    world.update(t,cam,presets[r.prefs.quality].budget);
    const people=fighters?fighters.update(actors,r.pose,t,.016,settings.battle?0:1,settings.yaw):[];
-   const base=[world.ruins,world.grove,...people];
+   const base=[world.ruins,world.grove,...world.garden,...people];
    const land=[...world.land,...people];
    r.draw(cam,{casters:base,echo:land,reflectedFx:[world.glow],world:[...land,world.floor],mist:[world.fog],fx:[world.glow,world.rain]},actors,t,null,{battle:0});return r.stats();
  };
  return {meshTime,workerTime,geometry:world.land.map(m=>[m.name,m.data.indices.length/3])};
 };
 `;
-const js=esbuild.buildSync({...opts,stdin:{contents:source,resolveDir:process.cwd()},define:{MATERIAL_WORKER:JSON.stringify(worker)}}).outputFiles[0].text;
+const js=esbuild.buildSync({...opts,stdin:{contents:source,resolveDir:process.cwd()},define:{MATERIAL_WORKER:JSON.stringify(worker),ATELIER_GLB:require('./artpack.cjs').readAtelier()}}).outputFiles[0].text;
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.BROWSER||'/opt/brave-bin/brave',headless:true,args:['--enable-gpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']});
  try{
