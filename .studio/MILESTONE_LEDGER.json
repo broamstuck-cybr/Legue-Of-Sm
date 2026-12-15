@@ -70,8 +70,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Weighted model, art references, older real ed60122 character study; current fixed hero proof and original gait test. Refinements in scratch / live branch not yet promoted.",
-      "next": "Validate C2 contact/hip/settle, visible thumb-scarf touch and independent pupil reading. Keep approved character identity. Test 30/60/120/240Hz."
+      "evidence": "Actual 162 High + 34 Ultra sampled frames compared to ecabdf84 at the same timestamps, lens, exposure and root positions. Independent gait inspection passed; 60 Hz peak mid-step hip acceleration 8.66 m/s², stop knee 14.44, sole remains at 3 mm.",
+      "next": "Verify actual authored thumb brush and cowl response, then independent pupil reading, key-angle lighting and gesture/armor clarity."
     },
     {
       "id": "intro-lobby-world",
@@ -100,6 +100,18 @@
       "status": "QUEUED",
       "evidence": null,
       "next": "Maintain best-version polish cycles; no new roster, biome or native export claims until visual/performance gates and design scope permit."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "1001-01-support",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Entrance gait only; not whole character, real-time performance or release.",
+      "packageSha256": "8ae1319dd785d391a9d297cb73ee0f25cd00a53a902483b73e6cc90bb7dad687",
+      "tests": 36,
+      "evidence": "Actual 162 High + 34 Ultra sampled frames compared to ecabdf84 at the same timestamps, lens, exposure and root positions. Independent gait inspection passed; 60 Hz peak mid-step hip acceleration 8.66 m/s², stop knee 14.44, sole remains at 3 mm.",
+      "next": "Verify actual authored thumb brush and cowl response, then independent pupil reading, key-angle lighting and gesture/armor clarity."
     }
   ],
   "latestRisks": [

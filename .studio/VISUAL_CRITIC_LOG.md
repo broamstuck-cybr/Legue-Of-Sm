@@ -31,3 +31,10 @@ These are provisional critical scores attached to the observed package, not univ
 6. Wide + mobile-size **HUD visible** including settings and paused focus. No physical mobile claims without device testing.
 
 Archive shot/frame time, camera, package SHA, browser/backend, quality/effective features, viewport and output sizes, proof fidelity and hashes. Recheck all six plus actual frame loop before release milestone review. Rework highest-risk art flaw and missing performance stability first; no speculative new zones/hero roster in place of creative polish.
+
+### 2026-12-15 • 1001-01 / stance contact
+
+**Gait subgate passed, release still REWORK.** Package 8ae1319d vs ecabdf84, same clock and camera, 1024×576. Actual 60 Hz step (not RAF): 162 High WebGL 2 frames each; 34 Ultra WebGPU frames each including contiguous f58–70 and f112–128. No JS/renderer errors. All 392 JPEGs decoded and hash-checked; draw count 34. The support ankle rolls without a flinch at 1.92 s and both feet hold after the stop. The torso now rides over the planted side instead of shifting onto the swinging boot. No change to the scenery-only opening. Keep baseline scores until a full review.
+
+- Position second differences in m/s² at 60 Hz: peak mid-stride hip 55.38 → 8.66, right knee 166.42 → 38.76; settling right knee 79.90 → 14.44. Peak settling left shoe rotation 152.78 → 149.54°/s. Fixed travel, contact timestamps and sound cues. Motion now checked across 30, 60, 120 and 240 Hz.
+- Independent whole-skin sweep: 80,281,786 edge samples, no strain outliers outside [0.5,1.5]; model minimum sole 3.000005–3.000006 mm. Test suite 36/36 and both packaged render paths verified. Original optical diagnostic still shows waxy fill, eyelids lose definition at grazing angles and the apparent hand-to-cowl adjustment misses by roughly 9 cm. No fresh live FPS claim from these captures.

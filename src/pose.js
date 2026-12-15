@@ -72,37 +72,70 @@ export function introTravel(sec){
 const ease01=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x))};
 const windowed=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
 const near=(t,at,radius)=>1-smooth(0,radius,abs(t-at));
+// X values are authored in the local walking frame, not in a procedural run
+// cycle. Transfer the pelvis towards the grounded boot *before* the free leg
+// passes it. The ribcage follows 55 ms later. Rest blends back into lobby sway.
+const LOAD_KEYS=[
+  [-.185,-.024],[.184,.039],[.651,-.044],[1.138,.041],
+  [1.628,-.041],[2.078,.035],[2.492,-.034]
+];
+function lateralLoad(t){
+  for(let n=1;n<LOAD_KEYS.length;n++){
+    const [end,next]=LOAD_KEYS[n];
+    if(t<=end){
+      const [start,previous]=LOAD_KEYS[n-1];
+      return lerp(previous,next,ease01((t-start)/(end-start)));
+    }
+  }
+  return LOAD_KEYS.at(-1)[1];
+}
+const reachableHeight=(a,b,band)=>{
+  const d=abs(a-b);
+  if(d>=band)return min(a,b);
+  const x=d/band, xx=x*x;
+  // C2 lower envelope: below each reach limit and smooth through the crossover.
+  return (a+b-band*(.375+.75*xx-.125*xx*xx))*.5;
+};
 
 function entryBoot(t,d,side){
   const initial=introTravel(0)+(side<0?-.095:.126);
+  // Release, contact, forward placement, stance width, lift, heel pitch, optional lead.
+  // Early placements offset the travel root; at rest both ankles find final marks.
   const tracks=side<0
-    ?[[.049,INTRO_FOOTFALLS[0],-.168, .146,.074,.10],[.951,INTRO_FOOTFALLS[2],-.164,.135,.089,.16],
+    ?[[.049,INTRO_FOOTFALLS[0], .328,.146,.074,.10],[.920,INTRO_FOOTFALLS[2],.337,.135,.089,.16,.085],
       [1.981,INTRO_FOOTFALLS[4],-.119,.161,.043,.0]]
-    :[[.452,INTRO_FOOTFALLS[1],-.181,.133,.09,.14],[1.405,INTRO_FOOTFALLS[3],.119,.161,.071,.19]];
+    :[[.452,INTRO_FOOTFALLS[1],.342,.133,.090,.14],[1.405,INTRO_FOOTFALLS[3],.119,.161,.071,.150]];
   let pin=initial, spacing=.161, ankle=.107, roll=0, swing=0;
   for(let i=0;i<tracks.length;i++){
-    const [start,contact,target,width,lift,heel]=tracks[i];
+    const [start,contact,target,width,lift,heel,lead=0]=tracks[i];
     // target is the world anchor of the sole. It never advances during stance.
-    const arrive=contact<1.5?introTravel(contact)+.402+target:target;
+    const arrive=contact<1.5?introTravel(contact)+target:target;
+    const tip=heel>0 ? (start<.1 ? .123 : .205) : 0;
     if(t<start){
-      const push=heel?.205*smooth(start-.077,start,t):0;
-      roll=push;
+      const pushOff=.105;
+      roll=tip*ease01((t-start+pushOff)/pushOff);
       break;
     }
     if(t<contact){
-      const u=clamp((t-start)/(contact-start)), p=ease01(u);
-      pin=lerp(pin,arrive,p);spacing=lerp(spacing,width,p)+.022*sin(PI*u);
-      roll=lerp(.205*(heel>0),-heel,p)+.064*sin(TAU*u);
-      swing=lift*sin(PI*u)**1.25;
+      const u=clamp((t-start)/(contact-start)), bow=sin(PI*u);
+      const p=ease01(u+lead*u*(1-u));
+      pin=lerp(pin,arrive,p);spacing=lerp(spacing,width,p)+.022*bow**2.35;
+      roll=lerp(tip,-heel,p)+.033*sin(TAU*u)*bow*bow;
+      swing=lift*bow**2.08;
       break;
     }
     pin=arrive;spacing=width;
-    roll=-heel*(1-smooth(contact,contact+.106,t));
+    roll=-heel*(1-ease01((t-contact)/.106));
     if(t<contact+.106||i===tracks.length-1)break;
   }
   // Rotate the foot around the sole point touching the floor, not the ankle.
   // A stable angle per foot keeps the wet-stone contact from swivelling.
-  const yaw=side*.12, c=cos(roll), sn=sin(roll), pivot=roll>0?.174:-.069;
+  const yaw=side*.12, c=cos(roll), sn=sin(roll), contactPivot=roll>0?.174:-.069;
+  // The exact radius is required on stone. In mid-air blend the virtual
+  // pivot through neutral so a change of pitch cannot kick the ankle.
+  const inFlight=ease01((swing-.006)/.012);
+  const airPivot=lerp(-.069,.174,ease01((roll+.051)/.102));
+  const pivot=lerp(contactPivot,airPivot,inFlight);
   const correction=pivot*(1-c)+.104*sn;
   ankle=.003+.104*c+pivot*sn+swing;
   return{x:side*spacing+sin(yaw)*correction,y:ankle,z:pin-d+cos(yaw)*correction,pitch:roll,yaw};
@@ -128,7 +161,9 @@ function entrancePose(a,s,dt,lobby){
   s.filmYaw=s.filmYaw==null?targetYaw:yawDelta(s.filmYaw,targetYaw,10.3,dt);
   s.filmPitch=s.filmPitch==null?targetPitch:damp(s.filmPitch,targetPitch,9.1,dt);
   const drive=clamp((boots[1].z-boots[0].z)*1.3,-1,1)*advancing;
-  return {boots,advancing,drive,compressed,breath,settle,present,adjust,elbowEase,
+  const steps=1-ease01((t-2.28)/.31);
+  const load=lateralLoad(t),follow=lateralLoad(t-.055);
+  return {boots,advancing,drive,compressed,breath,settle,present,adjust,elbowEase,load,follow,steps,
     sway,tail,gaze:s.filmYaw,lookPitch:s.filmPitch};
 }
 
@@ -306,12 +341,18 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
   const yaw=.215-.1*walk+.037*sin(tick*.94)+swing+.43*az*power-.23*hit+
     (film?film.sway*.06-film.elbowEase*.21+film.gaze*film.tail*.19:0)+counter*.225;
   const turn=clamp(wrap(s.gaze-s.yaw),-.57,.57);
-  const weight=lerp(-.049+.016*sin(tick*.76),-.038*sin(phase),walk)+(film?film.drive*.048-film.settle*.059+film.sway*.022:0)-title*.066+breathe;
+  const baseWeight=lerp(-.049+.016*sin(tick*.76),-.038*sin(phase),walk);
+  const weight=(film?lerp(baseWeight,film.load,film.steps)+film.sway*.022:baseWeight)-title*.066+breathe;
+  const hipBank=film?film.load*.89*film.steps:0;
+  const shoulderBank=film?film.follow*.37*film.steps:0;
+  const ribOffset=film?(film.follow-film.load)*.55*film.steps:0;
   let h=.965+.004*breath-.10*lean-walk*(.036+.035*s.fast+(film?0:.024*sin(phase*2)))-.063*power-.092*s.land-.183*evade-.061*hit-.346*fallen-(film?.compressed||0)+title*.005;
+  const reachBand=film ? .095*(1-smooth(2.40,2.67,a.cinematicTime)) : 0;
   for(let i=0;i<2;i++){
     const foot=boots[i],side=i?1:-1;
     const horizontal=(foot.x-weight-side*.095)**2+foot.z**2;
-    h=min(h,foot.y+sqrt(max(.01,.895**2-horizontal)));
+    const limit=foot.y+sqrt(max(.01,.895**2-horizontal));
+    h=reachableHeight(h,limit,reachBand);
   }
   // The carousel has three contact accents. One revolution separates each
   // pair of accents, returning to the regular facing before the cancel window.
@@ -323,9 +364,9 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
   }
   out[0]=frame(a.x||0,a.y||0,a.z||0,0,s.yaw+spin,0,a.scale||1);
   out[1]=frame(weight,h,.016*title,.028+evade*.22,-swing*.66+power*az*.21-title*.157,
-    -.054+.045*stride-(film?.sway||0)*.036-title*.155);
-  out[2]=frame(weight+.033*counter, h+.15,.019*counter,torsoLean+.008*breath,yaw,
-    .027+.057*stride+.11*hit+.14*fallen+(film?.elbowEase||0)*.077+counter*.041);
+    -.054+.045*stride-(film?.sway||0)*.036-title*.155+hipBank);
+  out[2]=frame(weight+.033*counter+ribOffset, h+.15,.019*counter,torsoLean+.008*breath,yaw,
+    .027+.057*stride+.11*hit+.14*fallen+(film?.elbowEase||0)*.077+counter*.041+shoulderBank);
   const head=point(out[2],0,.595+.006*breath,.021);
   const attention=.024*sin(.83*tick)+.009*sin(2.21*tick);
   const look=film?film.tail:0, aimPitch=film?film.lookPitch:0, aimYaw=film?film.gaze:0;

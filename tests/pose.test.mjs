@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pose, introTravel, INTRO_FOOTFALLS } from '../src/pose.js';
 import { V } from '../src/math.js';
+import { entrance, YAW } from '../src/director.js';
 import { Combat } from '../src/combat.js';
 
 const actor=()=>({kind:'hero',id:0,x:0,y:0,z:0,scale:1,facing:1,state:'idle',phase:0});
@@ -226,4 +227,42 @@ test('title transfers weight to one hip, with asymmetrical hands and no foot ska
   delete a.cinematicTime;
   const lobby=pose(a,12.4+1/hz,1/hz,1,yaw);
   for(const k of [1,2,3,6,9,12,15,16])assert.ok(origin(last[k]).distanceTo(origin(lobby[k]))<.003,'title to lobby pop');
+});
+
+test('cinematic trail-foot release stays continuous at four sample rates',()=>{
+  assert.deepEqual(INTRO_FOOTFALLS,[.415,.915,1.385,1.872,2.282]);
+  for(const hz of [30,60,120,240]){
+    const actor={characterStudy:true,kind:'hero',id:0,x:0,y:0,z:0,scale:1,facing:1,state:'idle',phase:0,dissolve:0};
+    const pos=[],bank=[];
+    for(let i=0;i<=2.70*hz;i++){
+      entrance(actor,i/hz);
+      const rig=pose(actor,i/hz,i?1/hz:0,1,YAW);
+      const point=k=>origin(rig[k]);
+      pos.push([1,11,14].map(point));
+      const root=rig[0].clone().invert();
+      bank.push({x:point(1).applyMatrix4(root).x,
+        shoe:V(0,0,1).transformDirection(rig[15])});
+      const near=Math.min(...[12,15].flatMap(k=>[-.069,.174].map(z=>V(0,-.104,z).applyMatrix4(rig[k]).y)));
+      assert.ok(near>.0029&&near<.0041,`both soles lifted or submerged at ${i/hz}s, ${hz}Hz: ${near}`);
+    }
+    // Right foot + left foot alternate; a final, shorter right-foot adjustment
+    // must lean on the left support leg, not absorb it on the airborne side.
+    for(const [time,side] of [[.184,1],[.651,-1],[1.138,1],[1.628,-1],[2.078,1]]){
+      const load=side*bank[Math.round(time*hz)].x;
+      assert.ok(load>.03&&load<.053,'centre of the hips misses the support side');
+    }
+    for(let i=1;i<pos.length-1;i++){
+      const t=i/hz;
+      const acc=k=>pos[i-1][k].clone().add(pos[i+1][k]).addScaledVector(pos[i][k],-2).length()*hz*hz;
+      if(t>=.43&&t<1.645){
+        assert.ok(acc(0)<=12,`sharp hip reversal at ${t}s, ${hz}Hz: ${acc(0)}`);
+        assert.ok(acc(1)<=48,`knee resisted foot release at ${t}s, ${hz}Hz: ${acc(1)}`);
+      }
+      assert.ok(acc(2)<47,'opposite knee snaps');
+      if(t>=1.89&&t<2.69){
+        assert.ok(acc(1)<=20,`knee snapped during settling step at ${t}s, ${hz}Hz: ${acc(1)}`);
+        assert.ok(bank[i].shoe.angleTo(bank[i-1].shoe)*hz<2.72,'support boot snaps flat');
+      }
+    }
+  }
 });
