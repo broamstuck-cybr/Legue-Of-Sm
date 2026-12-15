@@ -164,6 +164,9 @@ export class UI {
     this.cast=$('.casting i');
     this.loader=document.querySelector('#loading');
     this.nextTab='display';
+    this.origins=new Map();
+    document.addEventListener('keydown',e=>{if(e.key==='Tab')root.classList.add('keys')},{capture:true});
+    document.addEventListener('pointerdown',()=>root.classList.remove('keys'),{capture:true});
     const pad=this.el['move-pad'];
     const move=e=>{
       if(e.pointerId!==this.pid)return;
@@ -185,10 +188,20 @@ export class UI {
     pad.addEventListener('pointermove',move);
     for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>{if(e.pointerId===this.pid)this.endMove()});
     window.addEventListener('blur',this.endMove);
+    const attack=$('#touch-hit [data-val="attack"]');
+    attack.addEventListener('pointerdown',e=>{
+      if(e.button!==0||this.hitPointer!==undefined)return;
+      this.hitPointer=e.pointerId;attack.setPointerCapture(e.pointerId);action('hold',true);
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])attack.addEventListener(type,e=>{
+      if(this.hitPointer===e.pointerId){this.hitPointer=undefined;action('hold',false)}
+    });
     root.addEventListener('click',e=>{
       const b=e.target.closest('button');
-      if(!b||b.disabled)return;
+      if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+      if(e.detail>0&&b===attack)return;
       if(e.detail>0)b.blur();
+      this.activator=b;queueMicrotask(()=>{if(this.activator===b)this.activator=null});
       const {act,val,tab,quality,layout}=b.dataset;
       if(tab){this.selectTab(tab);return}
       if(quality)action('pref',{key:'quality',value:quality});
@@ -207,6 +220,7 @@ export class UI {
     // Let native sliders, buttons and switches consume keys without firing game actions too.
     root.addEventListener('keydown',e=>{
       if(e.key==='Escape')return;
+      if(e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();return}
       if(e.key==='Tab'&&this.modal){
         const list=[...this.modal.querySelectorAll('button:enabled,input:enabled')].filter(node=>node.getClientRects().length);
         if(!list.length)return;
@@ -270,7 +284,11 @@ export class UI {
     const el=this.el,m=s.mode,showcase=m==='lobby'&&!!s.showcase;
     const scene=showcase?'showcase':m;
     if(this.scene===scene&&this.hidden===s.hidden)return;
-    const changed=scene!==this.scene;
+    const prior=this.scene,changed=scene!==prior;
+    if(changed&&prior){
+      const origin=this.activator||document.activeElement;
+      if(this.root.contains(origin))this.origins.set(prior,origin);
+    }
     this.hidden=s.hidden;this.scene=scene;
     this.root.dataset.scene=scene;
     const paused=m==='pause',ended=m==='victory'||m==='defeat';
@@ -290,10 +308,15 @@ export class UI {
     }
     if(m==='settings'&&changed){this.selectTab(this.nextTab);this.nextTab='display'}
     if(scene!=='battle'||clean)this.endMove();
-    if(modal!==this.modal){
-      this.modal=modal;
-      if(modal)modal.querySelector('button:not([hidden]):enabled')?.focus({preventScroll:true});
-      else document.activeElement?.blur();
+    this.modal=modal;
+    if(changed||clean){
+      const prev=this.origins.get(scene);
+      const restoring=['photo','settings','pause','preview','showcase'].includes(prior);
+      const back=restoring&&prev&&!prev.disabled&&prev.getClientRects().length?prev:null;
+      const destinations={intro:'#film .skip',lobby:'#lobby .prime',showcase:'#showcase .return',preview:'#preview .art',photo:'#photo button'};
+      const focus=clean?null:back||modal?.querySelector('button:not([hidden]):enabled')||
+        (destinations[scene]&&this.$(destinations[scene]));
+      (focus||document.getElementById('game')).focus({preventScroll:true});
     }
     if(clean)show(el.toast,false);
   }
@@ -321,8 +344,9 @@ export class UI {
         b.dataset.fill=String(d);b.style.setProperty('--cool',d+'deg');
         b.classList.toggle('charged',isUlt&&rage===1);
         b.classList.toggle('spent',d>0);
-        attr(b,'aria-disabled',d>0);
       }
+      // The last 120 ms are a real input buffer, including touch as well as keyboard.
+      attr(b,'aria-disabled',isUlt?rage<1:time>.12);
       text(b.children[2],time>0?(time>=1?Math.ceil(time):(Math.ceil(time*10)/10).toFixed(1)):'');
     }
   }

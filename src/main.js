@@ -140,7 +140,18 @@ class Game {
   }
   action(n,v){
     if(!this.ready)return;
+    const {mode,hidden,showcase}=this;
+    const result=this.dispatch(n,v);
+    if(mode!==this.mode||hidden!==this.hidden||showcase!==this.showcase)this.ui.update(this.view());
+    return result;
+  }
+  dispatch(n,v){
     const mode=this.mode,p=this.prefs;
+    if(n==='hold'){
+      this.controls.hold=mode==='battle'&&v;
+      if(v&&mode==='battle'&&this.entry<=.18)this.combat.action('attack');
+      return;
+    }
     if(n==='move'){this.controls.pad=v;return}
     if(n==='input')return mode==='battle'&&this.entry<=.18&&this.combat.action(v);
     if(n==='back'){

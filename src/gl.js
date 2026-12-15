@@ -59,10 +59,10 @@ export class GLBackend {
     if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Incomplete offscreen framebuffer');
     this.health.complete=true;return rt;
   }
-  releaseTargets(){
+  releaseTargets(batch=this.targets){
     const g=this.g;
-    for(const t of this.targets){if(t.c)g.deleteTexture(t.c);if(t.d)g.deleteTexture(t.d);g.deleteFramebuffer(t.fbo)}
-    this.targets.length=0;
+    for(const t of batch){if(t.c)g.deleteTexture(t.c);if(t.d)g.deleteTexture(t.d);g.deleteFramebuffer(t.fbo)}
+    batch.length=0;
   }
   begin(pose){
     const g=this.g;this.frame++;this.draws=0;

@@ -36,49 +36,89 @@ export class Renderer {
   }
   async select(q){
     if(!Object.hasOwn(presets,q))q='Auto';
-    const request=++this.seq;
-    const gpu=q==='Ultra';
-    if(this.b&&(this.b.type==='WebGPU')===gpu&&!this.lost){
-      this.prefs.quality=q;this.sizeKey='';this.autoScale=1;this.onStatus();return;
+    const request=++this.seq,gpu=q==='Ultra',prior=this.b;
+    if(prior&&(prior.type==='WebGPU')===gpu&&!this.lost){
+      // In-place GL switches still build a full replacement before changing active preferences.
+      if(q!==this.prefs.quality)this.resize(q,1);
+      this.prefs.quality=q;this.autoScale=1;this.onStatus();return true;
     }
     const canvas=document.createElement('canvas');canvas.ariaLabel='Legue Of Sm';
-    let b;
+    let b,targets;
     try{
       b=gpu?await GPUBackend.create(canvas,this.maps):new GLBackend(canvas,this.maps);
-      if(request!==this.seq){b.dispose();return}
-    }catch(e){
+      if(request!==this.seq){b.dispose();return false}
+      const dimensions=this.dimensions(q,1);
       if(gpu){
-        this.capability=false;this.onStatus('WebGPU không khả dụng. Chuyển sang Cinema · WebGL 2.');
-        console.warn('WebGPU:',e.message);return this.select('Cinema');
+        b.device.pushErrorScope('out-of-memory');
+        b.device.pushErrorScope('validation');
+        let errors;
+        try{targets=this.prepare(b,dimensions)}
+        finally{errors=await Promise.all([b.device.popErrorScope(),b.device.popErrorScope()])}
+        const failure=errors.find(Boolean);if(failure)throw failure;
+      }else targets=this.prepare(b,dimensions);
+      if(request!==this.seq){b.dispose();return false}
+    }catch(e){
+      b?.dispose();
+      if(request!==this.seq)return false;
+      if(gpu){
+        this.capability=false;
+        const fallback=(navigator.deviceMemory||8)<4||this.lost?'Balanced':'Cinema';
+        this.onStatus('WebGPU không khả dụng. Chuyển sang '+fallback+' · WebGL 2.');
+        console.warn('WebGPU:',e.message);return this.select(fallback);
       }
       throw e;
     }
-    const old=this.b;this.b=b;this.lost=false;this.prefs.quality=q;this.autoScale=1;
-    this.sizeKey='';this.host.replaceChildren(canvas);old?.dispose();
+    this.install(b,targets);this.b=b;this.lost=false;this.prefs.quality=q;this.autoScale=1;
+    this.host.replaceChildren(canvas);prior?.dispose();
     b.onError=msg=>{
       if(this.lost||b!==this.b)return;
       this.lost=true;this.capability=false;
-      queueMicrotask(()=>{this.onStatus('WebGPU: '+msg.slice(0,112));this.select('Cinema').catch(e=>this.onStatus(e.message))});
+      queueMicrotask(()=>{
+        if(b!==this.b||!this.lost)return;
+        this.onStatus('WebGPU: '+msg.slice(0,112));
+        this.select('Balanced').catch(e=>this.onStatus(e.message));
+      });
     };
     canvas.addEventListener('webglcontextlost',e=>{if(b===this.b){e.preventDefault();this.lost=true;this.onStatus('Đang khôi phục WebGL…')}});
     canvas.addEventListener('webglcontextrestored',()=>{if(b===this.b)this.select(this.prefs.quality).catch(e=>this.onStatus(e.message))});
-    this.resize();this.onStatus();
+    this.onStatus();return true;
   }
-  resize(){
-    const p=this.prefs,q=presets[p.quality],b=this.b,host=this.host;
+  dimensions(quality=this.prefs.quality,autoScale=this.autoScale){
+    const q=presets[quality],host=this.host;
     const W=max(1,host.clientWidth),H=max(1,host.clientHeight),dpr=min(1.75,devicePixelRatio||1);
-    const scale=min(q.scale*dpr*(p.quality==='Auto'?this.autoScale:1),q.limit/max(W,H));
+    const scale=min(q.scale*dpr,q.limit/max(W,H))*(quality==='Auto'?autoScale:1);
     const w=max(2,round(W*scale/2)*2),h=max(2,round(H*scale/2)*2);
-    const key=[W,H,w,h,p.quality,p.reflections].join(':');if(this.sizeKey===key)return;
-    this.sizeKey=key;this.aspect=W/H;this.w=w;this.h=h;
-    const outputScale=min(dpr,2304/max(W,H));b.canvas.width=max(2,round(W*outputScale));b.canvas.height=max(2,round(H*outputScale));
-    b.releaseTargets();
-    this.shadow=b.target(q.shadow,q.shadow,false,true);
-    this.reflection=b.target(p.reflections?max(2,round(w*q.mirror)):2,p.reflections?max(2,round(h*q.mirror)):2,true,true);
-    this.beauty=b.target(w,h,true,true);
-    this.scatter=b.target(max(2,round(w/q.bloom)),max(2,round(h/q.bloom)),true,false);
-    this.soft=b.target(this.scatter.w,this.scatter.h,true,false);
-    this.pixel={w,h,output:[b.canvas.width,b.canvas.height],shadow:q.shadow,reflection:[this.reflection.w,this.reflection.h]};
+    const outputScale=min(dpr,2304/max(W,H));
+    const output=[max(2,round(W*outputScale)),max(2,round(H*outputScale))];
+    const key=[W,H,w,h,...output,quality,this.prefs.reflections].join(':');
+    return {w,h,aspect:W/H,output,q,key,reflections:this.prefs.reflections};
+  }
+  prepare(b,{w,h,aspect,output,q,key,reflections}){
+    const count=b.targets.length;
+    try{
+      const shadow=b.target(q.shadow,q.shadow,false,true);
+      const reflection=b.target(reflections?max(2,round(w*q.mirror)):2,reflections?max(2,round(h*q.mirror)):2,true,true);
+      const beauty=b.target(w,h,true,true);
+      const scatter=b.target(max(2,round(w/q.bloom)),max(2,round(h/q.bloom)),true,false);
+      const soft=b.target(scatter.w,scatter.h,true,false);
+      const pixel={w,h,output,shadow:q.shadow,reflection:[reflection.w,reflection.h]};
+      return {shadow,reflection,beauty,scatter,soft,pixel,aspect,w,h,sizeKey:key};
+    }catch(e){
+      b.releaseTargets(b.targets.splice(count));throw e;
+    }
+  }
+  install(b,group){
+    const [width,height]=group.pixel.output;
+    if(b.canvas.width!==width)b.canvas.width=width;
+    if(b.canvas.height!==height)b.canvas.height=height;
+    Object.assign(this,group);
+  }
+  resize(quality=this.prefs.quality,scale=this.autoScale){
+    const d=this.dimensions(quality,scale);
+    if(this.sizeKey===d.key)return;
+    const b=this.b,n=b.targets.length;
+    const group=this.prepare(b,d);
+    this.install(b,group);b.releaseTargets(b.targets.splice(0,n));
   }
   adapt(fps,now){
     // Change only after sustained pressure. A shader compilation or a hidden tab is not a benchmark.
@@ -102,8 +142,9 @@ export class Renderer {
     u.set([dir.x,dir.y,dir.z,environment.battle],68);
     u.set([q.budget,0,q.steps,0],72);
     if(hit)u.set([hit.x,hit.y,hit.z,hit.energy],76);
-    for(let i=0;i<8;i++){
-      const a=actors[i];if(!a)continue;
+    for(const a of actors){
+      if(!a||a.id<0||a.id>=8)continue;
+      const i=a.id;
       u.set([a.flash||0,a.dissolve||0,0,0],148+i*4);
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;

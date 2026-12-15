@@ -21,7 +21,7 @@ export class GPUBackend {
     this.device=device;this.canvas=canvas;this.type='WebGPU';this.hdr=true;
     this.context=canvas.getContext('webgpu');this.format=navigator.gpu.getPreferredCanvasFormat();
     this.context.configure({device,format:this.format,alphaMode:'opaque'});
-    this.targets=[];this.pipelines={};this.resources=new Map();this.frame=0;
+    this.targets=[];this.groups=[];this.pipelines={};this.resources=new Map();this.frame=0;
     this.deviceName=[a.info?.vendor,a.info?.architecture,a.info?.description].filter(Boolean).join(' ')||'WebGPU';
     this.health={backend:this.type,renderer:this.deviceName,linearTarget:'RGBA16F',depth:'depth32float',compare:'greater-equal',clear:0,complete:false,errors:[]};
     device.addEventListener('uncapturederror',e=>{if(this.health.errors.length<8)this.health.errors.push(e.error.message);this.onError?.(e.error.message)});
@@ -74,7 +74,7 @@ export class GPUBackend {
     const colorTex=color?texture('rgba16float'):null,depthTex=depth?texture('depth32float'):null;
     const rt={w,h,colorTex,depthTex,c:colorTex?.createView(),d:depthTex?.createView()};this.targets.push(rt);return rt;
   }
-  releaseTargets(){for(const t of this.targets){t.colorTex?.destroy();t.depthTex?.destroy()}this.targets.length=0;this.groups=[]}
+  releaseTargets(batch=this.targets){for(const t of batch){t.colorTex?.destroy();t.depthTex?.destroy()}batch.length=0;this.groups=[]}
   begin(pose){
     this.frame++;this.draws=0;this.step=0;this.device.queue.writeBuffer(this.pose,0,pose);
     this.encoder=this.device.createCommandEncoder({label:'Legue Of Sm / frame'});

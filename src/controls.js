@@ -73,7 +73,7 @@ export class Controls {
     host.addEventListener('contextmenu',e=>e.preventDefault());
   }
   clear(){
-    this.keys.clear();this.points.clear();this.pad={x:0,z:0};
+    this.keys.clear();this.points.clear();this.pad={x:0,z:0};this.hold=false;
     this.app.ui.endMove();
     this.app.combat.clearInput();
   }
@@ -81,7 +81,7 @@ export class Controls {
     const wasd=this.app.prefs.layout==='wasd',on=k=>this.keys.has(k);
     const axis=(k,l)=>+(on('Arrow'+k)||(wasd&&on('Key'+l)));
     return {x:axis('Right','D')-axis('Left','A')+this.pad.x,z:axis('Down','S')-axis('Up','W')+this.pad.z,
-      attack:on('KeyJ')||(!wasd&&on('KeyA'))};
+      attack:this.hold||on('KeyJ')||(!wasd&&on('KeyA'))};
   }
   down(e){
     if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented||e.isComposing||e.code==='Tab')return;
