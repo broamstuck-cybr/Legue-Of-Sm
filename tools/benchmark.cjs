@@ -2,7 +2,7 @@
 // GPU. The game itself records RAF deltas. No tracing or pixel readback here.
 const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {launch,file}=require('./browser.cjs');
-const tier=process.env.QUALITY||'Auto',entry='Legue-Of-Sm.html';
+const tier=process.env.QUALITY||'Auto',entry=process.argv[2]||'Legue-Of-Sm.html';
 const viewport={width:+process.env.WIDTH||1280,height:+process.env.HEIGHT||720};
 function profile(samples,mode){
   const batch=samples.filter(f=>f[2]===mode);
@@ -14,7 +14,8 @@ function profile(samples,mode){
   const round=n=>+n.toFixed(2);
   return {frames:d.length,seconds:round(sum/1000),fps:round(1000*d.length/sum),
     medianMs:round(quantile(.5)),p95Ms:round(quantile(.95)),p99Ms:round(quantile(.99)),
-    stallsOver100:d.filter(ms=>ms>100).length,internalFrames:scale};
+    percentOver16_7:round(100*d.filter(ms=>ms>16.7).length/d.length),
+    hitchesAtLeast50:d.filter(ms=>ms>=50).length,stallsOver100:d.filter(ms=>ms>100).length,internalFrames:scale};
 }
 (async()=>{
   const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(entry)).digest('hex');
@@ -39,15 +40,26 @@ function profile(samples,mode){
       function check(now){if(now-begin>=ms)resolve();else requestAnimationFrame(check)}
       requestAnimationFrame(check);
     }),ms);
-    const mark=()=>page.evaluate(()=>Legue.timings().length);
+    // Sample at boundaries, never read GPU timers or canvas inside an interval.
+    // Chromium heap counters can be coarsened; they are neither RSS nor VRAM.
+    const boundaries={};
+    const mark=async name=>{
+      const sample=await page.evaluate(()=>{
+        const {mode,renderer:{draws,pixels}}=Legue.snapshot();
+        const m=performance.memory;
+        return {index:Legue.timings().length,mode,draws,pixels,
+          javascriptHeap:m?{usedBytes:m.usedJSHeapSize,totalBytes:m.totalJSHeapSize}:null};
+      });
+      boundaries[name]=sample;return sample.index;
+    };
     await until(7000);
-    const lobbyA=await mark();await until(12000);const lobbyB=await mark();
+    const lobbyA=await mark('lobbyStart');await until(12000);const lobbyB=await mark('lobbyEnd');
     await page.locator('#lobby [data-act="battle"]').click();
     await until(1200);await page.keyboard.down('j');await until(4800);
     await page.keyboard.up('j');await page.keyboard.press('Escape');
     await page.locator('#stop [data-act="retry"]').click();
     await until(900);await page.keyboard.down('j');
-    const battleA=await mark();
+    const battleA=await mark('battleStart');
     // The guard can beat a player who only holds attack. Repeat a normal
     // attempt as needed and retain battle frames only; do not edit combat.
     let starts=1,battleMS=0;
@@ -64,13 +76,14 @@ function profile(samples,mode){
         await page.keyboard.down('j');starts++;
       }
     }
+    await mark('battleEnd');
     const result=await page.evaluate(()=>({frames:Legue.timings(),state:Legue.snapshot(),wasHidden:window.wasHidden}));
     await page.keyboard.up('j');
     assert.equal(result.wasHidden,false,'visibility changed');
     assert.deepEqual(errors,[]);assert.deepEqual(result.state.renderer.errors,[]);
     assert.equal(package,hash(),'rebuild during benchmark');
     const report={package,browser:browser.version(),viewport,tier,backend:status.renderer.backend,
-      renderer:status.renderer.renderer,target:status.renderer.linearTarget,wasHidden:result.wasHidden,
+      renderer:status.renderer.renderer,target:status.renderer.linearTarget,wasHidden:result.wasHidden,boundaries,
       lobby:profile(result.frames.slice(lobbyA,lobbyB),'lobby'),battle:profile(result.frames.slice(battleA),'battle'),starts};
     console.log(JSON.stringify(report,null,2));
   }finally{await browser.close()}

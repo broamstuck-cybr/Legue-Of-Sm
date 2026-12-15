@@ -74,3 +74,9 @@ Before and after, a new disposable touch browser navigated from Skip to the lobb
 Independent comparison of the 1280 × 720 attack2 and heavy attack frames shows matching scene pixels. Real J plus timed Q/W/E/R earns two ultimates and defeats the gatekeeper at 106 HP. Per-frame simulation digest bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713 is unchanged. This is a deterministic visual test, not measured play speed.
 
 **Scoped HUD pass. Overall rework.** At y626→627 below the thumb pad, an exposed edge still creates a 63/255 luma step after composition. This is present in the actual floor, not a control color. Do not hide it behind a larger control. The R cast still has no own camera. Heavy impact whites and diagonal R trails deserve a separate readability test.
+
+### 2026-12-15 • Pace 01 / native RAF, Balanced
+
+Single Intel RPL-U via desktop Chromium 148 ANGLE Vulkan, 1280 × 720 output, 1152 × 648 internal, 518 × 292 mirror and 1536-square shadows. Balanced on 351218f averaged 31.28 FPS at the lobby stage (378 frames in 12.08 s) and 32.32 while fighting (974 frames in 30.13 s across two attempts). Respective samples over 16.7 ms: 93.12% and 86.96%. Both intervals measured p50 / p95 / p99 of 33.3 / 33.4 / 50 ms. Seven lobby frames and 23 battle frames reached at least 50 ms. No visibility loss or frame over 100 ms. JS heap reported ~167 MB at all four boundaries, a coarse browser observation rather than a VRAM result.
+
+**Rework.** Do not average this with the older Auto reference or infer a compositor cause from GPU timer deltas. Separate prior introduction probes reported little benefit switching off reflections and much larger opaque time than shafts. Preserve the visual settings until an isolated, repeated trial supports a tradeoff.
