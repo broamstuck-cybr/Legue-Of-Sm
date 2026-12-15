@@ -46,7 +46,7 @@ function shared(gpu){
   +fun(gpu,'vec3','haze','vec3 dir',`
     float forward=sat(dot(dir,u.sun.xyz));
     float t=smoothstep(-0.24,0.62,dir.y);
-    return mix(vec3(0.47,0.625,0.65),vec3(0.094,0.228,0.295),t)+vec3(1.06,0.66,0.28)*pow(forward,7.0);
+    return mix(vec3(0.32,0.471,0.523),vec3(0.051,0.156,0.212),t)+vec3(1.13,0.627,0.183)*pow(forward,11.0);
   `);
 }
 function surfaces(gpu){
@@ -125,7 +125,7 @@ const SURFACE=`
     }
   }
   if(kind==10.0){
-    float fog=1.0-exp(-0.021*dist);
+    float fog=1.0-exp(-0.015*dist);
     float sky=0.59+0.32*sat(n.y)+0.29*sat(dot(n,l));
     return vec4(mix(tint.rgb*tint.a*sky,fogColor*0.82,fog),1.0);
   }
@@ -145,9 +145,15 @@ const SURFACE=`
   vec4 data=detail(uv,tile);
   vec3 paint=tint.rgb*base.rgb;
   if(kind==6.0){
-    float action=0.54+0.46*sat(dot(n,l));
-    vec3 leaf=tint.rgb*tint.a*(vec3(action)+vec3(0.44,0.27,0.10)*pow(sat(dot(-v,l)),3.0));
-    return vec4(mix(leaf,fogColor,1.0-exp(-dist*0.020)),1.0);
+    vec3 leafTint=tint.rgb;
+    if(tex.w>4.5){
+      vec4 cluster=albedo(tex.xy,tex.w);
+      if(cluster.a<0.38){discard;}
+      leafTint=leafTint*cluster.rgb;
+    }
+    float action=0.32+0.54*sat(dot(n,l));
+    vec3 leaf=leafTint*tint.a*(vec3(action)+vec3(0.54,0.27,0.09)*pow(sat(dot(-v,l)),3.0));
+    return vec4(mix(leaf,fogColor,1.0-exp(-max(dist-6.0,0.0)*0.010)),1.0);
   }
   float steel=0.0;
   float rough=data.b;
@@ -184,7 +190,7 @@ const SURFACE=`
   float occlusion=tint.a*mix(0.79,1.0,sat(0.5+0.5*n.y));
   float sun=visibility(pos,n);
   float bounce=0.53+0.47*n.y;
-  vec3 irradiance=mix(vec3(0.175,0.151,0.127),vec3(0.46,0.65,0.75),bounce);
+  vec3 irradiance=mix(vec3(0.116,0.10,0.084),vec3(0.298,0.47,0.57),bounce);
   vec3 direct=vec3(1.68,1.29,0.82)*sun*nl;
   vec3 diffuse=paint*(irradiance+direct)*occlusion;
   float smoothness=1.0-rough;
@@ -202,7 +208,7 @@ const SURFACE=`
       vec3 mirror=reflected(echo);
       col=mix(col,mirror,clamp((0.054+wet*(0.26+0.52*fres)),0.0,0.86));
     }
-    col=col*contact;
+    col=col*contact*mix(0.68,1.0,wet);
   }
   if(wp.w>0.5){
     float rim=pow(1.0-nv,2.7)*(0.20+0.80*sat(dot(n,vec3(-0.6,0.65,0.42))))*u.fx.z;
@@ -214,7 +220,7 @@ const SURFACE=`
   vec3 impact=u.strike.xyz-pos;
   float d2=dot(impact,impact);
   col=col+vec3(0.045,0.59,0.77)*u.strike.w/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
-  float fog=1.0-exp(-max(0.0,dist-2.65)*(0.017+0.011*(1.0-smoothstep(0.0,12.0,pos.y))));
+  float fog=1.0-exp(-max(0.0,dist-4.15)*(0.002+0.013*smoothstep(5.0,26.0,dist)+0.0033*(1.0-smoothstep(0.0,12.0,pos.y))));
   fog=1.0-(1.0-fog)*(1.0-smoothstep(0.0,5.0,-pos.y)*0.58);
   return vec4(mix(col,fogColor,fog),1.0);
 `;
@@ -289,7 +295,7 @@ const SCATTER=`
         shaft=shaft+litSample*(0.4+0.6*density)*(1.0-0.36*t);
       }
     }
-    shaft=shaft/float(steps)*min(1.0,rayLength*0.056)*(0.16+0.84*pow(sat(dot(u.sun.xyz,dir)),2.9));
+    shaft=shaft/float(steps)*min(1.0,rayLength*0.056)*(0.047+0.953*pow(sat(dot(u.sun.xyz,dir)),4.6));
   }
   return vec4(outputLight,shaft);
 `;
@@ -306,7 +312,7 @@ const TONE=`
   vec2 pixel=u.size.zw;
   vec3 avg=(bright(st+vec2(pixel.x,0.0))+bright(st-vec2(pixel.x,0.0))+bright(st+vec2(0.0,pixel.y))+bright(st-vec2(0.0,pixel.y)))*0.25;
   vec3 c=base+clamp((base-avg)*0.24,vec3(-0.032),vec3(0.063));
-  c=c+optics.rgb*u.opt.y+vec3(0.73,0.49,0.23)*optics.a*0.52;
+  c=c+optics.rgb*u.opt.y+vec3(0.73,0.49,0.23)*optics.a*0.29;
   vec2 off=st-vec2(0.5);
   float vignette=1.0-0.47*u.opt.x*smoothstep(0.075,0.52,dot(off,off));
   c=max(c*exp2(u.fx.w)*vignette,vec3(0.0));

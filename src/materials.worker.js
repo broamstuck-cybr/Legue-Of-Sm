@@ -29,9 +29,44 @@ function down(a,size,layers) {
   }
   return b;
 }
+function canopy(N,leaf,seed){
+  const canvas=new OffscreenCanvas(N,N),ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.scale(N/1024,N/1024);ctx.lineCap='round';
+  let s=seed;
+  const rand=(a,b)=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return a+(b-a)*s/4294967296};
+  // Each drooping spray has an explicit rachis, second-order branchlets, coloured tips and holes.
+  const spray=(x,y,length,angle,level)=>{
+    let xx=x+Math.cos(angle)*length,yy=y+Math.sin(angle)*length;
+    ctx.lineWidth=level?level*3+1:1.5;ctx.strokeStyle='#462f26';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo((x+xx)/2,(y+yy)/2+length*.089,xx,yy);ctx.stroke();
+    if(level){
+      for(let j=0;j<(level===1?6:4);j++){
+        const u=rand(.33,1.02),a=angle+rand(.18,1.07)*(j%2===0?-1:1);
+        spray(x+(xx-x)*u,y+(yy-y)*u,length*rand(.34,.68),a,level-1);
+      }
+    }else{
+      const count=leaf?15:27;
+      for(let j=0;j<count;j++){
+        const u=rand(.13,1.06),a=angle+rand(-1.46,1.46),size=rand(11,32);
+        ctx.save();ctx.translate(x+u*(xx-x)+rand(-18,18),y+u*(yy-y)+rand(-15,15));ctx.rotate(a);
+        const k=rand(.51,1.19)*(1.05-yy*.00028);
+        ctx.fillStyle='rgb('+Math.floor(227*k)+','+Math.floor(224*k)+','+Math.floor(207*k)+')';
+        ctx.beginPath();ctx.moveTo(-3,0);
+        if(leaf){
+          for(const [px,py] of [[.09,-.45],[.25,-.22],[.37,-.73],[.56,-.32],[1.25,0],[.59,.224],[.52,.72],[.27,.32],[.16,.47]])ctx.lineTo(px*size,py*size);
+        }else{
+          ctx.lineTo(size*1.7,-size*.12);ctx.lineTo(size*.28,size*.24);ctx.lineTo(size*.83,size*.52);
+        }
+        ctx.closePath();ctx.fill();ctx.restore();
+      }
+    }
+  };
+  for(let i=0;i<13;i++)spray(516+rand(-36,36),553+rand(-39,39),rand(141,245),i*6.283/13,2);
+  return ctx.getImageData(0,0,N,N).data;
+}
 self.onmessage=({data:N})=>{
   if(!Number.isInteger(N)||N<1||N>2048||(N&(N-1))!==0)throw new RangeError('Material resolution must be a power of two ≤ 2048.');
-  const area=N*N,layers=5,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
+  const area=N*N,layers=7,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
   const put=(layer,i,r,g,b,wet,h,rough,age)=>{
     const k=layer*area+i,p=k*4;albedo[p]=byte(r);albedo[p+1]=byte(g);albedo[p+2]=byte(b);albedo[p+3]=byte(wet);
     height[k]=h;detail[p+2]=byte(rough);detail[p+3]=byte(age);
@@ -63,6 +98,14 @@ self.onmessage=({data:N})=>{
     const m=N-1,o=layer*area,k=(o+j*N+i)*4,scale=[2.9,2.3,2.35,2,0][layer]*(N/512);
     const dx=(height[o+j*N+((i-1)&m)]-height[o+j*N+((i+1)&m)])*scale,dy=(height[o+((j-1)&m)*N+i]-height[o+((j+1)&m)*N+i])*scale;
     const s=.5/Math.sqrt(1+dx*dx+dy*dy);detail[k]=byte(.5+dx*s);detail[k+1]=byte(.5+dy*s);
+  }
+  for(const [layer,leaf,seed] of [[5,true,991],[6,false,11398]]){
+    if(typeof OffscreenCanvas!=='undefined')albedo.set(canopy(N,leaf,seed),layer*area*4);
+    else for(let i=0;i<area;i++){
+      const x=(i%N)/N-.5,y=Math.floor(i/N)/N-.5,j=(layer*area+i)*4;
+      const t=periodic(x,y,64,seed);albedo[j]=albedo[j+1]=albedo[j+2]=byte(.54+.40*t);
+      albedo[j+3]=(x*x+y*y<.175*t)?255:0;
+    }
   }
   const chain=[],buffers=[];
   let A=albedo,D=detail;
