@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Thăng Vân keeps the heavy impact. Five native 85-tick pairs: High and Ultra landed contact, High survivor and real miss, 375 Balanced reduced-motion keyboard. 83 additional High controls including guard, second launch and two earned ultimates. 1,523 ticks, 106 HP, 34 input commands and the same duel digest. Separate production High and touch runs retain simulation, contacts and controls. Sparse non-impact residuals remain; not blanket pixel parity.",
-      "next": "Preserve the direct-tick witness for art checks where the phase of camera shake matters. Continue to distinguish elapsed control timing, the stopped simulation, and actual presentation cadence."
+      "evidence": "Six same-clock profiles. All 67 raw frames agree; all 25 untouched UI pairs match including seven in 480×320. Original layouts, touch movement, attack, skill, pause and retry remain. Separate browser DOM-only input checks pass attack through the wash and touch dodge. No new performance measurement.",
+      "next": "Review the legacy tiny landscape vitals and combo collision under enlarged type; the excluded layout was preserved, not fixed."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,59 @@
     }
   ],
   "candidates": [
+    {
+      "id": "guarded-combo-ink",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The inline combo reads over a bright canopy. Compact layout, overall game art and frame stability still need review.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "A tapered backing for the live horizontal combo count over bright sky and foliage. Keep existing type, anchor, badge spacing and input behavior. Preserve stacked layouts and short narrow landscape.",
+      "packageSha256": "364683bd3cc017232c4637fc4a34ab5754eb0b3486a80d2e4ce2b0ebf6b60f26",
+      "control": "e2af1db71a25d6a63e2464666e027319ec98b6fde809b54621d93d02bfed7680",
+      "tests": 104,
+      "packageBytes": [
+        8227568,
+        8228175
+      ],
+      "checks": {
+        "insertedCssBytes": 607,
+        "scriptAndEmbeddedAssetBytesUnchanged": true,
+        "pairedRawEqual": 67,
+        "composedPairs": 65,
+        "unchangedWithoutWash": 25,
+        "withWash": 40,
+        "portraitWidth": 375,
+        "wideWidth": 1280,
+        "shortLandscape": [
+          480,
+          320
+        ],
+        "shortCompositesUnchanged": 7,
+        "observedMedianContrastAtMatchedStrokes": {
+          "phone2": [
+            1.76,
+            11.688
+          ],
+          "phone2AtPlus1p5EV": [
+            1.372,
+            10.516
+          ],
+          "wide15Caption": [
+            2.572,
+            9.726
+          ],
+          "landscape740at150Caption": [
+            1.932,
+            9.515
+          ]
+        },
+        "sampleLimit": "Relative luminance estimate against matching glyph-hidden captures, not a compliance or all-frame claim.",
+        "fixedTickPrefix": 783,
+        "simulationHash": "aed848a99e1a2a63a4096d87bab5b2d75e0f7f010a96102251bea5e7feb14048"
+      },
+      "evidence": "Six same-clock profiles. All 67 raw frames agree; all 25 untouched UI pairs match including seven in 480×320. Original layouts, touch movement, attack, skill, pause and retry remain. Separate browser DOM-only input checks pass attack through the wash and touch dodge. No new performance measurement.",
+      "next": "Review the legacy tiny landscape vitals and combo collision under enlarged type; the excluded layout was preserved, not fixed."
+    },
     {
       "id": "west-eave-paper",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

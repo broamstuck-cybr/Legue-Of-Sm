@@ -152,6 +152,16 @@ h3,.sup{font-size:.79em;letter-spacing:.23em;font-weight:500;text-transform:uppe
 #combo{position:absolute;left:var(--l);top:clamp(82px,22vh,280px);display:flex;align-items:baseline;gap:.6em;text-shadow:0 2px 8px #000}
 #combo span{font:400 3em/1 var(--serif);font-variant-numeric:tabular-nums}
 #combo small{color:var(--gold);text-transform:uppercase;letter-spacing:.14em}
+/* Keep the count on its existing baseline. Leave stacked counters
+   and the short, shared guard-hint column on the existing layout. */
+@media (width > 366px) and (aspect-ratio <= 1/1), (min-width:540px){
+  #ui:not(.hud-tight) #combo{isolation:isolate}
+  #ui:not(.hud-tight) #combo::before{
+    content:"";position:absolute;inset:0 -1.55em -.06em -1.12em;z-index:-1;pointer-events:none;
+    background:linear-gradient(99deg,transparent 1%,#081619d6 .96em,#081619ce calc(100% - 1.48em),transparent);
+    clip-path:polygon(0 14%,calc(100% - 6.88em) 3%,calc(100% - 6.36em) 43%,100% 44%,100% 89%,0 97%);
+  }
+}
 .touch-controls{display:none}
 #ui:not([data-scene="battle"]) #toast[data-kind="combat"]{display:none!important}
 .touch-guide{display:none}

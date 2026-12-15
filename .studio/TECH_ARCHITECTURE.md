@@ -225,3 +225,7 @@ When judging a short hold, observe the tick itself. Grab canvas PNG bytes in the
 ### West lantern — per-view aperture and spill
 
 In scene uniforms, viewDir.w now distinguishes the moon-gate view (2), ordinary battle weight [0,1] and lobby blend [−1,0). Rebuild this lane on every draw, including mirrored views. Only stationary emissive paper in the existing west-lamp chart uses the gate cue. Its existing centered wick and darker returns continue through a graded top edge under the overhang. The two west glow quads lose upward spill with the elevation of the eye relative to the wick; keep their radii, pulse, position and color. This is a local art-directed approximation, not a second bounce pass. No new geometry, sample atlas, branch in combat rules, extra render submission or switch in the rail. Recheck the chart bounds and GLOW ownership tests if the lamp moves.
+
+### Live combo backing
+
+The existing flex row remains the only layout box. An isolated negative-z, pointer-transparent pseudo-element carries a feathered wash under the text. Show it above 366 CSS px on square or tall screens or from 540 px wide; exclude the tight HUD. The old combo visibility still owns presentation. To check a future change, compare the number and caption with the background captured at the same position, time, exposure and scale. Test the guard hint with a two-digit count, plus a short landscape where no backing should render.
