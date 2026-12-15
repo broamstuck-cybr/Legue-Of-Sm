@@ -68,3 +68,9 @@ Use CHECK_LAYOUT=1 MOUSE_ATTACK=1 node tools/gallery.cjs for the full desktop ro
 ### Live second-strike geometry
 
 Retain a finite 123 ms world-space sample history. Differentiate the root and tip independently in simulation time. Limit each tangent by the adjacent chord speeds and stop it at reversal. Hermite interpolation creates three or five subintervals without waiting for the next joint pose. Age is interpolated from the original timestamps; duplicate hitstop timestamps are not enqueued. The mirrored and main pass draw the same mesh. The art-directed attack crescent, ultimate strokes, timing, collision, color and post effects do not change. Tests sweep 30/60/120/144 Hz, bound vertex count and opacity, and check a frozen frame and a fixed-view curvature gate.
+
+### Output targets and allocation census
+
+The draw path reads CSS extent, device pixel ratio, actual render scale and quality every frame. It does not need an observer to force a replacement on first delivery. A different device always prepares a new complete target group even at the same resolution. Real WebGL loss and restoration can be exercised with CHECK_RESTORE=1 in browser verification.
+
+The disposable budget tool counts the texture dimensions, layers, mip levels and buffer sizes requested through WebGL 2/WebGPU. It tracks API object releases and device retirement, not actual VRAM, driver padding, compositor allocations, CPU heaps or FPS. Removing the duplicate layout replacement drops seven redundant offscreen texture allocations at the first layout on the tested Wide route. A backend change still keeps old and new groups alive briefly to preserve rollback.

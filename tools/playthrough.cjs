@@ -158,6 +158,37 @@ async function play(b){
   const {page,load,button,key,step,snapshot}=await open(b,'capture=1&quality=High');
   await load();const initial=await snapshot();
   report.gl=health(initial,'WebGL 2');
+  const viewportRoundTrip=async backend=>{
+    const original=health(await step(1,0),backend).pixels;
+    const test={width:421,height:729};
+    await page.setViewportSize(test);
+    const narrow=health(await step(1,0),backend).pixels;
+    assert.deepEqual(narrow.output,[test.width,test.height]);
+    assert.ok(narrow.h>narrow.w);
+    await page.setViewportSize(viewport);
+    const restored=health(await step(1,0),backend).pixels;
+    assert.deepEqual(restored,original);
+    report.viewport??={};report.viewport[backend]={original,narrow,restored};
+  };
+  await viewportRoundTrip('WebGL 2');
+  if(process.env.CHECK_RESTORE){
+    // Lose only this isolated page's drawing context, not the physical adapter.
+    const prior=await page.locator('#game canvas').elementHandle();
+    await prior.evaluate(c=>new Promise((resolve,reject)=>{
+      const ext=c.getContext('webgl2').getExtension('WEBGL_lose_context');
+      if(!ext){reject(Error('The optional context-loss test requires WEBGL_lose_context'));return}
+      const timeout=setTimeout(()=>reject(Error('test context did not restore')),7000);
+      c.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),80),{once:true});
+      c.addEventListener('webglcontextrestored',()=>{clearTimeout(timeout);resolve()},{once:true});
+      ext.loseContext();
+    }));
+    await page.waitForFunction(old=>document.querySelector('#game canvas')!==old,prior);
+    const recovered=health(await step(1,0),'WebGL 2');
+    assert.deepEqual(recovered.pixels,report.gl.pixels);
+    assert.equal(recovered.quality,report.gl.quality);
+    report.sameSizeRestore=true;
+    await prior.dispose();
+  }
   assert.equal(initial.mode,'intro');assert.equal(initial.camera.shot,'rain basin');
   await step(9,.25);await proof(page,'basin');
   assert.equal((await step(20,.25)).camera.shot,'moon gate');
@@ -273,6 +304,7 @@ async function play(b){
     report.ultra=health(await step(4),'WebGPU');
     assert.equal(report.ultra.linearTarget,'RGBA16F');
     await proof(page,'ultra','WebGPU');
+    await viewportRoundTrip('WebGPU');
     await button('settings','#toolbar');await exposurePair(page,'WebGPU','ev-gpu');
     await page.locator('[data-quality="Balanced"]').click();
     await key('Escape');health(await step(4),'WebGL 2');

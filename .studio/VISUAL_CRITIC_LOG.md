@@ -111,3 +111,9 @@ Same-lens hero, valley, grazing floor, live mid-combo, earned R and responsive U
 HOLD → local pass. The edge bent through a conspicuous polygonal corner as the tip moved over a metre in one sample. The offending feature came from the short live history, not the separately authored lower crescent. At identical f43–45, the live path now turns continuously, holds its tip and root stations and retains the bright but narrow cyan reflection. At f44 the on/off cyan difference in the same crop reads 7,775 pixels on High and 7,689 on Ultra. The later reversal still folds. Do not claim every skill has new trajectories.
 
 Actual 1001 close view, valley, low floor, combo, earned R and 375×667 HUD inspected. Independent, uninstrumented Balanced replay measured 31.12 FPS in the lobby and 31.81 in play, p95 33.4/33.4 ms. These do not clear the 60 target.
+
+### First paint · keep the frame already allocated
+
+No change in art direction or quality tiers. Matched native 1001 close-up, valley, floor at grazing angle, second chain, ultimate preview and 375×667 DOM kept the same lighting, framing and controller hierarchy. The deterministic duel still ends after 1,523 ticks. Four of 73 raw captures differed in a total of eight pixels by one 8-bit step. No structural or timing regression identified; the scene is not declared bit-identical.
+
+Independent Balanced RAF without memory instrumentation: lobby 31.24 FPS, battle 31.84, p95 33.4/33.4 ms. The 60 FPS target is still open.

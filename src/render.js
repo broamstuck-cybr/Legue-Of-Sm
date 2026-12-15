@@ -35,7 +35,9 @@ export class Renderer {
   async init(){
     this.capability=!!(await adapter());
     await this.select(this.prefs.quality);
-    this.observer=new ResizeObserver(()=>this.sizeKey='');this.observer.observe(this.host);
+    // A newly attached canvas already has an installed target set. draw()
+    // checks the host, DPR, quality and reflection dimensions every frame;
+    // an observer's first notification must not invalidate an identical key.
   }
   async select(q){
     if(!Object.hasOwn(presets,q))q='Auto';

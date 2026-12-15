@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "Balanced on 351218f: 31.28 FPS lobby, 32.32 FPS battle with 33.4 ms p95 in both. Peak visible stalls no greater than 100 ms. Coarse JS heap 167 MB. No sampled screen readbacks or GPU profiling during this run.",
-      "next": "Isolate opaque fragment work from vertex/submit work on the same package, then verify optimizations with new full gameplay timing. Preserve readable reflections and bloom controls."
+      "evidence": "Matched 1280×720 cold intro through lobby: Ultra API-requested allocation high-water mark 302.64→208.63 MiB; Balanced 135.66→125.04. All 12 paired direct images exact across idle scene, reflection changes, resize, restore and backend handoff. Actual context loss/restore and both portrait round trips passed. Main gallery 69/73 unchanged, the remaining eight pixels differ by ≤1 per channel. Full bddf275d simulation unchanged.",
+      "next": "When only reflections change, stage just the planar target with rollback. Full backend overlap still reaches ~304 logical MiB, distinct from resident VRAM. Do not infer higher FPS from allocation pressure alone."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,51 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-01-keep-first-targets",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Keep the initial render targets when the first DOM size is already correct",
+      "packageSha256": "c837a76a8937494bb4f6956db4bacead76aa6ff1a8d69ffa7134ebeb0aae631f",
+      "tests": 55,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          188000000,
+          188000000,
+          188000000,
+          188000000
+        ],
+        "lobby": {
+          "fps": 31.24,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50.1,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.84,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "Matched 1280×720 cold intro through lobby: Ultra API-requested allocation high-water mark 302.64→208.63 MiB; Balanced 135.66→125.04. All 12 paired direct images exact across idle scene, reflection changes, resize, restore and backend handoff. Actual context loss/restore and both portrait round trips passed. Main gallery 69/73 unchanged, the remaining eight pixels differ by ≤1 per channel. Full bddf275d simulation unchanged.",
+      "next": "When only reflections change, stage just the planar target with rollback. Full backend overlap still reaches ~304 logical MiB, distinct from resident VRAM. Do not infer higher FPS from allocation pressure alone."
+    },
     {
       "id": "combat-05-ink-turn",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":50},

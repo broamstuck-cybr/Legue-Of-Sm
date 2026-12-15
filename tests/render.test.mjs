@@ -87,3 +87,50 @@ test('the two control layouts cannot also trigger a strike or launcher by moving
   assert.equal(valid('quality','constructor'),false);assert.equal(valid('audio','true'),false);
   assert.equal(valid('exposure',NaN),false);assert.equal(valid('exposure',1.8),false);
 });
+
+test('a first layout notification must not discard an already sized frame',async()=>{
+  const {r,b,host}=fixture(),first=[...b.targets];
+  const oldObserver=globalThis.ResizeObserver,oldSecure=globalThis.isSecureContext;
+  const deliveries=[];
+  globalThis.ResizeObserver=class{constructor(cb){deliveries.push(cb)}observe(){}};
+  globalThis.isSecureContext=false;
+  try{
+    await r.init();
+    for(const fire of deliveries)fire([{target:host}]);
+    r.resize();r.resize();
+    for(let i=0;i<first.length;i++){
+      assert.equal(b.targets[i],first[i]);assert.ok(!first[i].released);
+    }
+    const oldWidth=r.w;
+    host.clientWidth=641;host.clientHeight=353;
+    r.resize();
+    assert.notEqual(r.w,oldWidth);
+    assert.deepEqual(r.pixel.output,[1122,618]);
+    assert.equal(r.aspect,641/353);
+    const newColor=r.beauty;
+    assert.notEqual(newColor,first[2]);
+    assert.ok(first[2].released);
+    r.resize();assert.equal(r.beauty,newColor);
+  }finally{
+    if(oldObserver===undefined)delete globalThis.ResizeObserver;else globalThis.ResizeObserver=oldObserver;
+    if(oldSecure===undefined)delete globalThis.isSecureContext;else globalThis.isSecureContext=oldSecure;
+  }
+});
+
+test('same dimensions do not prevent fresh target allocation on device loss',async()=>{
+  const {r,backend,host}=fixture(),a=backend('WebGPU'),b=backend('WebGPU');
+  const next=[a,b];
+  await swap(async canvas=>Object.assign(next.shift(),{canvas}),async()=>{
+    await r.select('Ultra');
+    const previousSize=r.sizeKey;
+    const old=r.beauty;
+    r.lost=true;
+    await r.select('Ultra');
+    assert.equal(r.sizeKey,previousSize);
+    assert.equal(r.b,b);assert.equal(host.current,b.canvas);
+    assert.equal(r.lost,false);assert.equal(a.disposed,true);
+    assert.equal(b.targets.length,5);assert.notEqual(r.beauty,old);
+    const live=r.beauty;
+    r.resize();assert.equal(r.beauty,live);
+  });
+});
