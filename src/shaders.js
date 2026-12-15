@@ -181,51 +181,75 @@ const SURFACE=`
     return vec4(mix(skinTint,vec3(2.19,2.37,2.35),hurt),1.0);
   }
   if(kind==10.0){
-    float erode=albedo(tex.xy*vec2(0.41,0.79),4.0).g;
-    float edge=albedo(tex.xy*vec2(5.12,2.27),1.0).r;
-    float fog=1.0-exp(-0.022*max(dist-27.0,0.0));
-    float sky=0.49+0.19*sat(n.y)+0.60*sat(dot(n,l));
-    float altitude=smoothstep(-2.0,14.0,pos.y);
-    vec3 escarpment=tint.rgb*mix(vec3(1.08,0.99,0.79),vec3(0.67,1.04,1.07),altitude);
-    float trough=1.0-smoothstep(-1.6,9.5,pos.y+2.57*sin(pos.x*0.141)+erode*2.9);
-    vec3 pale=fogColor*vec3(1.58,1.37,1.27)+vec3(0.26,0.09,0.024)*pow(sat(dot(-v,l)),3.0);
-    vec3 cliff=escarpment*tint.a*sky*(0.76+0.36*erode+0.116*edge);
-    float cloudSea=smoothstep(0.61,0.96,erode+0.57*trough);
-    return vec4(mix(cliff,pale,sat(0.89*fog+cloudSea*0.09+trough*0.37)),1.0);
+    // Cross-fault breakup and backlit spurs on each successive range. Height
+    // above the valley floor sets the fog bank; distance alone is not fog.
+    float range=smoothstep(34.0,111.0,dist);
+    vec2 folded=vec2(pos.x*0.033+pos.z*0.021,pos.y*0.027-pos.x*0.007);
+    vec4 flank=albedo(folded*vec2(1.16,0.67),4.0);
+    vec4 crags=albedo(folded*vec2(2.74,0.84)+flank.rr*0.14,4.0);
+    float grit=albedo(folded*vec2(5.34,4.71)+vec2(0.0,flank.b*0.163),1.0).r;
+    float steppe=smoothstep(0.16,0.79,flank.g*0.48+crags.r*0.52);
+    float shoulder=smoothstep(0.12,0.95,0.21+0.84*dot(n,l)+0.53*(steppe-0.46));
+    float altitude=smoothstep(2.0,17.0,pos.y);
+    float wind=smoothstep(0.48,0.70,crags.r*0.56+flank.r*0.44);
+    float light=0.41+0.31*steppe+0.32*sat(n.y)+0.53*shoulder+0.127*grit;
+    vec3 mineral=mix(vec3(0.69,0.84,0.77),vec3(0.74,0.87,1.09),altitude);
+    vec3 escarpment=tint.rgb*mineral*light*tint.a*(0.71+wind*0.36+flank.b*0.26);
+    float trough=1.0-smoothstep(1.55,10.6,pos.y+1.93*sin(pos.x*0.141)+flank.r*3.69);
+    float belt=exp(-0.32*abs(pos.y-5.11+steppe*3.72));
+    float mist=sat(0.23+0.53*range+0.44*trough+0.19*belt+0.086*(steppe-0.47));
+    vec3 pale=fogColor*vec3(1.53,1.32,1.25)+vec3(0.276,0.113,0.046)*pow(sat(dot(-v,l)),3.4);
+    vec3 sunlight=vec3(0.113,0.079,0.032)*wind*shoulder*altitude;
+    return vec4(mix(escarpment+sunlight,pale,mist),1.0);
   }
   if(kind==9.0){
-    // The texture is continuous along each parabolic sheet, not camera-space
-    // stripes. The lip stays dark green while aeration blooms lower down.
+    // A continuously connected sheet. Water accelerates with the square
+    // root of drop height, so similar streaks cannot march down like slats.
     float z=tex.y;
-    float u0=tex.x+0.041*sin(z*13.0+tex.z*14.0+t*1.24);
-    float advection=z*tex.w*0.101-t*(0.267+tex.z*0.036);
-    vec4 river=albedo(vec2(tex.z+u0*0.383,advection*0.36),4.0);
-    vec4 thin=albedo(vec2(u0*1.359+0.087*river.b,advection*0.86),4.0);
-    float foam=smoothstep(0.34,0.74,0.46*river.r+0.34*thin.g+0.25*thin.b+0.07*z);
-    float tears=abs(u0)+smoothstep(0.0,0.74,z)*(0.191+0.193*thin.b);
-    if(tears>1.0+0.231*(river.g-0.33)){discard;}
-    float glide=0.38+0.49*smoothstep(0.0,0.12,z)+0.23*sat(0.55-z);
-    float fleck=sat((thin.b-0.34)*1.29);
-    float churn=(0.21+thin.g*0.24)*(1.0-smoothstep(0.0,0.014,z));
-    float jets=smoothstep(0.14,0.77,river.g+0.476*thin.g-0.264*abs(tex.x));
-    float froth=0.203*foam+0.061*fleck+0.095*jets+0.286*smoothstep(0.89,1.0,z)+0.52*churn;
-    vec3 water=mix(tint.rgb*vec3(0.52,0.65,0.72),vec3(0.491,0.697,0.703),froth);
-    vec3 outflow=water*glide*tint.a;
-    float waterMist=0.098+0.59*(1.0-smoothstep(-4.8,1.92,pos.y));
-    return vec4(mix(outflow,fogColor*1.19,waterMist),1.0);
+    float height=sqrt(max(z,0.0));
+    float drift=height*sqrt(tex.w)*0.38-0.537*t;
+    float crinkle=sin(7.41*tex.x+13.41*tex.z+7.52*height);
+    float u0=tex.x+0.054*crinkle*height;
+    vec4 river=albedo(vec2(u0*0.448+tex.z,drift*0.29),4.0);
+    vec4 filaments=albedo(vec2(u0*1.34+0.074*river.g,drift*0.64),4.0);
+    float edge=abs(tex.x);
+    float fracture=smoothstep(0.32,0.71,0.41*filaments.b+0.46*river.r+0.27*river.g);
+    float spray=smoothstep(0.51,0.72,filaments.g*0.68+0.32*river.g);
+    float thick=smoothstep(0.15,0.94,river.g*0.78+0.25*filaments.b);
+    float plunge=smoothstep(0.76,1.0,z+0.17*(river.g-0.5));
+    float curl=1.0-smoothstep(0.0,0.17,height);
+    float meniscus=smoothstep(0.41,0.64,river.b*0.73+filaments.g*0.27)*curl;
+    float stepShadow=exp(-47.0*(u0+0.28)*(u0+0.28))*(1.0-smoothstep(0.0,0.49,z));
+    float filament=0.43+0.84*smoothstep(0.33,0.68,river.r+0.27*(filaments.r-0.5));
+    float tongue=albedo(vec2(tex.x*4.17+0.41*drift+0.09*crinkle,drift*1.87),4.0).g;
+    float lace=smoothstep(0.54,0.77,tongue)*smoothstep(0.33,0.67,river.g);
+    float air=sat(0.011+(fracture*0.15+spray*0.17)*filament+0.056*z+(0.21+lace*0.67)*plunge+0.31*meniscus);
+    vec3 dye=mix(tint.rgb*vec3(0.27,0.41,0.43),tint.rgb*vec3(0.81,0.92,0.95),thick);
+    vec3 ivory=vec3(0.656,0.794,0.785);
+    vec3 aerated=mix(dye,ivory,air);
+    float bank=0.42+0.58*(1.0-smoothstep(0.67,1.01,edge+0.098*(river.g-0.5)));
+    float fold=0.78+0.18*sat(n.y)+0.33*sat(dot(n,normalize(vec3(-0.74,0.17,0.64))));
+    vec3 water=aerated*tint.a*(1.0-0.17*curl)*mix(bank,1.0,plunge)*fold*(0.88-0.41*stepShadow);
+    float waterMist=0.082+0.61*(1.0-smoothstep(-4.8,1.92,pos.y));
+    return vec4(mix(water,fogColor*1.19,waterMist),1.0);
   }
   if(kind==29.0){
     float side=abs(tex.x);
     float span=tex.y;
-    vec2 flow=vec2(tex.x*0.41+tex.z,span*0.34-t*0.115);
+    vec2 flow=vec2(tex.x*0.43+tex.z,span*0.48-t*0.144);
     vec4 flecks=albedo(flow,4.0);
-    vec4 rings=albedo(flow*2.14+vec2(0.04,t*0.074),4.0);
-    float turnover=smoothstep(0.948,0.999,span);
-    float swell=exp(-6.31*abs(span-0.504+(rings.b-0.5)*0.276));
-    float crown=tex.z*swell*(0.41+0.59*smoothstep(0.24,0.61,rings.g));
-    float rimFoam=turnover*(0.12+0.35*flecks.g)*smoothstep(0.35,0.56,rings.g);
-    vec3 pool=mix(tint.rgb,vec3(0.086,0.183,0.207),flecks.g)*(1.0-0.37*side);
-    return vec4(mix(pool,vec3(0.648,0.786,0.771),sat(crown+rimFoam)),1.0);
+    vec4 rings=albedo(flow*2.34+vec2(0.04,t*0.081),4.0);
+    float turnover=smoothstep(0.921,1.0,span);
+    float radial=length(vec2(tex.x*0.34+0.066,span-0.497));
+    float arcs=0.5+0.5*sin(58.02*radial-5.13*t+flecks.b*12.0);
+    float collision=0.52-0.058*tex.x+0.12*(rings.r-0.5);
+    float swell=exp(-7.12*abs(span-collision))*(1.0-smoothstep(0.57,0.98,side));
+    float roil=albedo(flow*5.91+vec2(flecks.r+0.079*t,rings.b*0.13),4.0).g;
+    float pearl=smoothstep(0.39,0.69,roil+0.18*(rings.b-0.53));
+    float crown=tex.z*swell*(0.27+0.45*pearl+0.13*smoothstep(0.36,0.61,rings.g)+0.39*arcs);
+    float rimFoam=turnover*(0.17+0.58*flecks.g)*smoothstep(0.46,0.69,roil);
+    vec3 pool=mix(tint.rgb,vec3(0.146,0.235,0.251),flecks.g)*(1.0-0.53*side);
+    return vec4(mix(pool,vec3(0.638,0.785,0.777),sat(crown+rimFoam)),1.0);
   }
   if(kind==28.0){
     vec2 well=pos.xz-vec2(-3.46,-3.70);

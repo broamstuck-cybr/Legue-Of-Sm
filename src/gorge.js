@@ -171,27 +171,65 @@ function cataract(g,r,x,y,z,w,height,reversed=1){
   // Bed, river source, two real brink edges and a spray terrace. Angles are
   // biased towards the valley rather than the camera, so profiles survive orbit.
   const drop=height*.33,level=y-drop,bank=rng(Math.floor(x*1645));
-  const bed=(X,Y,Z,width,depth,foam)=>{
-    const base=g.n,cols=18,rows=9;
-    for(let i=0;i<=cols;i++){
-      const s=i/cols*2-1;
-      for(let j=0;j<=rows;j++){
-        const u=j/rows;
-        const dx=(.486+.058*cos(4.82*u)+.027*sin(7.18*u))*s+.027*sin(4.41*u);
-        const p=V(X+dx*width,Y+.007*cos(14.71*s+9*u),Z-depth*(1-u)+.078*sin(s*9));
-        g.vertex(p,UP,[.038,.129,.152],29,s,u,.93,foam,depth);
+  // One shared crest profile for both meshes. A pool ends at the exact
+  // coordinates of row zero of the curtain, including its asymmetric notch.
+  // Tangent directions point downstream; vertical speed grows after the sill.
+  const water=[.109,.228,.243];
+  function flow(X,Y,Z,width,depth,h,run,id,catching=false){
+    const span=catching?30:26,rows=catching?13:17;
+    const crest=s=>{
+      const notch=Math.exp(-((s+.29*reversed)**2)*41);
+      const bend=.084*cos(5.83*s+id)+.046*sin(11.2*s-id)+.033*cos(17.61*s);
+      return V(X+s*width*.493,Y+bend*.134-.113*notch,Z+bend-.271*notch+.094*reversed*s);
+    };
+    const grid=(rows,emit)=>{
+      const base=g.n;
+      for(let i=0;i<=span;i++){
+        const c=2*i/span-1,rim=crest(c);
+        for(let j=0;j<=rows;j++)emit(c,j/rows,rim);
       }
+      for(let i=0;i<span;i++)for(let j=0;j<rows;j++){
+        const a=base+i*(rows+1)+j,b=a+rows+1;
+        g.i.push(a,b,b+1,a,b+1,a+1);
+      }
+    };
+    grid(11,(s,t,rim)=>{
+      const u=1-t,rise=smooth(0,.22,u);
+      const bend=.062*sin(u*5.42)*reversed;
+      const X0=X+width*(s*(.522+.078*sin(u*PI))+bend);
+      const Z0=Z-depth*u+.041*cos(11*s);
+      const impact=catching?.053*Math.exp(-55*(t-.48)**2):0;
+      const Y0=Y+.039*u+impact+.008*cos(11*s+7*t)+.086*catching*rise*smooth(.62,1,abs(s));
+      const p=V(X0,Y0,Z0).lerp(rim,1-rise);
+      // Linear forward travel at the rim so the final row is not a step.
+      p.z=lerp(rim.z-depth*u,Z0,rise);
+      g.vertex(p,UP,[.039,.106,.113],29,s,t,.94,catching?1:0,depth);
+    });
+    grid(rows,(c,t,rim)=>{
+      const notch=Math.exp(-((c+.29*reversed)**2)*34),f=t*t;
+      const ripple=.034*sin(11.91*c+id)+.019*sin(23*c+id-.7*t);
+      const twist=.018*sin(t*5.11+c*3.04+id);
+      const speed=1+.07*cos(5*c+id)+.066*cos(13.1*c-id);
+      const gain=.023*sin(c*4+id)*t-.037*t+.103*f;
+      const dx=width*t*(.051*reversed+twist+ripple*.36)+width*c*gain;
+      const dz=t*run*(speed-.18*notch)+ripple*f;
+      const p=add(rim,dx,-h*f,dz);
+      const normal=V(.172*sin(16*c+id),run*speed,2*h*t).normalize();
+      g.vertex(p,normal,water,WATERFALL,c,f,.993-.079*notch,id,h);
+    });
+    // The water bears on a dark fractured rock return, not a detached green
+    // screen. The back skirt also closes the underside at a low court angle.
+    for(let i=0;i<span;i++){
+      const l=crest(2*i/span-1),b=crest(2*(i+1)/span-1);
+      const bank=p=>add(p,0,-.7-.183*cos(5*p.x),-.26+.11*cos(4*p.x));
+      g.quad(l,bank(l),bank(b),b,deep,CLIFF,.56);
     }
-    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-      const A=base+i*(rows+1)+j,B=A+rows+1;
-      g.i.push(A,A+1,B+1,B+1,B,A);
-    }
-  };
+  }
+  flow(x,y+.034,z+.267,w*.805,3.74,drop+.166,1.234,.93);
+  flow(x+.044*w*reversed,level+.083,z+2.58,w*.924,2.61,height-drop+.17,1.562,1.37,true);
   const cliff=(x0,y0,z0,w0,d0,col,option={})=>outcrop(g,r,x+x0*w,y0,z+z0,w0*w,d0,col,option);
   cliff(0,y-.078,-1.926,.936,2.02,storm,{rough:.042,stages:13,N:19,edge:.06,slide:-.43});
   cliff(.084*reversed,level-.118,.71,.843,1.81,dusk,{rough:.062,stages:12,N:16,edge:.074,slide:-.43});
-  bed(x,y+.029,z+.232,w*.897,2.4,0);
-  bed(x+.084*w*reversed,level+.062,z+2.64,w*1.058,2.48,1);
   for(let k=0;k<13;k++){
     const t=k/12,side=k%2===0?-1:1,dx=side*(.504+.043*cos(14*t))*w;
     const radius=w*r(.065,.145);
@@ -216,38 +254,32 @@ function cataract(g,r,x,y,z,w,height,reversed=1){
   // The pool lip is not a flat rectangular weir. Two channels fit between a
   // stubborn rib and chipped overhanging ledges; water breaks over them.
   for(const [pocket,lift,rad,forward] of [[-.54,.112,.218,2.10],[-.428,.056,.114,2.49],
-        [-.208,.061,.069,2.57],[-.184,.021,.071,2.73],[.443,.155,.157,2.46],[.637,.136,.218,2.16]]){
+        [-.352,.081,.131,2.517],[-.283,.027,.093,2.568],[.443,.155,.157,2.46],[.637,.136,.218,2.16]]){
     const X=x+w*pocket*reversed;
-    outcrop(g,bank,X,level+lift,z+forward,w*rad,.42,storm,{base:level-.856,stages:4,N:9,rough:.124,capDepth:.028});
+    outcrop(g,bank,X,level+lift,z+forward,w*rad,.42,storm,{base:level-1.74,stages:6,N:9,rough:.124,capDepth:.022,slide:-2.27,shear:-.19*reversed});
   }
-  function sheet(X,Y,Z,width,h,dz,seed,stream=1){
-    const columns=width>.35?19:5,rows=15,base=g.n;
-    for(let i=0;i<=columns;i++){
-      const c=i/columns*2-1;
-      const rip=.042*sin(14*c+seed)+.023*cos(21*c+3*seed);
-      for(let j=0;j<=rows;j++){
-        // Feed level upstream then leave the lip in a parabolic curtain.
-        const q=(j-1)/(rows-1),b=max(0,q),k=b*b;
-        const depth=Z+(q<0?2.61*q:dz*q)+rip*(1+k)+.089*sin(c*4+q*3.2+seed);
-        const scatter=(.97-.19*sin(PI*k)+.21*k)*(.47+.026*sin(q*7+seed));
-        const along=X+width*(c*scatter+.073*reversed*b+.044*sin(k*6.2+seed)*b);
-        const p=V(along,Y-h*k+.012*cos(c*7.6+q*3.7+seed)-.025*(q<0?1:0),depth);
-        const n=V(.127*sin(c*16+seed),dz,h*2.13*b).normalize();
-        g.vertex(p,n,[.155,.271,.285],WATERFALL,c,k,stream,seed,h);
-      }
-    }
-    for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
-      const A=base+i*(rows+1)+j,B=A+rows+1;
-      g.i.push(A,B,B+1,A,B+1,A+1);
-    }
+  // Water-worn knobs interrupt the two sills in different places. Retain
+  // generous negative space around the feeder instead of carpeting it in moss.
+  const teeth=[[-.414,-.022,.127,.182,.21],[-.112,-.056,.068,.123,.032],[.395,.026,.147,.134,.118]];
+  for(const [u,offset,rad,lift,reach] of teeth){
+    outcrop(g,bank,x+u*w*reversed,y+offset,z+reach,w*rad,.301,dusk,
+      {base:y-1.29-lift,N:9,stages:6,capDepth:.031,rough:.126,slide:-2.17,edge:.031});
   }
-  sheet(x,y+.03,z+.19,w*.799,drop+.073,1.155,.76+reversed*.41);
-  sheet(x+.028*w*reversed,y+.041,z+.311,w*.24,drop+.08,1.24,.15,.71);
-  sheet(x+reversed*.114*w,level+.082,z+2.541,w*.692,height-drop,1.336,.917);
-  sheet(x-reversed*.318*w,level+.075,z+2.507,w*.207,height-drop+.45,1.671,.596,.78);
-  for(let i=0;i<8;i++){
-    const lip=r(-.38,.42),bias=r(.138,.278);
-    sheet(x+w*lip,y+r(.008,.031),z+.253+bias,w*r(.024,.063),drop+.083,r(1.126,1.354),r(),r(.41,.92));
+  for(let side of [-1,1]){
+    // The upper stream disappears into a shallow, uneven cut rather than a
+    // square hole in the grass. Small slates protrude only at the margins.
+    for(let j=0;j<4;j++){
+      const p=V(x+w*side*(.392+bank(-.04,.072)),y+bank(.021,.268),z-.266-j*.79);
+      const radius=bank(.205,.394);
+      outcrop(g,bank,p.x,p.y,p.z,radius,bank(.427,.667),paint(storm,schist,bank()),
+        {base:p.y-.891,N:8,stages:3,capDepth:.046,rough:.194,slide:-.45,shear:side*.3});
+    }
+    const root=V(x+w*.508*side,level-.08,z+2.165);
+    for(let j=0;j<6;j++){
+      const p=add(root,bank(-.263,.263),bank(-.032,.122),bank(-.36,.47));
+      outcrop(g,bank,p.x,p.y,p.z,bank(.081,.219),bank(.153,.315),paint(storm,schist,bank()),
+        {base:p.y-.358,N:7,stages:2,capDepth:.042,rough:.19});
+    }
   }
 }
 
@@ -318,7 +350,7 @@ export function pass(pagoda){
   }
   // A long approach to either brink. Paths bear on actual rock at each end.
   orchard(mid,r,-11.91,5.78,-25.4,2.96,2.3,dusk,5,1.4);
-  orchard(mid,r,8.89,6.855,-24.58,2.82,2.97,dusk,5,1.9);
+  orchard(mid,r,8.89,6.582,-25.18,2.82,2.52,dusk,5,1.9);
   orchard(mid,r,-8.8,3.09,-25.09,1.52,1.68,storm,2,.941);
   orchard(mid,r,6.15,4.31,-24.29,1.56,1.74,storm,3,1.141);
   walk(mid,r,V(-8.82,3.12,-25.21),V(6.28,4.34,-24.35),.936,.492,[1,4,7]);
