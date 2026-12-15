@@ -1,0 +1,357 @@
+// Legue Of Sm · live interface. The host alone owns gameplay state and preferences.
+const iconPaths={
+  crest:'M16 1 30 16 16 31 2 16Z M16 5 21 16 16 27 11 16Z M5 16 16 12 27 16 16 20Z M16 5v22 M5 16h22',
+  skip:'M5 7 17 16 5 25Z M18 7 29 16 18 25Z',
+  close:'M8 8 24 24 M8 24 24 8',
+  replay:'M6 13a11 11 0 1 1 1 9 M5 6v8h8 M14 11l7 5-7 5Z',
+  showcase:'M8 9q8-9 16 0l-2 11-6 5-6-5Z M4 27l6-3m12 0 6 3 M10 13l4 2m8-2-4 2 M16 6v5',
+  preview:'M3 16 16 3 29 16 16 29Z M16 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',
+  blade:'M4 28l8-8 M7 16l9 9 M11 18 28 3l-2 6-12 12Z M4 25l3 3',
+  pause:'M9 6h4v20H9z M19 6h4v20h-4z',
+  audio:'M4 13h5l7-7v20l-7-7H4Z M21 11q5 5 0 10 M25 7q9 9 0 18',
+  muted:'M4 13h5l7-7v20l-7-7H4Z M21 12l8 8m0-8-8 8',
+  photo:'M4 10h6l2-4h8l2 4h6v16H4Z M21 17.5a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  settings:'M4 8h5m5 0h14M4 16h14m5 0h5 M4 24h7m5 0h12 M9 8l2.5-3L14 8l-2.5 3Z M18 16l2.5-3 2.5 3-2.5 3Z M11 24l2.5-3 2.5 3-2.5 3Z',
+  hidden:'M3 16Q16-1 29 16 16 33 3 16Z M11 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M5 27 27 5',
+  full:'M4 12V5h8 M20 5h8v7 M28 20v7h-8 M12 27H4v-7',
+  orbit:'M4 15c1-8 23-8 24 1 0 7-14 8-21 4 M11 18l-5 2 4 4 M16 4v3m0 18v3',
+  back:'M14 6 4 16l10 10 M4 16h24',
+  next:'M4 16h24 M18 6l10 10-10 10',
+  resume:'M8 5 26 16 8 27Z',
+  help:'M5 8h22v16H5Z M9 13h1m3 0h1m3 0h1m3 0h1 M9 16h1m3 0h1m3 0h1m3 0h1 M11 20h10',
+  q:'M3 20 28 5 17 17l6 1L6 28l8-9Z M3 14l12-6 M18 25l10-5',
+  w:'M6 27Q19 23 19 10l-6 5L23 3l5 11-5-3q-1 15-17 16Z M5 21q5-1 8-6',
+  e:'M27 12Q12-1 6 13Q12 6 23 13 M5 20q15 13 21-1-6 7-17 0 M2 18Q3 10 12 6 M30 14q-1 8-10 12 M12 16l4-3 4 3-4 3Z',
+  r:'M16 2l3 10 9-6-6 10 6 4-9-1-3 11-3-11-9 1 6-4L4 6l9 6Z M16 11l2 5-2 4-2-4Z',
+  dodge:'M10 7l11 9-11 9 M18 7l11 9-11 9 M3 12h8m-8 8h8',
+  jump:'M6 17 16 6l10 11 M16 6v20 M7 26h3m12 0h3',
+  capture:'M5 12V6h6 M21 6h6v6 M27 20v6h-6 M11 26H5v-6 M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+};
+const svg=name=>`<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="${iconPaths[name]}"/></svg>`;
+const btn=(act,ico,label,extra='',value='')=>`<button type="button" data-act="${act}" data-val="${value}" class="tool ${extra}" aria-label="${label}" title="${label}">${svg(ico)}</button>`;
+const word=(act,ico,label,extra='')=>`<button type="button" class="word ${extra}" data-act="${act}">${svg(ico)}<span>${label}</span></button>`;
+const arts={q:['Ảnh Bộ','Lướt nhanh, chém xuyên đội hình.'],w:['Thăng Vân','Hất đối thủ lên để nối đòn trên không.'],e:['Hồi Phong','Quét một vòng quanh người.'],r:['Vạn Ảnh','Dồn đầy nộ để tung chuỗi liên trảm.']};
+const skills=Object.keys(arts);
+const qualityNames=['Auto','Smooth','Balanced','High','Cinema','Ultra'];
+const toggles=[['reflections','Phản chiếu mặt nước'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['audio','Âm thanh']];
+const menuTop=`<header class="sheet-head"><h2>Cài đặt</h2>${btn('close','close','Đóng cài đặt')}</header>`;
+const tools=`<nav id="toolbar" class="glass" aria-label="Công cụ">
+  ${btn('pause','pause','Tạm dừng (Esc)')}
+  ${btn('replay','replay','Xem lại mở đầu')}
+  ${btn('audio','audio','Âm thanh (M)')}
+  ${btn('photo','photo','Chế độ ảnh (C)')}
+  ${btn('settings','settings','Cài đặt')}
+</nav>`;
+const discs=type=>skills.map(k=>`<button class="art art-${k}" data-act="${type}" data-val="${k}" aria-label="${arts[k][0]}" title="${arts[k][0]}">
+  ${svg(k)}<span class="sweep"></span><span class="cooldown"></span><kbd data-key="${k}"></kbd></button>`).join('');
+const mark=`<div class="mon">${svg('crest')}</div>`;
+const film=`<div id="film">
+    <div class="film-title"><span>Hắc Môn</span><h1>Legue Of Sm</h1></div>
+    ${word('skip','skip','Bỏ qua','skip')}
+    <div class="film-progress"></div>
+  </div>`;
+const lobby=`<div id="lobby">
+  <div class="signature"><div class="sup">${svg('crest')}<span>Chương thứ nhất</span></div>
+    <h1>Legue Of Sm</h1><span class="location">Hắc Môn</span></div>
+  <div class="actions"><div class="glass">
+    ${btn('showcase','showcase','Ngắm nhân vật')}
+    ${btn('preview','preview','Thử kỹ năng')}
+    ${btn('help','help','Điều khiển')}
+  </div>
+    ${word('battle','blade','Vào trận','prime')}
+  </div>
+  <div class="orbit-hint">${svg('orbit')}<span>Kéo để xoay · Cuộn để phóng to</span></div>
+</div>`;
+const preview=`<div id="preview">
+    ${word('lobby','back','Về sảnh','return')}
+    <div class="selection">
+      <div class="sup">Kiếm thuật</div>
+      <h2 id="art-name"></h2>
+      <p id="art-description"></p>
+      <div class="discs">${discs('skill')}</div>
+      <div class="casting"><i></i></div>
+    </div>
+</div>`;
+const battle=`<div id="battle">
+  <div class="vitals">${mark}<div class="meters">
+    <div class="wave"><span id="wave"></span><span id="hp-text"></span></div>
+    <div class="meter" role="meter" aria-label="Sinh lực" aria-valuemin="0" aria-valuemax="100" id="health"><i></i></div>
+    <div class="meter" role="meter" aria-label="Nộ" aria-valuemin="0" aria-valuemax="100" id="rage"><i></i></div>
+  </div></div>
+  <div id="combo" hidden><span></span><small>liên kích</small></div>
+  <div class="discs">${discs('input')}</div>
+  <div class="touch-controls">
+    <div id="move-pad" aria-label="Cần di chuyển"><i></i></div>
+    <div id="touch-hit">${btn('input','jump','Nhảy','','jump')}${btn('input','dodge','Né','','dodge')}${btn('input','blade','Đánh','','attack')}</div>
+  </div>
+</div>`;
+const settings=`<section id="settings" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Cài đặt">
+  <div class="sheet">
+    ${menuTop}
+    <div class="sheet-body">
+      <div class="setting-nav" role="group" aria-label="Mục cài đặt">
+        <button data-tab="display">Hình ảnh</button><button data-tab="controls">Điều khiển</button><button data-tab="credits">Thông tin</button>
+      </div>
+      <div class="setting-page" data-panel="display">
+        <div class="quality-title">Chất lượng <span id="renderer-name"></span></div>
+        <div class="quality-grid">${qualityNames.map(q=>`<button data-quality="${q}">${q}${q==='Ultra'?'<small>WebGPU</small>':''}</button>`).join('')}</div>
+        <p id="gpu-note" hidden>Ultra cần WebGPU trên trình duyệt và thiết bị tương thích.</p>
+        <label class="exposure"><span>Phơi sáng</span><input type="range" min="-1.5" max="1.5" step=".1" id="exposure"><output for="exposure"></output></label>
+        ${toggles.map(([key,label])=>`<label class="option"><span>${label}</span><input type="checkbox" data-option="${key}" role="switch"><i></i></label>`).join('')}
+      </div>
+      <div class="setting-page" data-panel="controls" hidden>
+        <h3>Bố trí phím</h3>
+        <div class="layout-pick"><button data-layout="wasd">WASD</button><button data-layout="classic">Cổ điển</button></div>
+        <dl id="bindings"></dl>
+        ${word('fullscreen','full','Toàn màn hình','fullscreen')}
+      </div>
+      <div class="setting-page" data-panel="credits" hidden>
+        ${mark}
+        <h2>Legue Of Sm</h2>
+        <h3>Đồ họa</h3><p>WebGL 2 · WebGPU<br>Three.js · MIT</p>
+        <h3>Kiểu chữ</h3><p>Noto Serif Display · OFL 1.1<br>Be Vietnam Pro · OFL 1.1</p>
+        <p>Toàn văn giấy phép được đính kèm trong mã nguồn HTML.</p>
+      </div>
+    </div>
+  </div>
+</section>`;
+const stop=`<section id="stop" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="stop-title">
+  <div class="pause-menu">
+    ${mark}<h2 id="stop-title"></h2>
+    ${word('resume','resume','Tiếp tục','prime')}
+    ${word('retry','replay','Thử lại')}
+    ${word('settings','settings','Cài đặt')}
+    ${word('lobby','back','Về sảnh')}
+  </div>
+</section>`;
+const photo=`<div id="photo">
+    <div class="photo-tools glass">
+      ${btn('close','back','Quay lại')}
+      ${btn('hide','hidden','Ẩn giao diện (H)')}
+      ${btn('capture','capture','Lưu ảnh')}
+      ${btn('fullscreen','full','Toàn màn hình')}
+    </div>
+    <div class="photo-hint">Kéo để xoay · Cuộn để phóng to</div>
+</div>`;
+const clamp=value=>Math.max(0,Math.min(1,value||0));
+const blend=t=>{t=clamp(t);return t*t*(3-2*t)};
+const show=(el,visible)=>{if(el.hidden===visible)el.hidden=!visible};
+function text(el,v){v=String(v);if(el.textContent!==v)el.textContent=v}
+function attr(el,k,v){v=String(v);if(el.getAttribute(k)!==v)el.setAttribute(k,v)}
+function bindGuide(classic){
+  const pair=[
+    ['Di chuyển',classic?'Phím mũi tên':'W A S D / Mũi tên'],['Đánh / Liên kích',classic?'J / A':'J'],['Nhảy','Space'],['Né','Shift'],
+    [arts.q[0],'Q'],[arts.w[0],classic?'W':'F'],[arts.e[0],'E'],[arts.r[0],'R · Đầy nộ'],
+    ['Chụp ảnh','C'],['Âm thanh','M'],['Ẩn giao diện','H'],['Menu / Quay lại','Esc'],
+    ['Xoay / Thu phóng','Kéo / Cuộn']
+  ];
+  return pair.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+
+export class UI {
+  constructor(prefs,action){
+    const root=this.root=document.querySelector('#ui');
+    this.action=action;this.prefs=prefs;
+    root.innerHTML=film+`<div id="screens">${lobby}${preview}${battle}${photo}${tools}
+      <div id="showcase">${word('showcase','back','Quay lại','return')}</div>
+      </div>${settings}${stop}<div id="fps" hidden></div><div id="toast" hidden role="status"></div>`;
+    const $=this.$=selector=>root.querySelector(selector);
+    const all=this.all=selector=>[...root.querySelectorAll(selector)];
+    this.el=Object.fromEntries(all('[id]').map(el=>[el.id,el]));
+    this.discs=all('#battle .art');
+    this.samples=all('#preview .art');
+    this.filmTitle=$('.film-title');
+    this.cast=$('.casting i');
+    this.loader=document.querySelector('#loading');
+    this.nextTab='display';
+    const pad=this.el['move-pad'];
+    const move=e=>{
+      if(e.pointerId!==this.pid)return;
+      const rect=pad.getBoundingClientRect();
+      let x=(e.clientX-rect.left-rect.width/2)/(rect.width*.36),z=(e.clientY-rect.top-rect.height/2)/(rect.height*.36);
+      const len=Math.max(1,Math.hypot(x,z));
+      x/=len;z/=len;
+      pad.firstElementChild.style.transform=`translate(${x*90}%,${z*90}%)`;
+      action('move',{x,z});
+    };
+    this.endMove=()=>{
+      if(this.pid==null)return;
+      this.pid=null;pad.firstElementChild.style.transform='';action('move',{x:0,z:0});
+    };
+    pad.addEventListener('pointerdown',e=>{
+      if(this.pid!=null)return;
+      e.preventDefault();this.pid=e.pointerId;pad.setPointerCapture(this.pid);move(e);
+    });
+    pad.addEventListener('pointermove',move);
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>{if(e.pointerId===this.pid)this.endMove()});
+    window.addEventListener('blur',this.endMove);
+    root.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b||b.disabled)return;
+      if(e.detail>0)b.blur();
+      const {act,val,tab,quality,layout}=b.dataset;
+      if(tab){this.selectTab(tab);return}
+      if(quality)action('pref',{key:'quality',value:quality});
+      else if(layout)action('pref',{key:'layout',value:layout});
+      else if(act==='help'){this.nextTab='controls';action('settings')}
+      else if(act)action(act,val||undefined);
+    });
+    root.addEventListener('input',e=>{
+      const target=e.target;
+      if(target===this.el.exposure){
+        this.setEv(target.valueAsNumber);
+        action('pref',{key:'exposure',value:target.valueAsNumber});
+      }
+      if(target.dataset.option)action('pref',{key:target.dataset.option,value:target.checked});
+    });
+    // Let native sliders, buttons and switches consume keys without firing game actions too.
+    root.addEventListener('keydown',e=>{
+      if(e.key==='Escape')return;
+      if(e.key==='Tab'&&this.modal){
+        const list=[...this.modal.querySelectorAll('button:enabled,input:enabled')].filter(node=>node.getClientRects().length);
+        if(!list.length)return;
+        const n=list.indexOf(document.activeElement),last=list.length-1;
+        if(n<0||(n===0&&e.shiftKey)||(n===last&&!e.shiftKey)){
+          e.preventDefault();list[e.shiftKey?last:0].focus();
+        }
+      }else if(e.target.matches('input,button')&&(this.modal||e.key==='Enter'||e.key===' ')){
+        e.stopPropagation();
+      }
+    });
+    this.selectTab('display');
+    this.updatePrefs(prefs,false,'',false);
+  }
+
+  toast(message){
+    const el=this.el.toast;
+    clearTimeout(this.timer);
+    if(!message){show(el,false);return}
+    text(el,message);show(el,true);
+    this.timer=setTimeout(()=>show(el,false),3300);
+  }
+
+  selectTab(tab){
+    this.all('[data-panel]').forEach(el=>show(el,el.dataset.panel===tab));
+    this.all('[data-tab]').forEach(el=>attr(el,'aria-pressed',el.dataset.tab===tab));
+    this.$('.sheet-body').scrollTop=0;
+  }
+  setEv(ev){
+    const value=Number(ev)||0;
+    text(this.$('.exposure output'),(value>0?'+':'')+value.toFixed(1)+' EV');
+    this.el.exposure.style.setProperty('--amount',((value+1.5)/3*100)+'%');
+  }
+  updatePrefs(p,support,backend,hdr){
+    const tag=[p.quality,p.exposure,p.layout,support,backend,hdr,...toggles.map(([k])=>p[k])].join(':');
+    if(tag===this.signature)return;
+    this.signature=tag;
+    this.root.classList.toggle('minimal-motion',!!p.reducedMotion);
+    for(const b of this.all('[data-quality]')){
+      const value=b.dataset.quality;
+      b.disabled=value==='Ultra'&&!support;
+      attr(b,'aria-pressed',value===p.quality);
+    }
+    show(this.el['gpu-note'],!support);
+    text(this.el['renderer-name'],[backend,hdr?'16F':'' ].filter(Boolean).join(' · '));
+    for(const b of this.all('[data-layout]'))attr(b,'aria-pressed',b.dataset.layout===p.layout);
+    for(const el of this.all('[data-option]'))el.checked=!!p[el.dataset.option];
+    this.el.exposure.value=p.exposure||0;
+    this.setEv(p.exposure);
+    const sound=this.$('[data-act="audio"]');
+    const muteLabel=p.audio?'Tắt âm thanh (M)':'Bật âm thanh (M)';
+    sound.title=muteLabel;attr(sound,'aria-label',muteLabel);attr(sound,'aria-pressed',!!p.audio);
+    sound.innerHTML=svg(p.audio?'audio':'muted');
+    if(this.lastLayout!==p.layout||!this.el.bindings.hasChildNodes()){
+      const classic=p.layout==='classic';this.lastLayout=p.layout;
+      this.el.bindings.innerHTML=bindGuide(classic);
+      for(const el of this.all('[data-key]'))text(el,el.dataset.key==='w'&&!classic?'F':el.dataset.key.toUpperCase());
+    }
+  }
+  mode(s){
+    const el=this.el,m=s.mode,showcase=m==='lobby'&&!!s.showcase;
+    const scene=showcase?'showcase':m;
+    if(this.scene===scene&&this.hidden===s.hidden)return;
+    const changed=scene!==this.scene;
+    this.hidden=s.hidden;this.scene=scene;
+    this.root.dataset.scene=scene;
+    const paused=m==='pause',ended=m==='victory'||m==='defeat';
+    const modal=m==='settings'?el.settings:(paused||ended?el.stop:null);
+    const clean=!!s.hidden&&!modal&&m!=='intro';
+    show(el.screens,!clean&&!modal);
+    for(const layer of ['film','lobby','preview','battle','photo','showcase'])show(el[layer],layer==='film'?scene==='intro':layer===scene);
+    show(el.toolbar,['lobby','battle','preview','showcase'].includes(scene));
+    show(this.$('#toolbar [data-act="pause"]'),m==='battle');
+    show(this.$('#toolbar [data-act="replay"]'),scene==='lobby');
+    show(el.settings,m==='settings');show(el.stop,!!(paused||ended));
+    if(ended||paused){
+      text(el['stop-title'],paused?'Tạm dừng':m==='victory'?'Chiến thắng':'Thất bại');
+      show(this.$('[data-act="resume"]'),paused);
+      show(this.$('#stop [data-act="settings"]'),paused);
+      this.$('#stop [data-act="retry"]').classList.toggle('prime',ended);
+    }
+    if(m==='settings'&&changed){this.selectTab(this.nextTab);this.nextTab='display'}
+    if(scene!=='battle'||clean)this.endMove();
+    if(modal!==this.modal){
+      this.modal=modal;
+      if(modal)modal.querySelector('button:not([hidden]):enabled')?.focus({preventScroll:true});
+      else document.activeElement?.blur();
+    }
+    if(clean)show(el.toast,false);
+  }
+  drawBattle(combat){
+    if(!combat?.hero)return;
+    const el=this.el,hero=combat.hero;
+    const hp=clamp(hero.hp/Math.max(1,hero.maxHp)),rage=clamp(combat.rage/100);
+    const setBar=(bar,f)=>{
+      const n=Math.round(1000*f);
+      if(bar.dataset.fill!==String(n)){
+        bar.dataset.fill=String(n);
+        bar.firstElementChild.style.transform=`scaleX(${n/1000})`;
+        attr(bar,'aria-valuenow',Math.round(100*f));
+      }
+    };
+    setBar(el.health,hp);setBar(el.rage,rage);
+    text(el['hp-text'],Math.ceil(Math.max(0,hero.hp))+' / '+hero.maxHp);
+    text(el.wave,'Đợt '+combat.wave+' / '+combat.waves);
+    show(el.combo,combat.combo>1);
+    if(combat.combo>1)text(el.combo.firstElementChild,combat.combo);
+    for(const b of this.discs){
+      const k=b.dataset.val,isUlt=k==='r',time=isUlt?0:Math.max(0,combat.cooldowns?.[k]||0);
+      const f=isUlt?1-rage:clamp(time/(combat.maxCooldowns?.[k]||1)),d=Math.ceil(f*360);
+      if(b.dataset.fill!==String(d)){
+        b.dataset.fill=String(d);b.style.setProperty('--cool',d+'deg');
+        b.classList.toggle('charged',isUlt&&rage===1);
+        b.classList.toggle('spent',d>0);
+        attr(b,'aria-disabled',d>0);
+      }
+      text(b.children[2],time>0?(time>=1?Math.ceil(time):(Math.ceil(time*10)/10).toFixed(1)):'');
+    }
+  }
+  update(s){
+    if(!s.ready)return;
+    if(!this.ready){this.ready=true;this.loader.hidden=true}
+    const p=s.prefs||this.prefs,el=this.el;
+    this.updatePrefs(p,s.supportsGPU,s.backend,s.hdr);
+    this.mode(s);
+    if(s.mode==='intro'){
+      const t=clamp(s.intro)*12.4;
+      const dip=p.reducedMotion?0:Math.max(1-blend(t/.58),...[2.7,6.5,9.15].map(c=>.74*blend(1-Math.abs(t-c)/.21)));
+      el.film.style.setProperty('--dip',dip);
+      el.film.style.setProperty('--bars',1-blend((t-11.53)/.85));
+      el.film.style.setProperty('--intro',clamp(s.intro));
+      this.filmTitle.style.opacity=blend((t-9.38)/.85)*(1-blend((t-11.80)/.55));
+    }
+    if(s.mode==='preview'){
+      const selected=arts[s.selected]?s.selected:'q';
+      if(this.selected!==selected){
+        text(el['art-name'],arts[selected][0]);text(el['art-description'],arts[selected][1]);
+        for(const b of this.samples)attr(b,'aria-pressed',b.dataset.val===selected);
+        this.selected=selected;
+      }
+      this.cast.style.transform=`scaleX(${clamp(s.activeSkill)})`;
+    }
+    if(s.mode==='battle'&&!s.hidden)this.drawBattle(s.combat);
+    const hud=!!p.showFps&&!s.hidden&&!this.modal&&s.mode!=='intro';
+    show(el.fps,hud);
+    if(hud)text(el.fps,Math.round(s.fps||0)+' FPS · '+s.backend);
+  }
+}
