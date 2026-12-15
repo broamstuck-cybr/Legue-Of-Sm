@@ -3,6 +3,7 @@ const path=require('node:path'),assert=require('node:assert/strict');
 const {buildSync}=require(require.resolve('esbuild',{paths:[process.cwd(),path.resolve('../build/test')]}));
 const {readAtelier}=require('./artpack.cjs');
 const program=buildSync({stdin:{resolveDir:process.cwd(),contents:`
+  export {Combat} from './src/combat.js';
   export {Triangle,Ray} from 'three'; export * from './src/pose.js'; export * from './src/math.js';
   export {eyeLine,cornealCentre} from './src/face.js';
   export {entrance,characterTrailer,YAW} from './src/director.js';
@@ -94,3 +95,4 @@ console.log(JSON.stringify({sets:[...wardrobeSets],vertices:points.length,triang
 assert.ok(brushed>1000&&peakPull>.003&&peakPull<.006,'expected short gathered fabric motion');
 if(wardrobeSets.has('Travel'))assert.ok(minSole>.001&&maxSole<.005,'support sole not held at the stone');
 assert.ok(smallest>.45&&largest<1.55&&outliers/total<.0001,'unacceptable cloth stress');
+if(wardrobeSets.has('Travel'))console.log(JSON.stringify({strike:require('./check-stride.cjs')(shoePoints,entry.exports)}));

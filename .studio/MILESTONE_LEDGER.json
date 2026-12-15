@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Compared with 45d366de: 63 High GL and 28 Ultra GPU actual study frame pairs, identical clock, lens, head target and pose; 15 diagnostic views per backend including byte-matched Scarlet control. Narrow local gain in the brow and eye, not a new facial model. High 75 shot records and 1,523 real duel steps / 106 HP / 2 R / bddf275d, 375 trusted touch kept. No extra draw. Limited unrelated raster residuals including 24 gate pixels up to 4/255.",
-      "next": "Keep 1001’s eye/iris and temporal checks when touching the head. The low angle still has a broad smooth ear and cheek. Resolve actual frame spikes returning from a loss before a larger presentation change."
+      "evidence": "492 paired native High fixed-step samples incl. a diagnostic front angle, 131 additional Ultra views, no drift in hitstop. 75 High shot states and a full 1,523-tick victory (106 HP, two earned ultimates), 375 touch, 320 opposite-facing cast and 52-tick Ultra prefix. Heel roll, limb placement and pose-driven optics can differ; combat does not. Short stress hip folds compress; no visible gap in the 21-frame detail check.",
+      "next": "Retain abrupt-steering cases for stress checks. Review the complete hero after larger scene changes, without treating the basic chain as a universal foot lock."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,67 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-grounded-strike-transfer",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Scoped transfer on the three-hit chain, not a wider character, environment, or steady frame-time reassessment.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Pose-only weight transfer during 1001’s grounded basic chain and its release. Extreme steering remains a stress case.",
+      "packageSha256": "ef5d0099b3b5f98559afafdc7a1fe7faeebeb5d1cb5e3801669b42cba37feb50",
+      "control": "7259a293d48b47188894f09790d7a93b0d9e9f0a3fe622ac434ac1ba1efda252",
+      "tests": 97,
+      "packageBytes": [
+        8135760,
+        8140420
+      ],
+      "timing": {
+        "profile": "A/B/B/A, mean of two steady runs per build. 1280×720 Balanced, native Intel WebGL 2 on headless Chromium, not physical panel refresh.",
+        "lobbyFPS": [
+          33.03,
+          33.24
+        ],
+        "battleFPS": [
+          37.11,
+          36.72
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ]
+      },
+      "landing": {
+        "straight": [
+          29,
+          29
+        ],
+        "reversed": [
+          37,
+          37
+        ],
+        "duel": [
+          518,
+          518
+        ],
+        "steeringStress": [
+          [
+            112,
+            131
+          ],
+          [
+            241,
+            292
+          ]
+        ],
+        "movingContactMeaning": "corresponding sole vertex on consecutive advancing 60 Hz steps"
+      },
+      "evidence": "492 paired native High fixed-step samples incl. a diagnostic front angle, 131 additional Ultra views, no drift in hitstop. 75 High shot states and a full 1,523-tick victory (106 HP, two earned ultimates), 375 touch, 320 opposite-facing cast and 52-tick Ultra prefix. Heel roll, limb placement and pose-driven optics can differ; combat does not. Short stress hip folds compress; no visible gap in the 21-frame detail check.",
+      "next": "Retain abrupt-steering cases for stress checks. Review the complete hero after larger scene changes, without treating the basic chain as a universal foot lock."
+    },
     {
       "id": "render-08-compact-reinforcements",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

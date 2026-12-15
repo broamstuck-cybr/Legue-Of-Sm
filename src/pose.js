@@ -107,7 +107,7 @@ function entryBoot(t,d,side){
     ?[[.049,INTRO_FOOTFALLS[0], .328,.146,.074,.10],[.920,INTRO_FOOTFALLS[2],.337,.135,.089,.16,.085],
       [1.981,INTRO_FOOTFALLS[4],-.119,.161,.043,.0]]
     :[[.452,INTRO_FOOTFALLS[1],.342,.133,.090,.14],[1.405,INTRO_FOOTFALLS[3],.119,.161,.071,.150]];
-  let pin=initial, spacing=.161, ankle=.107, roll=0, swing=0;
+  let pin=initial, spacing=.161, roll=0, swing=0;
   for(let i=0;i<tracks.length;i++){
     const [start,contact,target,width,lift,heel,lead=0]=tracks[i];
     // target is the world anchor of the sole. It never advances during stance.
@@ -130,17 +130,20 @@ function entryBoot(t,d,side){
     roll=-heel*(1-ease01((t-contact)/.106));
     if(t<contact+.106||i===tracks.length-1)break;
   }
+  return groundedBoot(side*spacing,pin-d,swing,roll,side*.12);
+}
+function groundedBoot(x,z,swing,roll,yaw){
   // Rotate the foot around the sole point touching the floor, not the ankle.
   // A stable angle per foot keeps the wet-stone contact from swivelling.
-  const yaw=side*.12, c=cos(roll), sn=sin(roll), contactPivot=roll>0?.174:-.069;
+  const c=cos(roll), sn=sin(roll), contactPivot=roll>0?.174:-.069;
   // The exact radius is required on stone. In mid-air blend the virtual
   // pivot through neutral so a change of pitch cannot kick the ankle.
   const inFlight=ease01((swing-.006)/.012);
   const airPivot=lerp(-.069,.174,ease01((roll+.051)/.102));
   const pivot=lerp(contactPivot,airPivot,inFlight);
   const correction=pivot*(1-c)+.104*sn;
-  ankle=.003+.104*c+pivot*sn+swing;
-  return{x:side*spacing+sin(yaw)*correction,y:ankle,z:pin-d+cos(yaw)*correction,pitch:roll,yaw};
+  const ankle=.003+.104*c+pivot*sn+swing;
+  return{x:x+sin(yaw)*correction,y:ankle,z:z+cos(yaw)*correction,pitch:roll,yaw};
 }
 
 function entrancePose(a,s,dt,lobby){
@@ -167,6 +170,161 @@ function entrancePose(a,s,dt,lobby){
   const load=lateralLoad(t),follow=lateralLoad(t-.055);
   return {boots,advancing,drive,compressed,breath,settle,present,adjust,elbowEase,load,follow,steps,
     sway,tail,gaze:s.filmYaw,lookPitch:s.filmPitch};
+}
+
+// Presentation only. Nominal travel and duration match combat.js, then
+// swing time and anticipated weight transfer (seconds). Recompute the goal
+// from the live root until touchdown: dodges, walls and target separation
+// can interrupt the curve. Never push the actor back towards the foot.
+const advances={
+  attack1:[.34,.29,.178,.208],
+  attack2:[.41,.31,.185,.225],
+  attack3:[.58,.45,.178,.216]
+};
+// Integral of a smoothstep ramp with a short cruise between lift and braking.
+function traverse(u){
+  const t=min(u,1-u),r=.265,v=t/r;
+  const x=(t<r?r*v*v*v*(1-.5*v):t-.5*r)/(1-r);
+  return u>.5?1-x:x;
+}
+function planStep(a,s,yaw,d,oldYaw){
+  const spec=a.kind==='hero'&&a.state==='attack'&&a.y<=.003&&advances[a.move];
+  s.released=!spec&&!!s.strikeFeet;
+  if(!spec){s.strikeFeet=null;return null}
+  const [metres,seconds,swing,after]=spec,t=clamp(a.phase||0)*seconds;
+  let action=s.strikeFeet;
+  if(!action||action.key!==a.move||t<action.t-.001){
+    const [r,l]=s.feet;
+    // Prefer the unloaded leg. On a half-turn step around the planted boot.
+    const turn=wrap(yaw-oldYaw),pivot=abs(turn)>.7;
+    let side=(r.x-l.x)*a.facing<=0?-1:1;
+    const dr=abs(r.z-(a.z||0)),dl=abs(l.z-(a.z||0));
+    if(pivot)side=turn<0?-1:1;
+    else if(max(dr,dl)>.415)side=dr>dl?-1:1;
+    if(abs(r.y-l.y)>.004)side=r.y>l.y?-1:1;
+    const source=s.feet.map(({x,y,z,yaw,roll})=>({x,y,z,yaw,roll}));
+    // Subtract the authored thrust velocity, leaving only the player's
+    // initial steering. Residual motion is read from the actual root.
+    const f=clamp((t-.035)/.15);
+    const xDrive=clamp((a.vx||0)-a.facing*metres*6*f*(1-f)/.15,-1.5,1.5);
+    const zDrive=clamp(a.vz||0,-1.48,1.48);
+    const rush=min(1,Math.hypot(xDrive,zDrive)/1.5);
+    action=s.strikeFeet={key:a.move,pivot,side,source,yaw,advance:metres,after,dir:a.facing,xDrive,zDrive,
+      lead:max(0,min(d,1/60)-t),duration:pivot?.129:swing-.008*rush};
+  }
+  action.t=t;
+  return action;
+}
+
+function strikeStep(foot,action,s,x,z,world){
+  const side=foot.side,initial=action.source[side>0?1:0],t=action.t;
+  const front=side===action.side;
+  foot.step=0;foot.replant=null;
+  if(front&&action.planted){
+    foot.roll=-.105*(1-ease01((t-action.duration)/.052));return;
+  }
+  if(!front){
+    if(action.recovered){foot.roll=-.056*(1-ease01((t-action.recovery-.124)/.028));return}
+    if(!action.recovery&&t>=action.duration+.006&&(action.pivot||Math.hypot(foot.x-x,foot.z-z)>.335)){
+      action.recovery=t;
+      Object.assign(initial,{x:foot.x,y:foot.y,z:foot.z,yaw:foot.yaw,roll:foot.roll});
+    }
+    if(!action.recovery){
+      if(action.pivot){
+        // Turn around the inside contact on the exported heel, not the
+        // ankle centre. This point is on the level patch of Travel's sole.
+        const u=clamp(t/.088),a=initial.yaw+side*.12;
+        const frontFoot=action.source[side>0?0:1];
+        const gap=Math.hypot(frontFoot.x-initial.x,frontFoot.z-initial.z);
+        const yaw=s.yaw+wrap(initial.yaw-s.yaw)*(1-smooth(.11,.215,gap));
+        foot.yaw=yaw+wrap(action.yaw-yaw)*ease01(u);
+        const b=foot.yaw+side*.12,px=-side*.0389553,pz=-.0117528;
+        foot.x=initial.x+px*(cos(a)-cos(b))+pz*(sin(a)-sin(b));
+        foot.z=initial.z-px*(sin(a)-sin(b))+pz*(cos(a)-cos(b));
+        if(u<1){
+          foot.roll=initial.roll*(1-ease01(t/.027));
+          foot.y=initial.y*(1-ease01(t/.045));return;
+        }
+      }
+      const rest=1-ease01(t/.075);
+      foot.y=initial.y*rest;
+      const push=.56*smooth(.18,.51,(x-foot.x)*action.dir);
+      foot.roll=initial.roll*rest+push*(action.pivot?smooth(.095,.143,t):1);return;
+    }
+  }
+  const k=clamp(front?t/action.duration:(t-action.recovery)/.124);
+  const blend=traverse(k),height=sin(PI*k)**2;
+  const advance=action.advance*(1-smooth(.035,.185,t+1/240));
+  // The outside boot opens further under strafe so the near shin can
+  // pass the other rather than scissoring at the next touchdown.
+  const lateral=-action.zDrive*action.dir*side;
+  const width=.155+(action.pivot&&front?.075:0)+abs(lateral)*(lateral>0?.137:front?.068:.026);
+  let [tx,tz]=world(side*width,front?.17+advance:-.146);
+  if(front){
+    tx+=action.xDrive*max(0,action.after-t);
+    tz+=action.zDrive*max(0,action.after-t);
+    if(!action.pivot){
+      const out=-action.dir*side,anchor=action.source[side<0?1:0].z;
+      tz+=out*clamp(.143-(tz-anchor)*out,0,.116)*smooth(1.5,.88,abs(lateral));
+    }
+  }
+  foot.x=lerp(initial.x,tx,blend);
+  foot.z=lerp(initial.z,tz,blend);
+  foot.y=(front?initial.y:0)*(1-blend)+(front?.089:.055)*height;
+  foot.roll=lerp(initial.roll,front?-.105:-.056,blend)+height*sin(TAU*k)*(front?.185:.105);
+  foot.yaw=initial.yaw+wrap(action.yaw-initial.yaw)*blend;
+  if(action.pivot&&front){
+    const elapsed=t+action.lead,arc=traverse(clamp(elapsed/.074));
+    const hook=clamp(elapsed/.105),st=sin(PI*hook);
+    foot.x=lerp(lerp(initial.x,x+action.dir*.39,arc),tx,blend);
+    const span=initial.z-action.source[side<0?1:0].z;
+    const across=clamp(span/.21,-1,1);
+    foot.z=lerp(initial.z,tz,ease01(hook))+.145*across*st*st;
+    foot.y+=.085*sin(PI*clamp(elapsed/.135))**2;
+    const near=1-smooth(.035,.155,abs(span));
+    foot.y+=near*.081*sin(PI*clamp(elapsed/.062))**2;
+    foot.yaw=initial.yaw+wrap(action.yaw-initial.yaw)*smooth(0,.077,elapsed);
+  }
+  if(k>=1){
+    if(front)action.planted=true;else action.recovered=true;
+  }
+}
+
+// Limit the ankle in world space, then project onto the rotated hip’s
+// reachable arc. A turn during a cancel otherwise jumps straight across
+// both shins in two frames. Feed any correction back to the foot pin,
+// so the next recovery starts at what was actually drawn.
+function strikeReach(a,s,i,foot,hips,previous,dt){
+  const pivot=point(hips,i?.095:-.095,0,0);
+  const x=foot.x,z=foot.z,c=cos(s.yaw),b=sin(s.yaw);
+  if(dt&&s.result){
+    const m=s.result[i?15:12].elements;
+    const dx=m[12]-(a.x||0),dz=m[14]-(a.z||0);
+    const px=c*dx-b*dz,pz=b*dx+c*dz,dy=foot.y+(a.y||0)-m[13];
+    // Keep a little horizontal freedom on take-off. Once released, allow
+    // the ankle to keep up with the root of a full-speed dodge.
+    const budget=(s.gather?13:11.12)*dt;
+    const limit=sqrt(max((5.2*dt)**2,budget*budget-dy*dy));
+    const gap=Math.hypot(x-px,z-pz);
+    if(gap>limit*.88){
+      const k=reachableHeight(gap,limit,.12*limit)/gap;
+      foot.x=lerp(px,x,k);foot.z=lerp(pz,z,k);
+    }
+  }
+  let horizontal=(foot.x-pivot.x)**2+(foot.z-pivot.z)**2;
+  // Prefer a small slip under extreme steering to an overstretched shin
+  // or the pelvis falling to knee height.
+  if(horizontal>.225){
+    const floor=s.strikeFeet?clamp(previous-5.58*dt,.744,.846):.69;
+    const reach=sqrt(horizontal),limit=sqrt(.895**2-(floor+pivot.y-foot.y)**2);
+    const k=reachableHeight(reach,limit,.064)/reach;
+    foot.x=lerp(pivot.x,foot.x,k);foot.z=lerp(pivot.z,foot.z,k);
+    horizontal*=k*k;
+  }
+  const dx=foot.x-x,dz=foot.z-z;
+  s.feet[i].x+=c*dx+b*dz;
+  s.feet[i].z+=c*dz-b*dx;
+  return foot.y-pivot.y+sqrt(max(.01,.895**2-horizontal));
 }
 
 function locomotion(a,t,dt,lobby,baseYaw){
@@ -221,6 +379,13 @@ function locomotion(a,t,dt,lobby,baseYaw){
   }
   s.going=going;
   const special=!['run','idle'].includes(a.state)||inAir;
+  const lunge=planStep(a,s,yaw,d,old);
+  // A fast cancel needs a short moving hand-off. A full dodge continues
+  // translating at speed until it brakes, unlike a normal combo exit.
+  if(s.released&&a.state!=='idle')s.gather=a.state==='dodge'?.217:.057;
+  else s.gather=lunge?0:max(0,(s.gather||0)-d);
+  if(lunge){s.firstRest=-lunge.side;s.recover=true}
+  else if(special||going||turn)s.recover=false;
   const boots=[];
   for(const foot of s.feet){
     const side=foot.side, phase=(s.cycle+(side===1?.5:0))%1;
@@ -229,7 +394,9 @@ function locomotion(a,t,dt,lobby,baseYaw){
     const swing=clamp((phase-swingStart)/(1-swingStart));
     const lead=step*swingStart;
     const stepping=going&&swing>0;
-    if(special||turn){
+    if(lunge){
+      strikeStep(foot,lunge,s,x,z,world);
+    }else if(special||turn){
       // A turn is a pivot, an evasive or airborne state is a silhouette change;
       // carry the last leg position over for a few frames instead of teleporting.
       const m=1-Math.exp(-d*(special?25:21));
@@ -260,7 +427,7 @@ function locomotion(a,t,dt,lobby,baseYaw){
         const [cx,cz]=world(side*.161,side*.119);
         const gap=Math.hypot(foot.x-cx,foot.z-cz)/scale;
         foot.replant={x:foot.x,z:foot.z,y:foot.y,roll:foot.roll,goalX:cx,goalZ:cz,
-          lift:clamp(gap*.34,0,.084),time:side===s.firstRest||foot.y>.012?0:-.155};
+          lift:clamp(gap*.34,0,.084),time:side===s.firstRest||foot.y>.012?0:s.recover?-.19:-.155};
       }
       const r=foot.replant;r.time+=d;
       const k=clamp(r.time/.19), w=smooth(0,1,k);
@@ -271,6 +438,21 @@ function locomotion(a,t,dt,lobby,baseYaw){
       foot.step=0;foot.y=0;foot.roll=0;foot.seed=false;
     }
     let [lx,lz]=local(foot.x,foot.z);
+    if(lunge){
+      // A sideways retreat can leave the loading foot well outside the hip.
+      // Let it slide at full reach instead of twisting the cuff on the next turn.
+      const lateral=smooth(.18,.48,abs(foot.z-z));
+      const gap=Math.hypot(lx,lz),limit=.76-.26*lateral;
+      if(gap>limit-.037){
+        const k=reachableHeight(gap,limit,.037)/gap;
+        lx*=k;lz*=k;
+        [foot.x,foot.z]=world(lx,lz);
+      }
+      // Only the airborne ankle follows some of the shin's turn.
+      const swivel=wrap(foot.yaw-s.yaw)*(1-.58*smooth(.009,.054,foot.y));
+      boots.push(groundedBoot(lx,lz,foot.y,foot.roll,swivel+side*.12));
+      continue;
+    }
     const reach=Math.hypot(lx-side*.095,lz);
     if(reach>.494){
       lx=side*.095+(lx-side*.095)*.494/reach;lz*=.494/reach;
@@ -349,12 +531,41 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
   const shoulderBank=film?film.follow*.37*film.steps:0;
   const ribOffset=film?(film.follow-film.load)*.55*film.steps:0;
   let h=.965+.004*breath-.10*lean-walk*(.036+.035*s.fast+(film?0:.024*sin(phase*2)))-.063*power-.092*s.land-.183*evade-.061*hit-.346*fallen-(film?.compressed||0)+title*.005;
-  const reachBand=film ? .095*(1-smooth(2.40,2.67,a.cinematicTime)) : 0;
+  const lunge=s.strikeFeet;
+  const reachBand=film ? .095*(1-smooth(2.40,2.67,a.cinematicTime)) : lunge ? .05 : 0;
+  const shift=lunge?smooth(.215,.57,-min(boots[0].z,boots[1].z)):0;
+  const restZ=.016*title-.092*shift;
+  let hipZ=restZ;
+  let hipX=weight;
+  if(lunge){
+    const [r,l]=boots;
+    const lateral=smooth(.46,.62,max(abs(r.x+.095),abs(l.x-.095)));
+    hipX+=clamp((.177+.307*lateral)*(r.x+l.x),-.15,.15);
+    const long=smooth(.54,.70,max(Math.hypot(r.x+.095,r.z),Math.hypot(l.x-.095,l.z)));
+    hipZ+=clamp(.15*(r.z+l.z),-.092,.103)*long;
+    hipX+=clamp(.09*(r.x+l.x),-.055,.055)*long;
+  }
+  if(s.gather&&s.result){
+    const carry=Math.exp(-dt*19)*smooth(0,.049,s.gather),hip=s.result[1].elements,root=s.result[0].elements;
+    const dx=hip[12]-root[12],dz=hip[14]-root[14],c=cos(s.yaw),b=sin(s.yaw);
+    hipX=lerp(hipX,c*dx-b*dz,carry);
+    hipZ=lerp(hipZ,c*dz+b*dx,carry);
+  }
+  const previous=lunge&&s.result?s.result[1].elements[13]:h;
+  if(lunge)h=reachableHeight(h,previous+4.24*dt,.012);
+  const hips=frame(hipX,0,hipZ,.028+evade*.22,-swing*.66+power*az*.21-title*.157,
+    -.054+.045*stride-(film?.sway||0)*.036-title*.155+hipBank);
   for(let i=0;i<2;i++){
     const foot=boots[i],side=i?1:-1;
-    const horizontal=(foot.x-weight-side*.095)**2+foot.z**2;
-    const limit=foot.y+sqrt(max(.01,.895**2-horizontal));
+    const limit=lunge||s.gather?strikeReach(a,s,i,foot,hips,previous,dt):
+      foot.y+sqrt(max(.01,.895**2-((foot.x-weight-side*.095)**2+foot.z**2)));
     h=reachableHeight(h,limit,reachBand);
+    if(s.released&&!s.gather){
+      // A hard cancel can meet a rotated hip before the old support
+      // has gathered. Constrain only a genuinely overextended handoff.
+      const joint=point(hips,side*.095,0,0);
+      h=min(h,foot.y-joint.y+sqrt(max(.01,.9078**2-(foot.x-joint.x)**2-(foot.z-joint.z)**2)));
+    }
   }
   // The carousel has three contact accents. One revolution separates each
   // pair of accents, returning to the regular facing before the cancel window.
@@ -365,9 +576,8 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
     spin=TAU*rev*smooth(.015,.1,sec)*(1-smooth(.49,.59,sec))+2*TAU*smooth(.49,.59,sec);
   }
   out[0]=frame(a.x||0,a.y||0,a.z||0,0,s.yaw+spin,0,a.scale||1);
-  out[1]=frame(weight,h,.016*title,.028+evade*.22,-swing*.66+power*az*.21-title*.157,
-    -.054+.045*stride-(film?.sway||0)*.036-title*.155+hipBank);
-  out[2]=frame(weight+.033*counter+ribOffset, h+.15,.019*counter,torsoLean+.008*breath,yaw,
+  hips.elements[13]=h;out[1]=hips;
+  out[2]=frame(lerp(weight,hipX,.73)+.033*counter+ribOffset,h+.15,.019*counter-.063*shift+.68*(hipZ-restZ),torsoLean+.008*breath,yaw,
     .027+.057*stride+.11*hit+.14*fallen+(film?.elbowEase||0)*.077+counter*.041+shoulderBank);
   const head=point(out[2],0,.595+.006*breath,.021);
   const attention=.024*sin(.83*tick)+.009*sin(2.21*tick);
