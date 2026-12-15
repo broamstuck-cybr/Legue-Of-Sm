@@ -8,7 +8,7 @@ function readGorge(){
   if(zlib.inflateSync(data).length!==N*N*4)throw Error('Invalid gorge elevation bake');
   return JSON.stringify(data.toString('base64'));
 }
-function bake(){
+function bake(check=false){
   const {buildSync}=require(require.resolve('esbuild',{paths:[process.cwd(),path.resolve('../build/test')]}));
   const src=buildSync({entryPoints:['src/world.js'],platform:'node',format:'cjs',write:false,bundle:true,
     nodePaths:[path.resolve('../build/test/node_modules')]}).outputFiles[0].text;
@@ -53,9 +53,18 @@ function bake(){
     return {triangles:count,covered};
   }
   const sun=chart(-.446/.545,-.709/.545,2,-17,0),sky=chart(0,0,0,-25,2);
+  if(check){
+    // Compare the decoded blocker field. Deflate byte streams can vary
+    // between zlib versions even when every lighting texel is identical.
+    if(!zlib.inflateSync(fs.readFileSync(target)).equals(A)){
+      throw Error('Gorge lighting does not match its geometry. Run node tools/bake-gorge.cjs, then rebuild.');
+    }
+    console.log('Gorge lighting matches the current static meshes.');
+    return;
+  }
   const packed=zlib.deflateSync(A,{level:9});
   fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,packed);
   console.log({sun,sky,bytes:packed.length});
 }
 module.exports={readGorge};
-if(require.main===module)bake();
+if(require.main===module)bake(process.argv.includes('--check'));

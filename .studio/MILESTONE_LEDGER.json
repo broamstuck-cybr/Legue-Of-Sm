@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "1280×720 High GL and Ultra plus 375×667 Balanced: same 2.25s and 4.50s lens, time and exposure. Main and reflection-off controls both show the turned shoulder. Valley and title raw hashes match exactly in all three pairs. 64 new static triangles, original 26 opening draws; 96-sample court bake changes only six bytes by one level. Re-checked the complete live duel and touch route.",
-      "next": "Keep the shot tempo and hard cheek on the broken side of the rim. Review the valley background, especially regularly spaced thin vegetation and far ridge facets, without adding a new area."
+      "evidence": "Current build: five identical lens/exposure/clock views on each of 1280 High GL2, 375 Balanced GL2 and 1280 Ultra WebGPU against f15e3cb8. The upper-right wall gains a short shelf and shadow return. Same basin and title lettering; no draw, camera, water mesh or cut changes. Paired High combat gallery and real emulated-touch 375 route followed by a full 1,523-step High victory (106 HP; two earned R casts) with the same simulation digest. Separate court texture rebake matched byte-for-byte.",
+      "next": "Retain this discontinuous stratum, distinct bell landing and the settled landscape. Test a bound on unseen reflection pixels with the full-size mirror and ordinary camera, and separately check whether the glow from the gate lantern is leaking onto its opaque roof."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "world-06-split-lip",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Scoped art improvement to one part of the distant cliff; no rating change from a small camera-local correction or one timing pass.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Recut the existing rain-worn stone behind the eastern fall and validate its directional and overhead occlusion maps",
+      "packageSha256": "0016cbb2ea5087cf7456dba4d64106caacb360c10270df2ea9c24b32d0f5581a",
+      "tests": 71,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          199000000,
+          199000000,
+          199000000,
+          199000000
+        ],
+        "lobby": {
+          "fps": 33.52,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.69,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 33.4,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "Current build: five identical lens/exposure/clock views on each of 1280 High GL2, 375 Balanced GL2 and 1280 Ultra WebGPU against f15e3cb8. The upper-right wall gains a short shelf and shadow return. Same basin and title lettering; no draw, camera, water mesh or cut changes. Paired High combat gallery and real emulated-touch 375 route followed by a full 1,523-step High victory (106 HP; two earned R casts) with the same simulation digest. Separate court texture rebake matched byte-for-byte.",
+      "next": "Retain this discontinuous stratum, distinct bell landing and the settled landscape. Test a bound on unseen reflection pixels with the full-size mirror and ordinary camera, and separately check whether the glow from the gate lantern is leaking onto its opaque roof."
+    },
     {
       "id": "controls-02-large-text",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

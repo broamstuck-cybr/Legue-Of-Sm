@@ -2,6 +2,7 @@
 const {execFileSync}=require('node:child_process');
 const run=(name,...args)=>execFileSync(process.execPath,['tools/'+name+'.cjs',...args],{stdio:'inherit'});
 run('build','--check');
+run('bake-gorge','--check');
 run('test');
 run('check-skin');
 run('check-motion');

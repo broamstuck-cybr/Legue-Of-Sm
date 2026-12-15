@@ -121,3 +121,9 @@ PHONE_WIDTH=568 PHONE_HEIGHT=320 ROOT_TEXT=150 SCREEN_DPR=1 SAFE_AREA=1 QUALITY=
 ```
 
 The first sends real browser touch events through CDP and checks resize-safe targets and return focus. Use ROOT_TEXT=125 SCREEN_DPR=2 for the second size profile. The second command deliberately replays the ordinary keyboard Q/W/E/R and J sequence in a touch-layout viewport so we can repeat the same earned double-digit combo, guard window and victory. It is not a claim that a human won a battle on a phone. Both screenshot the actual DOM over the rendered stage. The automated guard test waits for the entrance animation, then checks all neighboring rectangles and the actor axis at three world heights. It retains the frame if the test fails. Root text percentage is a test-only CSS multiplier on the game’s computed base, not whole-page zoom.
+
+### Split bedding and decoded occlusion checks
+
+rainFolds now displaces 36 existing grid points, using two lateral tapers. The inner course is recessed and its paint darkened; both ends merge back into the old wall. No new index, triangle, surface type, random draw or texture layer. The gorge bake changed 363 direct and 177 overhead samples. The separate courtyard bake remained byte-identical.
+
+When terrain or static occluders change, regenerate with `node tools/bake-gorge.cjs`. The verifier also executes `node tools/bake-gorge.cjs --check`: build again from authored geometry, compare decoded samples to the committed asset, write nothing and fail on stale content, independent of deflate encoding. The check first failed on the stale height map, then passed after regeneration.

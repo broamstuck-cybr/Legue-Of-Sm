@@ -164,6 +164,12 @@ function rainFolds(g){
   const base=g.n,cols=recipe.length,rows=levels.length;
   const setback=[-1.137,-.041,.08,.019,-.16,.18,.158,.052,-.253,-1.64];
   const bed=[.122,.131,.127];
+  // Two broken tongues of the same rain-slick stratum. The wash runs
+  // through the short open joint; each lip dies back into the parent wall.
+  const tongues=u=>[
+    .83*smooth(-2.55,-1.51,u)*(1-smooth(.25,.91,u)),
+    .96*smooth(.71,1.31,u)*(1-smooth(2.79,3.87,u))
+  ];
   const grid=recipe.map(([u,d,h],k)=>{
     const mouth=(k===0||k===cols-1)?-2.58:0;
     const flow=.088*sin(2.11*u+2.4)-.157*cos(u*4.13+.522);
@@ -176,15 +182,37 @@ function rainFolds(g){
       return jamb(x,y,z);
     });
   });
+  const shape=recipe.map(([u],i)=>{
+    const [short,long]=tongues(u),m=short+long;
+    if(m<=0)return 0;
+    const row=grid[i],shoulder=row[5].clone(),lip=row[6].clone(),throat=row[7].clone();
+    // Recut three existing courses instead of adding dress geometry. Omit
+    // the regrown moss from the front lip and recess the return under it.
+    row[5].lerp(lip,.49*m).addScaledVector(normal,.13*short+.27*long);
+    row[6].lerp(shoulder,.26*m)
+      .addScaledVector(normal,(.45+.059*sin(u*4.66))*short+(.58+.077*cos(u*3.12))*long)
+      .addScaledVector(across,.089*short-.118*long);
+    row[6].y+=.061*short+.112*long;
+    row[7].lerp(lip,.56*short+.62*long).addScaledVector(normal,-.36*short-.42*long);
+    // Folded stone still drains into the original lower wall.
+    row[7].y=max(throat.y,min(row[6].y-.125,row[7].y));
+    return m;
+  });
   for(let i=0;i<cols;i++)for(let k=0;k<rows;k++){
     const p=grid[i][k],X=grid[min(cols-1,i+1)][k].clone().sub(grid[max(0,i-1)][k]);
     const Y=grid[i][min(rows-1,k+1)].clone().sub(grid[i][max(0,k-1)]);
     const n=V().crossVectors(Y,X).normalize();
-    const wet=smooth(.42,1.22,recipe[i][1]);
-    const rock=paint(storm,bed,wet);
-    const tint=paint(rock,fern,.23*(k<3||k===5));
-    const shade=(.711+wet*.413)*[.83,1.09,1.04,.96,.67,.98,.95,.91,.83,.72][k];
-    g.vertex(p,n,tint,CLIFF,recipe[i][0]*.316,p.y*.267,shade,1,0);
+    const [u,projection]=recipe[i],wet=smooth(.42,1.22,projection),m=shape[i];
+    if((k===6||k===7)&&m>0){
+      const fold=V().crossVectors(p.clone().sub(grid[i][k-1]),X).normalize();
+      n.lerp(fold,m*(k===6?.69:.47)).normalize();
+    }
+    const rinsed=k===5||k===6?.59:0,under=k===7?.65:k===8?.21:0;
+    const rock=paint(paint(storm,bed,wet),paint(storm,dusk,.42),m*(rinsed+under));
+    const tint=paint(rock,fern,.23*(k<3||k===5)*(1-m*rinsed));
+    const shade=(.711+wet*.413)*[.83,1.09,1.04,.96,.67,.98,.95,.91,.83,.72][k]
+      *(1+m*(.11*(k===5)-under*.65));
+    g.vertex(p,n,tint,CLIFF,u*.316,p.y*.267,shade,1,0);
     if(k&&i){
       const m=base+i*rows+k;
       g.i.push(m-rows-1,m-rows,m,m,m-1,m-rows-1);

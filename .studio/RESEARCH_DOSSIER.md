@@ -48,3 +48,9 @@ Each new import needs source URL, license, date, author, exact file hash/revisio
 
 ### Editorial reference applied to the earned ultimate
 The [publisher’s combat article and embedded clips](https://blog.playstation.com/2023/09/14/honkai-star-rail-hits-ps5-on-october-11-new-story-and-combat-details-revealed/) make a readable progression from individual character detail into a wider impact with a clear return. That is a framing observation, not information about the underlying implementation. For this live-action game our own editorial unit is much shorter: the measured anticipation already in the skill. Hold the eye line and hand together for that interval and use a wider composition for the actual area hit, including targets behind the caster. No imported motion, image or timing track.
+
+### 2026-12-16 · Negative result: sky after opaque depth
+
+A separate diagnostic tried rendering opaque geometry first and filling the clear sky with a reverse-depth test (no depth writes), before the existing haze and particles in both passes. No shader or target resolution changed. Exact A/A and A/B post-tone raw hashes matched across the full 612-frame, 30 Hz Balanced landscape; the same 12 native browser lifecycle images also matched. This is not a full-combat visual test.
+
+In 24 isolated, alternating WebGL 2 windows at the same three lenses, 1,324 asynchronous native timer samples had no disjoint/drop. Median sky stage savings were about 0.21 ms. Median submitted frame times were 13.238 → 12.195 ms in the lobby, 12.800 → 12.783 ms for the battle lens, 11.259 → 11.631 ms for the valley. Only lobby improved in all four paired windows; battle was mixed and valley worsened in three. This failed the predeclared requirement for repeatable whole-frame improvement on multiple views. No shipped draw reordering or ordinary FPS claim followed. These are elapsed GPU queries on a diagnostic fork of f15e3cb8, not the distribution or a benchmark of presentation.
