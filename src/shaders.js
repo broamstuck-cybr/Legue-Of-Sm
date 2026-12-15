@@ -973,7 +973,9 @@ const VERTEX=`
   }
   if(norm.w==6.0){
     float wind=sin(world.x*1.21+world.z*1.63+u.eyeT.w*1.55);
-    world=world+vec3(wind*0.048,0.016*wind,wind*0.022);
+    // Static sedge stores negative stiffness; ordinary leaves retain full travel.
+    float freeTip=clamp(1.0+uv.z,0.0,1.0);
+    world=world+vec3(wind*0.048,0.016*wind,wind*0.022)*freeTip;
   }
   vec4 clip=u.vp*vec4(world,1.0);
 `;

@@ -408,6 +408,113 @@ function ruins(r,lights){
   }
   return g.seal();
 }
+// Broken joints in the sheltered court. Taller sedges behind the bowl,
+// short fans below the stone cheek; leave gaps for the channel and drop.
+// x, z, longest blade, lateral reach, prevailing lean, number of shoots.
+const ledgeFans=[
+  [-4.194,-3.762,.306,.211,-.37,9],[-4.128,-3.584,.131,.111,.33,5],
+  [-2.703,-3.886,.286,.192,.25,9],[-2.492,-3.933,.328,.197,-.39,8],
+  [-2.366,-3.867,.122,.098,.36,5],[-1.859,-3.824,.166,.084,.28,5],
+  [-1.311,-3.835,.167,.142,-.37,6],[-1.076,-3.897,.333,.207,-.05,9],
+  [-.727,-3.883,.145,.126,.47,5],
+  [-.168,-3.874,.268,.176,.39,6],[.432,-3.953,.355,.232,-.42,8],
+  [.622,-3.906,.206,.154,-.32,6],[1.291,-3.858,.173,.152,.37,4],
+  [1.823,-4.068,.331,.221,.18,9],[2.127,-3.947,.158,.157,-.62,5],
+  [2.47,-3.716,.228,.132,.64,6]
+];
+// Thin, torn islands of moss follow the wet joints and the foot of the
+// raised step. The underside overlaps the deck instead of floating above it.
+function cracks(g){
+  const r=rng(7801),count=8;
+  for(const [x,z,w,d,h,tilt] of [
+    [-4.199,-3.686,.116,.241,.037,.29],
+    [-2.659,-3.92,.224,.138,.045,-.16],[-2.387,-3.92,.168,.119,.031,-.06],
+    [-1.855,-3.823,.058,.214,.022,.03],
+    [-1.171,-3.91,.354,.135,.047,-.09],[-.767,-3.913,.178,.08,.028,-.07],
+    [-.167,-3.873,.079,.208,.023,-.03],
+    [.576,-3.948,.396,.168,.036,.24],[1.294,-3.865,.104,.171,.026,.05],
+    [1.934,-4.015,.379,.18,.038,.28],[2.476,-3.728,.084,.154,.028,.07]
+  ]){
+    const j=g.n;
+    for(let i=0;i<count;i++){
+      const a=TAU*(i+r(-.29,.29))/count;
+      const u=cos(a),v=sin(a),extent=r(.71,1.27);
+      const dx=(u*w-tilt*v*d)*extent,dz=(v*d+tilt*u*w)*extent;
+      for(const level of [0,1]){
+        const f=level?r(.32,.59):1;
+        const p=V(x+dx*f,level?h*r(.42,.71):-.013,z+dz*f);
+        const n=V(u*(level ? .12:.39),1,v*(level ? .29:.46)).normalize();
+        const c=level?mul([.108,.153,.066],r(.65,1.35)):[.055,.050,.031];
+        g.vertex(p,n,c,CLIFF,p.x*1.47,p.z*1.47,level ? .84:.50);
+      }
+    }
+    const top=g.n;
+    g.vertex(V(x,.78*h,z),UP,[.064,.079,.032],CLIFF,x*1.47,z*1.47,.73);
+    for(let i=0;i<count;i++){
+      const a=j+i*2,b=j+(i+1)%count*2;
+      g.i.push(a,a+1,b,b,a+1,b+1,a+1,top,b+1);
+    }
+  }
+}
+// A continuous keeled leaf. The outside shoots turn back toward the
+// ground; the inner ones are younger and stand taller. The wind weight
+// goes to zero underground so the root does not skate in either pass.
+function sedge(g,r,root,height,reach,side,old){
+  const tired=abs(side),h=height*r(.76,1.10)*(1-.30*tired);
+  const width=r(.0067,.0138)*(old ? .77 : 1),turn=r(-.76,.69);
+  const slope=r(-.87,.87),drift=r(-.26,.26),bend=.11+.54*tired+(old ? .18 : 0);
+  const green=old?[.229,.175,.073]:[.087,.159,.070];
+  const dye=mul(green,r(.68,1.47)),gust=r(.34,.64)*min(1,h/.225);
+  const along=t=>at(root,
+    reach*(.18*t+.82*t*t)+drift*h*t*(1-t),
+    h*(t+bend*t*t*(1.19-1.32*t)),
+    h*(slope*.38*t*t+.17*drift*t));
+  const start=g.n;
+  const stations=[[0,.57],[.31,1],[.62,.91],[.86,.55],[1,0]];
+  let previous,across=V(cos(turn),0,sin(turn));
+  for(const [t,w] of stations){
+    const mid=along(t),dir=along(t+.01).sub(along(t-.01)).normalize();
+    // Transport the cross section over the curve. Always using a
+    // horizontal side vector would flip a leaf at its drooping tip.
+    if(previous){
+      const f=-across.dot(dir)/(1+dir.dot(previous));
+      across.addScaledVector(previous.add(dir),f).applyAxisAngle(dir,side*.141);
+    }
+    const n=V().crossVectors(across,dir).normalize();
+    across.crossVectors(dir,n).normalize();
+    previous=dir;
+    const free=max(t-.31,0)/.69,stiff=gust*free*free*(1.36-.36*free)-1;
+    const tone=[dye[0]*(.74+.96*t*t),dye[1]*(.77+.39*t),dye[2]*(1.1-.41*t)];
+    const light=.34+.78*smooth(.13,.73,t);
+    if(w===0){
+      g.vertex(mid,n,tone,LEAF,.5,1,light,stiff);
+      continue;
+    }
+    for(const k of [-1,0,1]){
+      const crease=k===0 ? .32 : 0;
+      const pos=mid.clone().addScaledVector(across,k*width*w).addScaledVector(n,crease*width*w);
+      const normal=n.clone().addScaledVector(across,k*.31).normalize();
+      g.vertex(pos,normal,tone,LEAF,k*.5+.5,t,light*(k===0?1.13:k===1 ? .83 : .95),stiff);
+    }
+  }
+  const end=g.n-1;
+  for(let q=start;q<end-3;q+=3){
+    for(let i=q;i<q+2;i++)g.i.push(i,i+1,i+4,i,i+4,i+3);
+  }
+  g.i.push(end-3,end-2,end,end-2,end-1,end);
+}
+function bankSedge(g){
+  cracks(g);
+  const r=rng(947063);
+  for(const [x,z,h,reach,lean,count] of ledgeFans){
+    const withered=Math.floor(r(0,count+3));
+    for(let i=0;i<count;i++){
+      const side=(i+r(.07,.93))*2/count-1;
+      const root=V(x+side*reach*.22+r(-.011,.011),-.021,z+r(-.028,.028));
+      sedge(g,r,root,h,reach*(side+lean),side,i===withered);
+    }
+  }
+}
 function thickets(r){
   const g=new Mesh('fountain grass & moss');
   for(let j=0;j<259;j++){
@@ -417,10 +524,17 @@ function thickets(r){
       const p=V(x+r(-w,w),-.018,z+r(-.148,.14)),a=r(-.623,.623),h=r(.51,1.21)*len;
       const mir=V(p.x+h*a*.38,h*.68,p.z-.033),tip=at(p,h*a,h,r(-.136,.136));
       const c=mul(r()>.15?moss:[.32,.237,.115],r(.67,1.32));
+      // Consume the original seeded sample before replacing just these
+      // paver joints. No change to a later brush or the far bank.
+      if(p.z< -3.50&&(
+        (p.x> -4.58&&p.x< -3.79&&p.z> -4.37)||
+        (p.x> -2.84&&p.x<3.45)
+      ))continue;
       g.tri(at(p,.014,0,0),at(p,-.014,0,0),mir,c,LEAF,.77);
       g.tri(at(mir,.01,0,.01),tip,at(mir,-.013,-.073,0),c,LEAF,1);
     }
   }
+  bankSedge(g);
   return g.seal();
 }
 // Fall in world space rather than rotating a pair of screen-space diamonds.

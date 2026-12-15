@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "158 matched High opening steps at 30 Hz, 36 still pairs (High, 375 Balanced and Ultra); early valley, held valley and title raw identical in all three. 75 High shot states, 159 event records and all 1,523 ticks/106 HP/two earned ultimates matched, plus 375 touch. Updated bake means some small deltas are not confined to the basin outline.",
-      "next": "Check disconnected grass silhouettes next to the rock, replacing repeated tufts only if a natural rooted fan reads from the same moving shot."
+      "evidence": "Matched at 30 Hz through frames 0–322, including the actual gate and valley cuts. 36 selected still pairs across 1280 High, 375 Balanced and 1280 Ultra. Valley and title controls exact. 75 High and 7 phone shot states, all 34 combat commands, 159 event records and 1,523 ticks/106 HP/two earned ultimates repeat. Visible changes to the background strip in battle and lobby are intentional.",
+      "next": "Keep the existing palette, moving silhouettes and scarcity around the gutter. The unedited garden still has some angular tufts at the edges. Keep their cost and priority below the hero and the main opening."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,58 @@
     }
   ],
   "candidates": [
+    {
+      "id": "world-09-anchored-sedges",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "A specific repair to the shared opening ledge; no broader reassessment of the game or frame pacing.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "The strip of low undergrowth seen on both sides of the opening edit, not the entire garden.",
+      "packageSha256": "3c7159c7d46c81393d3bb9e7feaa1ae68d94cacc40fc9b4ef657b669e0a36b58",
+      "control": "6a763fd72d34828d764d94b1e6862a8a2baf43a7c5c1ffc0d523b5e5c6f1a618",
+      "tests": 99,
+      "packageBytes": [
+        8146102,
+        8149109
+      ],
+      "timing": {
+        "profile": "A/B/B/A two runs per build, Balanced 1280×720. Native Intel WebGL 2 on headless Chromium; no display-refresh measurement.",
+        "lobbyFPS": [
+          33.4,
+          33.36
+        ],
+        "battleFPS": [
+          36.54,
+          36.64
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          41.7,
+          50
+        ]
+      },
+      "grass": {
+        "vertices": [
+          18576,
+          16684
+        ],
+        "triangles": [
+          6192,
+          6778
+        ],
+        "removedOldShoots": 574,
+        "rootedLeaves": 105
+      },
+      "evidence": "Matched at 30 Hz through frames 0–322, including the actual gate and valley cuts. 36 selected still pairs across 1280 High, 375 Balanced and 1280 Ultra. Valley and title controls exact. 75 High and 7 phone shot states, all 34 combat commands, 159 event records and 1,523 ticks/106 HP/two earned ultimates repeat. Visible changes to the background strip in battle and lobby are intentional.",
+      "next": "Keep the existing palette, moving silhouettes and scarcity around the gutter. The unedited garden still has some angular tufts at the edges. Keep their cost and priority below the hero and the main opening."
+    },
     {
       "id": "world-08-court-rain-runoff",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

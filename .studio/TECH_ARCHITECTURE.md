@@ -193,3 +193,9 @@ Pairing uses the same number of 1/60 s game steps, not display refresh. 492 reco
 The lip owns the release point. Sanctuary derives bead position and ring radius from absolute time, so pausing or returning to a view does not create a second impact. The bead falls under gravity with a small lateral drift; the landing ray finds the exposed gutter surface before the deck. A shallow film shares the stone channel geometry and uses the existing reflection pass only when enabled. The local mesh replaces fourteen triangles with 530, within the same static batch. Rain and rings reuse the atmospheric draw.
 
 Rebuild the diffuse court field with `node tools/bake-skylight.cjs`. Verification now runs the read-only `--check` and fails a stale field. The controlled rebuild changed 111 of 98,304 bytes, at most nine codes; the format and allocation did not change.
+
+### Anchored sedges and an unchanged wind pass
+
+Within the existing static grass batch, 574 loose two-triangle shoots give way to 105 tapered leaves and eleven low beds following the joints. The whole batch changes from 18,576 to 16,684 vertices and 6,192 to 6,778 triangles. The old stream still consumes the same seeded samples. Each new leaf transports its cross section along its arc and stores negative stiffness in unused static LEAF UV.z; zero preserves the old movement on all other leaves. The same vertex function feeds beauty and shadow. The new test probes root cover and samples collar travel, edge normals and the play-area boundary over a full sway.
+
+The court bake changes by more than two byte codes only behind the fight strip (z ≤ −2.94 m at texel centers, measured to two decimals). Other pixels can still change through actual shadows, reflection and staging. There is no new texture, material identifier or pass.
