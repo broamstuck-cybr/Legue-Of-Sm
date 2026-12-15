@@ -74,3 +74,9 @@ Retain a finite 123 ms world-space sample history. Differentiate the root and ti
 The draw path reads CSS extent, device pixel ratio, actual render scale and quality every frame. It does not need an observer to force a replacement on first delivery. A different device always prepares a new complete target group even at the same resolution. Real WebGL loss and restoration can be exercised with CHECK_RESTORE=1 in browser verification.
 
 The disposable budget tool counts the texture dimensions, layers, mip levels and buffer sizes requested through WebGL 2/WebGPU. It tracks API object releases and device retirement, not actual VRAM, driver padding, compositor allocations, CPU heaps or FPS. Removing the duplicate layout replacement drops seven redundant offscreen texture allocations at the first layout on the tested Wide route. A backend change still keeps old and new groups alive briefly to preserve rollback.
+
+### Planar attachment transaction
+
+Use one full-sized mirror color/depth pair when enabled or a 2×2 binding-compatible placeholder when disabled. Prepare a replacement outside the live target list. GL checks framebuffer completeness synchronously. WebGPU pops validation and allocation scopes before yielding, then waits for both results. Publish dimensions, preferences and new views together only if the latest request still owns the same device and target group. Release the old attachments and refresh bind groups after success; unwind partial or superseded allocations on failure. Retry once against a resized or replaced group, never attach the retired views.
+
+CHECK_MIRROR=1 exercises simulated fault responses on real temporary WebGL 2 and WebGPU browser graphs. It never deliberately exhausts device memory. The same option checks real persistence through Settings in a separate ordinary-time profile. Full viewport changes and backend replacements continue to rebuild complete groups.

@@ -114,6 +114,9 @@ class Game {
       try{await this.renderer.select(value)}
       catch{this.ui.toast('Không thể đổi chất lượng. Giữ cấu hình trước.')}
       finally{if(request===this.qualitySeq)this.loading=false}
+    }else if(key==='reflections'){
+      try{if(!await this.renderer.setReflections(value))return}
+      catch{this.ui.toast('Không thể đổi phản chiếu. Giữ cấu hình trước.');return}
     }else{
       if(key==='layout')this.controls.clear();
       this.prefs[key]=value;

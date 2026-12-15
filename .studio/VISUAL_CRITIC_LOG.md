@@ -117,3 +117,9 @@ Actual 1001 close view, valley, low floor, combo, earned R and 375×667 HUD insp
 No change in art direction or quality tiers. Matched native 1001 close-up, valley, floor at grazing angle, second chain, ultimate preview and 375×667 DOM kept the same lighting, framing and controller hierarchy. The deterministic duel still ends after 1,523 ticks. Four of 73 raw captures differed in a total of eight pixels by one 8-bit step. No structural or timing regression identified; the scene is not declared bit-identical.
 
 Independent Balanced RAF without memory instrumentation: lobby 31.24 FPS, battle 31.84, p95 33.4/33.4 ms. The 60 FPS target is still open.
+
+### Reflection control · preserve the active image
+
+Candidate HOLD → localized repair. On a genuine 375×667 browser resize, a deliberately delayed rejection attached to the superseded wide allocation originally cancelled the player’s latest ON. The old active group was safe; this was a missing retry, not a leak. The corrected path presents a 435×774 mirror on Ultra after that delayed response. A failure against the current size still rolls back instead of retrying forever. In a normal RAF session the OFF and ON preferences each survived a fresh page load.
+
+All 12 matched direct PNGs and all seven phone raw and UI captures match exactly. Of 73 full-duel stills, 70 raw files match exactly and seven pixels across three files differ by one 8-bit level; all combat, camera and lens histories match with the same 1,523-tick victory. Balanced uninstrumented lobby 31.32 FPS, combat 32.02, p95 33.4/33.4 ms. The cross-backend live overlap still reaches 303.67 logical MiB; the 60 FPS gate remains open.

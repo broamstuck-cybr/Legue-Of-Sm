@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Renderer} from '../src/render.js';
 import {GPUBackend} from '../src/gpu.js';
+import {GLBackend} from '../src/gl.js';
 import {perspective,V,sunlight} from '../src/math.js';
 import {binding,valid} from '../src/controls.js';
 
@@ -133,4 +134,161 @@ test('same dimensions do not prevent fresh target allocation on device loss',asy
     const live=r.beauty;
     r.resize();assert.equal(r.beauty,live);
   });
+});
+
+async function ultra(){
+  const {r,backend,host}=fixture(),b=backend('WebGPU');
+  await swap(async canvas=>Object.assign(b,{canvas}),()=>r.select('Ultra'));
+  return {r,b,host,backend};
+}
+function assertOnlyMirrorChanged(r,b,old){
+  assert.equal(b.targets.length,5);
+  assert.deepEqual(b.targets,[r.shadow,r.reflection,r.beauty,r.scatter,r.soft]);
+  for(const [i,t] of old.entries()){
+    if(i===1){assert.equal(t.released,true);assert.notEqual(r.reflection,t)}
+    else{assert.equal(t,b.targets[i]);assert.ok(!t.released)}
+  }
+}
+test('GL and GPU reflection toggles replace only the mirror color and depth',async()=>{
+  for(const {r,b} of [fixture(),await ultra()]){
+    const initial=[...b.targets],before=r.stats().pixels;
+    assert.equal(await r.setReflections(false),true);r.resize();
+    assertOnlyMirrorChanged(r,b,initial);
+    assert.equal(r.prefs.reflections,false);
+    assert.deepEqual(r.pixel.reflection,[2,2]);
+    assert.ok(before.reflection[0]>2);
+    const off=b.targets.slice();
+    await r.setReflections(false);r.resize();
+    assert.equal(r.reflection,off[1]);
+    assert.equal(await r.setReflections(true),true);r.resize();
+    assertOnlyMirrorChanged(r,b,off);
+    assert.deepEqual(r.pixel,before);
+  }
+});
+
+test('incomplete GL mirror is released without retiring the presented targets',async()=>{
+  const {r,b}=fixture(),live=b.targets.slice(),pixel=r.pixel;
+  const target=b.target;let failed;
+  b.target=function(...args){failed=target.apply(this,args);throw Error('incomplete frame')};
+  await assert.rejects(r.setReflections(false),/incomplete frame/);
+  assert.equal(failed.released,true);
+  assert.equal(r.prefs.reflections,true);
+  r.resize();
+  assert.equal(r.pixel,pixel);assert.deepEqual(b.targets,live);
+  assert.ok(live.every(x=>!x.released));
+  b.target=target;await r.setReflections(false);
+  assertOnlyMirrorChanged(r,b,live);
+});
+
+test('WebGPU validates the detached mirror before committing a switch',async()=>{
+  const {r,b}=await ultra(),live=b.targets.slice(),pixel=r.pixel;
+  const target=b.target,events=[];let failed,finish;
+  b.target=function(...args){failed=target.apply(this,args);return failed};
+  b.device.pushErrorScope=name=>events.push(name);
+  b.device.popErrorScope=()=>events.length===2?(events.push('validate'),Promise.resolve(null)):
+    (events.push('allocate'),new Promise(resolve=>{finish=resolve}));
+  const pending=r.setReflections(false);
+  assert.deepEqual(events,['out-of-memory','validation','validate','allocate']);
+  r.resize();
+  assert.equal(r.prefs.reflections,true);assert.deepEqual(b.targets,live);
+  assert.equal(r.pixel,pixel);
+  finish(Error('reserve failed'));
+  await assert.rejects(pending,/reserve failed/);
+  assert.equal(failed.released,true);assert.deepEqual(b.targets,live);
+  assert.ok(live.every(x=>!x.released));
+  assert.equal(r.prefs.reflections,true);assert.equal(r.pixel,pixel);
+  b.device.popErrorScope=async()=>null;
+  await r.setReflections(false);assertOnlyMirrorChanged(r,b,live);
+});
+
+test('a newer reflection request wins even if the prior scope rejects late',async()=>{
+  const {r,b}=await ultra(),live=b.targets.slice();
+  let finish;const gate=new Promise(resolve=>{finish=resolve});
+  b.device.popErrorScope=()=>gate;
+  const pending=r.setReflections(false);
+  assert.equal(await r.setReflections(true),true);
+  finish(Error('late rejected scope'));
+  assert.equal(await pending,false);r.resize();
+  assert.ok(live.every(x=>!x.released));assert.deepEqual(b.targets,live);
+  assert.equal(r.prefs.reflections,true);
+});
+
+test('a real resize during GPU validation retires the stale staged mirror before retry',async()=>{
+  const {r,b,host}=await ultra(),target=b.target,created=[];
+  let finish;const gate=new Promise(resolve=>{finish=resolve});
+  b.device.popErrorScope=()=>gate;
+  b.target=function(...args){const t=target.apply(this,args);created.push(t);return t};
+  const pending=r.setReflections(false);
+  host.clientWidth=410;host.clientHeight=690;r.resize();
+  const resized=b.targets.slice();
+  assert.equal(created.length,6);assert.ok(!created[0].released);
+  assert.equal(r.prefs.reflections,true);
+  finish(null);
+  assert.equal(await pending,true);
+  assert.equal(created[0].released,true);assert.equal(created.length,7);
+  assertOnlyMirrorChanged(r,b,resized);r.resize();assert.equal(r.reflection,created[6]);
+  assert.deepEqual(r.pixel.reflection,[2,2]);assert.equal(r.aspect,410/690);
+});
+
+test('a retired GPU can never install its staged mirror on a replacement backend',async()=>{
+  const {r,b,backend}=await ultra(),fresh=backend('WebGPU');
+  let finish;const gate=new Promise(resolve=>{finish=resolve});
+  b.device.popErrorScope=()=>gate;
+  const pending=r.setReflections(false);
+  r.lost=true;
+  await swap(async canvas=>Object.assign(fresh,{canvas}),()=>r.select('Ultra'));
+  const live=fresh.targets.slice();
+  finish(null);
+  assert.equal(await pending,true);
+  assert.equal(r.b,fresh);assert.ok(b.disposed);
+  assertOnlyMirrorChanged(r,fresh,live);
+  assert.equal(r.prefs.reflections,false);assert.deepEqual(r.pixel.reflection,[2,2]);
+});
+
+test('native allocation paths release partial color resources on a failed depth',async()=>{
+  const {r,b}=fixture(),glColor={},frame={},dropped=[],old=b.targets.slice();
+  b.target=GLBackend.prototype.target;b.releaseTargets=GLBackend.prototype.releaseTargets;
+  b.g={createFramebuffer:()=>frame,deleteFramebuffer:o=>dropped.push(o),deleteTexture:o=>dropped.push(o)};
+  b.texture=(_w,_h,depth)=>{if(depth)throw Error('depth');return glColor};
+  await assert.rejects(r.setReflections(false),/depth/);
+  assert.deepEqual(dropped,[glColor,frame]);assert.deepEqual(b.targets,old);
+  const gpu=await ultra(),active=gpu.b.targets.slice(),usage=globalThis.GPUTextureUsage;
+  globalThis.GPUTextureUsage={TEXTURE_BINDING:1,RENDER_ATTACHMENT:2};
+  try{
+    gpu.b.target=GPUBackend.prototype.target;
+    gpu.b.releaseTargets=GPUBackend.prototype.releaseTargets;
+    const gpuColor={destroy:()=>dropped.push(gpuColor)};
+    gpu.b.device.createTexture=({format})=>{if(format==='depth32float')throw Error('GPU depth');return gpuColor};
+    await assert.rejects(gpu.r.setReflections(false),/GPU depth/);
+    assert.equal(dropped[2],gpuColor);assert.equal(dropped.length,3);
+    assert.deepEqual(gpu.b.targets,active);
+    assert.ok(gpu.r.prefs.reflections);
+  }finally{
+    if(usage===undefined)delete globalThis.GPUTextureUsage;else globalThis.GPUTextureUsage=usage;
+  }
+});
+
+test('an obsolete wide allocation error does not veto the latest narrow ON request',async()=>{
+  const {r,b,host}=await ultra();
+  await r.setReflections(false);
+  const created=[],target=b.target;
+  b.target=function(...args){const t=target.apply(this,args);created.push(t);return t};
+  let finish;
+  const gate=new Promise(resolve=>{finish=resolve});
+  b.device.popErrorScope=()=>gate;
+  const pending=r.setReflections(true);
+  globalThis.devicePixelRatio=1;
+  host.clientWidth=375;host.clientHeight=667;r.resize();
+  const resized=b.targets.slice();
+  assert.equal(r.prefs.reflections,false);
+  assert.deepEqual(r.pixel.reflection,[2,2]);
+  b.device.popErrorScope=async()=>null;
+  finish(Error('wide target rejected'));
+  assert.equal(await pending,true);
+  assert.equal(r.prefs.reflections,true);
+  assertOnlyMirrorChanged(r,b,resized);
+  assert.deepEqual(r.pixel.reflection,[435,774]);
+  assert.equal(created[0].released,true);
+  assert.equal(r.reflection,created.at(-1));
+  assert.ok(r.reflection.w<created[0].w);
 });

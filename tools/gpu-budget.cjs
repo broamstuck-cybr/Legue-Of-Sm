@@ -95,6 +95,8 @@ async function scenario(browser,tier,width,height){
   if(!await snapshot('mirror-restored',tier))return;
   const on=await texIds();
   scenario.mirrorReplaced=[before.filter(x=>!off.includes(x)).length,off.filter(x=>!on.includes(x)).length];
+  assert.deepEqual(scenario.mirrorReplaced,[2,2],'only the planar color and depth should change');
+  assert.equal(on.length,before.length,'live textures drifted across mirror switches');
   await start('resize-portrait');await p.setViewportSize({width:375,height:667});await step(4);
   if(!await snapshot('resize-portrait',tier))return;
   await start('reflect-off');await act(['pref',{key:'reflections',value:false}]);await step(3);

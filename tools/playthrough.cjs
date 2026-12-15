@@ -154,6 +154,75 @@ async function sampleHDR(page){
   report.linear=result;
 }
 
+// Keep the actual renderer in an isolated page. Return a single injected
+// backend error after a real allocation; do not try to exhaust the driver.
+async function checkMirrorRollback(page,step,backend){
+  if(!process.env.CHECK_MIRROR)return;
+  const before=health(await step(1,0),backend);
+  const check=page.locator('[data-option="reflections"]');
+  const toggle=()=>page.locator('label:has([data-option="reflections"])').click();
+  assert.equal(await check.isChecked(),true);
+  await page.evaluate(gpu=>{
+    const proto=gpu?GPUDevice.prototype:WebGL2RenderingContext.prototype;
+    const method=gpu?'popErrorScope':'checkFramebufferStatus';
+    const original=proto[method];
+    window.injectedMirrorFault=false;
+    proto[method]=function(...args){
+      proto[method]=original;
+      const observed=original.apply(this,args);
+      window.injectedMirrorFault=true;
+      return gpu?observed.then(err=>err||new GPUValidationError('Mirror test rejection')):this.FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
+    };
+  },backend==='WebGPU');
+  await toggle();
+  await page.waitForFunction(()=>window.injectedMirrorFault&&
+    document.querySelector('#toast').textContent.includes('Không thể đổi phản chiếu')&&
+    document.querySelector('[data-option="reflections"]').checked);
+  const failed=await step(2,0);
+  assert.equal(failed.prefs.reflections,true);
+  assert.deepEqual(health(failed,backend).pixels,before.pixels);
+  assert.ok(failed.renderer.frames>before.frames);
+  await toggle();
+  await page.waitForFunction(()=>!Legue.snapshot().prefs.reflections);
+  const off=health(await step(2,0),backend);
+  assert.equal(await check.isChecked(),false);
+  assert.deepEqual(off.pixels.reflection,[2,2]);
+  if(backend==='WebGPU'){
+    // Delay only the old wide scope. The real portrait graph completes
+    // first and must get its own attempt, even when that old scope fails.
+    await page.evaluate(()=>{
+      const proto=GPUDevice.prototype,pop=proto.popErrorScope;
+      proto.popErrorScope=function(){
+        proto.popErrorScope=pop;
+        const observed=pop.call(this);
+        const gate=new Promise(resolve=>{window.releaseWideScope=resolve});
+        return Promise.all([observed,gate]).then(([err])=>err||new GPUValidationError('Obsolete wide request'));
+      };
+    });
+    await toggle();
+    await page.waitForFunction(()=>!!window.releaseWideScope);
+    await page.setViewportSize({width:375,height:667});
+    const resized=health(await step(2,0),backend);
+    assert.deepEqual(resized.pixels.output,[375,667]);
+    assert.deepEqual(resized.pixels.reflection,[2,2]);
+    await page.evaluate(()=>window.releaseWideScope());
+    await page.waitForFunction(()=>Legue.snapshot().prefs.reflections);
+    const retry=health(await step(2,0),backend);
+    assert.deepEqual(retry.pixels.reflection,[435,774]);
+    assert.equal(await check.isChecked(),true);
+    report.obsoleteWideScope={injected:true,rotatedOff:resized.pixels.reflection,retriedOn:retry.pixels.reflection};
+    await page.setViewportSize(viewport);
+  }else{
+    await toggle();
+    await page.waitForFunction(()=>Legue.snapshot().prefs.reflections);
+  }
+  const on=health(await step(2,0),backend);
+  assert.equal(await check.isChecked(),true);
+  assert.deepEqual(on.pixels,before.pixels);
+  report.mirrorFault??={};
+  report.mirrorFault[backend]={injected:true,framesAfterFailure:failed.renderer.frames-before.frames,
+    original:before.pixels.reflection,disabled:off.pixels.reflection,restored:on.pixels.reflection};
+}
 async function play(b){
   const {page,load,button,key,step,snapshot}=await open(b,'capture=1&quality=High');
   await load();const initial=await snapshot();
@@ -213,6 +282,7 @@ async function play(b){
   await key('Escape');await step(22);
   await button('settings','#toolbar');
   await exposurePair(page,'WebGL 2','ev-gl');
+  await checkMirrorRollback(page,step,'WebGL 2');
   await page.locator('[data-quality="Smooth"]').click();
   assert.equal((await step()).renderer.quality,'Smooth');
   const relief=page.locator('[data-option="relief"]');
@@ -306,6 +376,7 @@ async function play(b){
     await proof(page,'ultra','WebGPU');
     await viewportRoundTrip('WebGPU');
     await button('settings','#toolbar');await exposurePair(page,'WebGPU','ev-gpu');
+    await checkMirrorRollback(page,step,'WebGPU');
     await page.locator('[data-quality="Balanced"]').click();
     await key('Escape');health(await step(4),'WebGL 2');
   }else if(process.env.REQUIRE_WEBGPU)assert.fail('WebGPU unavailable');
@@ -336,12 +407,48 @@ async function unavailableGPU(b){
   await key('f');assert.equal((await step(3)).combat.hero.move,'w');
   await page.close();
 }
+async function checkSavedMirror(page,snapshot,button){
+  const toggle=()=>page.locator('label:has([data-option="reflections"])').click();
+  const check=async(value,tier)=>{
+    await page.waitForFunction(([expected,quality])=>{
+      const s=Legue.snapshot();
+      return !s.loading&&s.renderer.draws>10&&s.renderer.quality===quality&&s.prefs.reflections===expected&&
+        (s.renderer.pixels.reflection[0]>2)===expected&&
+        JSON.parse(localStorage.getItem('LegueOfSm.settings.v1'))?.reflections===expected;
+    },[value,tier]);
+    assert.equal(await page.locator('[data-option="reflections"]').isChecked(),value);
+    return health(await snapshot(),tier==='Ultra'?'WebGPU':'WebGL 2').pixels.reflection;
+  };
+  const reload=async()=>{
+    await page.reload();await page.waitForFunction(()=>window.Legue?.snapshot);
+    assert.equal((await snapshot()).mode,'lobby');
+    await button('settings','#toolbar');
+  };
+  await button('settings','#toolbar');
+  await page.locator('[data-quality="Balanced"]').click();
+  await page.waitForFunction(()=>Legue.snapshot().prefs.quality==='Balanced');
+  await toggle();
+  const disabled=await check(false,'Balanced');
+  await reload();assert.deepEqual(await check(false,'Balanced'),disabled);
+  const tier=(await snapshot()).renderer.webgpuAvailable?'Ultra':'Balanced';
+  if(tier==='Ultra'){
+    await page.locator('[data-quality="Ultra"]').click();
+    assert.deepEqual(await check(false,tier),disabled);
+  }
+  await toggle();
+  const enabled=await check(true,tier);
+  await reload();assert.deepEqual(await check(true,tier),enabled);
+  await page.locator('[data-quality="Balanced"]').click();
+  report.savedMirror={disabled,enabled,tier,returned:await check(true,'Balanced')};
+  await page.keyboard.press('Escape');
+}
 async function realTime(b){
   // Exercise real RAF and lifecycle events; diagnostics exposes no game commands.
   const {page,load,snapshot,key,button}=await open(b,'diagnostics=1',{reducedMotion:'reduce'});
   await load();
   assert.equal((await snapshot()).mode,'lobby');
   assert.equal(await page.evaluate(()=>typeof Legue.action),'undefined');
+  if(process.env.CHECK_MIRROR)await checkSavedMirror(page,snapshot,button);
   await button('battle','#lobby');
   await page.waitForFunction(()=>Legue.snapshot().combat.time>.18);
   await page.keyboard.down('ArrowRight');

@@ -244,7 +244,16 @@ export class UI {
         this.setEv(target.valueAsNumber);
         action('pref',{key:'exposure',value:target.valueAsNumber});
       }
-      if(target.dataset.option)action('pref',{key:target.dataset.option,value:target.checked});
+      if(target.dataset.option){
+        const key=target.dataset.option,change=action('pref',{key,value:target.checked});
+        if(key==='reflections'){
+          // Keep an older validation response from undoing a newer click.
+          this.mirrorChange=change;
+          Promise.resolve(change).then(()=>{
+            if(change===this.mirrorChange)target.checked=!!this.prefs.reflections;
+          });
+        }
+      }
     });
     // Let native sliders, buttons and switches consume keys without firing game actions too.
     root.addEventListener('keydown',e=>{

@@ -42,6 +42,7 @@ export class GLBackend {
   }
   texture(w,h,depth){
     const g=this.g,t=g.createTexture(),target=g.TEXTURE_2D;
+    if(!t)throw Error('Cannot allocate offscreen texture');
     g.bindTexture(target,t);g.texStorage2D(target,1,depth?g.DEPTH_COMPONENT24:(this.hdr?g.RGBA16F:g.RGBA8),w,h);
     g.texParameteri(target,g.TEXTURE_MIN_FILTER,depth?g.NEAREST:g.LINEAR);
     g.texParameteri(target,g.TEXTURE_MAG_FILTER,depth?g.NEAREST:g.LINEAR);
@@ -50,12 +51,15 @@ export class GLBackend {
   }
   target(w,h,color,depth){
     const g=this.g,fbo=g.createFramebuffer();
-    const c=color?this.texture(w,h,false):null,d=depth?this.texture(w,h,true):null;
+    if(!fbo)throw Error('Cannot allocate offscreen framebuffer');
+    // Register first so the caller can unwind even a partial depth allocation.
+    const rt={w,h,fbo};this.targets.push(rt);
+    const c=rt.c=color?this.texture(w,h,false):null;
+    const d=rt.d=depth?this.texture(w,h,true):null;
     g.bindFramebuffer(g.FRAMEBUFFER,fbo);
     if(c)g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,c,0);
     else{g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)}
     if(d)g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,d,0);
-    const rt={w,h,fbo,c,d};this.targets.push(rt);
     if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Incomplete offscreen framebuffer');
     this.health.complete=true;return rt;
   }

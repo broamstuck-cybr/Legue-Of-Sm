@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "Matched 1280×720 cold intro through lobby: Ultra API-requested allocation high-water mark 302.64→208.63 MiB; Balanced 135.66→125.04. All 12 paired direct images exact across idle scene, reflection changes, resize, restore and backend handoff. Actual context loss/restore and both portrait round trips passed. Main gallery 69/73 unchanged, the remaining eight pixels differ by ≤1 per channel. Full bddf275d simulation unchanged.",
-      "next": "When only reflections change, stage just the planar target with rollback. Full backend overlap still reaches ~304 logical MiB, distinct from resident VRAM. Do not infer higher FPS from allocation pressure alone."
+      "evidence": "At fixed resolution the mirror switch retires two texture IDs instead of seven, with nine live objects afterwards. The observed cumulative API allocation peak through OFF / ON at 1280×720 drops 298.17→212.11 MiB on Ultra and 143.81→128.51 on Balanced. Cold 375×667 Smooth drops 64.96→60.35. Injected GL and GPU errors preserved the active graph. A delayed wide rejection no longer vetoes a valid new portrait request. All 12 matched direct PNGs and all seven phone raw and UI captures match exactly. Of 73 full-duel stills, 70 raw files match exactly and seven pixels across three files differ by one 8-bit level; all combat, camera and lens histories match with the same 1,523-tick victory.",
+      "next": "Keep the same renderer and quality defaults. Check the first-scene bowl shoulder with identically framed stills and scrutinize upload scheduling in an isolated experiment; API size is not a VRAM or frame-rate measurement."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,51 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-02-reflection-transaction",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Stage and validate the planar pair without rebuilding the rest of the frame",
+      "packageSha256": "f714e32ae8d14848ae6fc9c414669ee3d075029b5fde7c64032471397478dafd",
+      "tests": 63,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          44
+        ],
+        "coarseJsHeapBytes": [
+          148000000,
+          148000000,
+          148000000,
+          148000000
+        ],
+        "lobby": {
+          "fps": 31.32,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 32.02,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        }
+      },
+      "evidence": "At fixed resolution the mirror switch retires two texture IDs instead of seven, with nine live objects afterwards. The observed cumulative API allocation peak through OFF / ON at 1280×720 drops 298.17→212.11 MiB on Ultra and 143.81→128.51 on Balanced. Cold 375×667 Smooth drops 64.96→60.35. Injected GL and GPU errors preserved the active graph. A delayed wide rejection no longer vetoes a valid new portrait request. All 12 matched direct PNGs and all seven phone raw and UI captures match exactly. Of 73 full-duel stills, 70 raw files match exactly and seven pixels across three files differ by one 8-bit level; all combat, camera and lens histories match with the same 1,523-tick victory.",
+      "next": "Keep the same renderer and quality defaults. Check the first-scene bowl shoulder with identically framed stills and scrutinize upload scheduling in an isolated experiment; API size is not a VRAM or frame-rate measurement."
+    },
     {
       "id": "render-01-keep-first-targets",
       "date": "2026-12-15",

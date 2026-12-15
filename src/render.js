@@ -25,11 +25,27 @@ export function makeMaps(N=1024){
   });
 }
 export const sunDir=V(-.446,.545,-.709).normalize();
+// Pop both scopes before awaiting: ordinary draws must not accidentally be
+// charged to a pending user setting. GL validates each framebuffer synchronously.
+async function checkedGPU(device,allocate){
+  device.pushErrorScope('out-of-memory');
+  device.pushErrorScope('validation');
+  let result,errors;
+  try{result=allocate()}
+  finally{errors=await Promise.all([device.popErrorScope(),device.popErrorScope()])}
+  const failure=errors.find(Boolean);
+  if(failure)throw failure;
+  return result;
+}
+function mirrorTarget(b,w,h,q,enabled){
+  const side=n=>enabled?max(2,round(n*q.mirror)):2;
+  return b.target(side(w),side(h),true,true);
+}
 export class Renderer {
   constructor(host,maps,prefs){
     this.host=host;this.maps=maps;this.prefs=prefs;this.pose=new Float32Array(BONE_COUNT*16);
     for(let j=0;j<BONE_COUNT;j++)M().toArray(this.pose,j*16);
-    this.u=new Float32Array(UNIFORM_FLOATS);this.autoScale=1;this.seq=0;this.capability=false;
+    this.u=new Float32Array(UNIFORM_FLOATS);this.autoScale=1;this.seq=0;this.mirrorSeq=0;this.capability=false;
     this.onStatus=()=>{};this.lastSwitch=0;
   }
   async init(){
@@ -53,14 +69,8 @@ export class Renderer {
       b=gpu?await GPUBackend.create(canvas,this.maps):new GLBackend(canvas,this.maps);
       if(request!==this.seq){b.dispose();return false}
       const dimensions=this.dimensions(q,1);
-      if(gpu){
-        b.device.pushErrorScope('out-of-memory');
-        b.device.pushErrorScope('validation');
-        let errors;
-        try{targets=this.prepare(b,dimensions)}
-        finally{errors=await Promise.all([b.device.popErrorScope(),b.device.popErrorScope()])}
-        const failure=errors.find(Boolean);if(failure)throw failure;
-      }else targets=this.prepare(b,dimensions);
+      const make=()=>this.prepare(b,dimensions);
+      targets=gpu?await checkedGPU(b.device,make):make();
       if(request!==this.seq){b.dispose();return false}
     }catch(e){
       b?.dispose();
@@ -95,19 +105,19 @@ export class Renderer {
     const w=max(2,round(W*scale/2)*2),h=max(2,round(H*scale/2)*2);
     const outputScale=min(dpr,2304/max(W,H));
     const output=[max(2,round(W*outputScale)),max(2,round(H*outputScale))];
-    const key=[W,H,w,h,...output,quality,this.prefs.reflections].join(':');
+    const key=[W,H,w,h,...output,quality].join(':');
     return {w,h,aspect:W/H,output,q,key,reflections:this.prefs.reflections};
   }
   prepare(b,{w,h,aspect,output,q,key,reflections}){
     const count=b.targets.length;
     try{
       const shadow=b.target(q.shadow,q.shadow,false,true);
-      const reflection=b.target(reflections?max(2,round(w*q.mirror)):2,reflections?max(2,round(h*q.mirror)):2,true,true);
+      const reflection=mirrorTarget(b,w,h,q,reflections);
       const beauty=b.target(w,h,true,true);
       const scatter=b.target(max(2,round(w/q.bloom)),max(2,round(h/q.bloom)),true,false);
       const soft=b.target(scatter.w,scatter.h,true,false);
       const pixel={w,h,output,shadow:q.shadow,reflection:[reflection.w,reflection.h]};
-      return {shadow,reflection,beauty,scatter,soft,pixel,aspect,w,h,sizeKey:key};
+      return {shadow,reflection,beauty,scatter,soft,pixel,aspect,w,h,sizeKey:key,mirrorEnabled:reflections};
     }catch(e){
       b.releaseTargets(b.targets.splice(count));throw e;
     }
@@ -120,10 +130,48 @@ export class Renderer {
   }
   resize(quality=this.prefs.quality,scale=this.autoScale){
     const d=this.dimensions(quality,scale);
-    if(this.sizeKey===d.key)return;
+    if(this.sizeKey===d.key&&this.mirrorEnabled===d.reflections)return;
     const b=this.b,n=b.targets.length;
     const group=this.prepare(b,d);
     this.install(b,group);b.releaseTargets(b.targets.splice(0,n));
+  }
+  async setReflections(enabled){
+    const request=++this.mirrorSeq;
+    if(enabled===this.prefs.reflections)return true;
+    // A resize or a newly installed device may win while WebGPU validates.
+    // Retry once against that live group, never transplant an old device view.
+    for(let attempt=0;attempt<2;attempt++){
+      const b=this.b,old=this.reflection;
+      if(!b||this.lost)return false;
+      let staged;
+      const allocate=()=>{
+        const n=b.targets.length;
+        try{return mirrorTarget(b,this.w,this.h,presets[this.prefs.quality],enabled)}
+        finally{staged=b.targets.splice(n)}
+      };
+      try{
+        const next=b.type==='WebGPU'?await checkedGPU(b.device,allocate):allocate();
+        if(request!==this.mirrorSeq||this.lost)return false;
+        if(b!==this.b||old!==this.reflection)continue;
+        const i=b.targets.indexOf(old);
+        if(i<0)throw Error('Reflection is not in the active target set');
+        b.targets[i]=next;
+        this.reflection=next;
+        this.pixel={...this.pixel,reflection:[next.w,next.h]};
+        this.prefs.reflections=this.mirrorEnabled=enabled;
+        staged.length=0;
+        b.releaseTargets([old]);
+        return true;
+      }catch(error){
+        if(request!==this.mirrorSeq||this.lost)return false;
+        // A delayed failure at a retired extent is no verdict on the new
+        // target. A failure against the active group still reaches Settings.
+        if(b===this.b&&old===this.reflection)throw error;
+      }finally{
+        if(staged?.length)b.releaseTargets(staged);
+      }
+    }
+    return false;
   }
   adapt(fps,now){
     // Change only after sustained pressure. A shader compilation or a hidden tab is not a benchmark.

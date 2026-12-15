@@ -71,8 +71,12 @@ export class GPUBackend {
   target(w,h,color,depth){
     const d=this.device;
     const texture=(format)=>d.createTexture({size:[w,h],format,usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT});
-    const colorTex=color?texture('rgba16float'):null,depthTex=depth?texture('depth32float'):null;
-    const rt={w,h,colorTex,depthTex,c:colorTex?.createView(),d:depthTex?.createView()};this.targets.push(rt);return rt;
+    // Keep partial allocations visible to the caller's rollback path.
+    const rt={w,h};this.targets.push(rt);
+    rt.colorTex=color?texture('rgba16float'):null;
+    rt.depthTex=depth?texture('depth32float'):null;
+    rt.c=rt.colorTex?.createView();rt.d=rt.depthTex?.createView();
+    return rt;
   }
   releaseTargets(batch=this.targets){for(const t of batch){t.colorTex?.destroy();t.depthTex?.destroy()}batch.length=0;this.groups=[]}
   begin(pose){
