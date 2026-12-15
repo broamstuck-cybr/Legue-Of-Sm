@@ -32,6 +32,8 @@ const moves = {
   r:       { duration:1.15, at:[.175,.375,.575,.775,.958], damage:26, reach:4.24, width:3.7, step:.9, cancel:1.15, radial:true, heavy:true }
 };
 
+export const artTiming=Object.fromEntries(Object.keys(cooldowns).concat("r").map(k=>[k,{duration:moves[k].duration,at:[...moves[k].at]}]));
+
 function actor(id, kind, x, z) {
   const hp = foes[kind]?.hp ?? 160;
   return { id, kind, x, z, y:0, vx:0, vy:0, vz:0, facing:x > 0 ? -1 : 1, hp, maxHp:hp,
@@ -110,6 +112,7 @@ export class Combat {
     });
     this._send('wave',h,{amount:this.wave});
   }
+  clearInput(){ this._queue.length=0; }
   action(name) {
     if(this.status!=='playing' || !this.hero.hp) return false;
     if(!['jump','dodge','attack','q','w','e','r'].includes(name))return false;

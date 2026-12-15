@@ -230,6 +230,7 @@ const SURFACE=`
     float rim=pow(1.0-nv,2.7)*(0.20+0.80*sat(dot(n,vec3(-0.6,0.65,0.42))))*u.fx.z;
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
+    if(kind==3.0){rim=rim*0.58;}
     col=col+edge*rim*0.81+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
     col=mix(col,vec3(2.0,2.32,2.25),hurt);
   }

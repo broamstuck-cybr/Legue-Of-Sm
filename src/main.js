@@ -1,0 +1,267 @@
+import {V,PI,sin,cos,clamp,smooth,lerp,max,min} from './math.js';
+import {Renderer,makeMaps,presets} from './render.js';
+import {Sanctuary} from './world.js';
+import {Fighters} from './character.js';
+import {Combat,artTiming} from './combat.js';
+import {Effects} from './effects.js';
+import {Soundtrack} from './audio.js';
+import {Camera,entrance,YAW,FILM} from './camera.js';
+import {Controls,preferences,valid,save} from './controls.js';
+import {UI} from './ui.js';
+
+const query=new URLSearchParams(location.search);
+const measuring=query.get('diagnostics')==='1';
+const capture=query.get('capture')==='1';
+const host=document.querySelector('#game');
+const loader=document.querySelector('#loadText');
+const interactive=['lobby','battle','preview','photo'];
+function fail(e){
+  console.error(e);
+  document.querySelector('#loading').hidden=false;
+  loader.textContent='Không thể mở cảnh 3D. Hãy bật tăng tốc đồ họa và tải lại trang.';
+}
+class Game {
+  constructor(){
+    this.capture=capture;
+    this.prefs=preferences(capture,query.get('quality'));
+    this.mode=this.prefs.reducedMotion?'lobby':'intro';
+    this.showcase=this.hidden=this.ready=this.loading=false;
+    this.clock=this.elapsed=this.film=this.entry=this.fps=this.last=0;
+    this.selected='q';this.cast=null;this.cues=[];this.stack=[];this.history=[];
+    this.camera=new Camera();this.effects=new Effects();
+    this.audio=new Soundtrack({scene:this.mode,muted:!this.prefs.audio});
+    this.combat=new Combat(e=>this.event(e));
+    this.ui=new UI(this.prefs,(name,value)=>this.action(name,value));
+    this.controls=new Controls(host,this);
+  }
+  async start(){
+    const p=this.prefs;
+    const size=p.quality==='Smooth'||(p.quality==='Auto'&&((navigator.deviceMemory||8)<4||innerWidth<590))?512:1024;
+    const maps=makeMaps(size);
+    this.world=new Sanctuary();this.figures=new Fighters();
+    loader.textContent='Đang khắc vân đá…';
+    const r=this.renderer=new Renderer(host,await maps,p);
+    r.onStatus=message=>{if(message)this.ui.toast(message)};
+    loader.textContent='Đang thắp đèn…';
+    await r.init();
+    this.ready=true;
+    this.step(0);
+    if(capture){
+      window.Legue={step:dt=>this.step(dt),snapshot:()=>this.snapshot(),action:(n,v)=>this.action(n,v),cues:this.cues};
+      return;
+    }
+    if(measuring)window.Legue={snapshot:()=>this.snapshot(),timings:()=>this.history.slice()};
+    const blur=()=>{
+      this.controls.clear();
+      if(this.mode==='battle')this.action('pause');
+      this.last=0;
+    };
+    window.addEventListener('blur',blur);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){blur();this.audio.ctx?.suspend().catch(()=>{})}
+      this.last=0;
+    });
+    window.addEventListener('pagehide',e=>{if(!e.persisted)this.audio.destroy()});
+    let start=0,frames=0;
+    const tick=stamp=>{
+      try{
+        if(!document.hidden){
+          const dt=this.last?max(0,(stamp-this.last)*.001):0;
+          this.last=stamp;
+          if(!dt){start=stamp;frames=0}
+          if(measuring&&dt>0){
+            if(this.history.length>=36000)this.history.splice(0,18000);
+            this.history.push([stamp,dt*1000,this.mode,this.renderer.w,this.renderer.h]);
+          }
+          if(stamp>=start+800){
+            this.fps=1000*frames/(stamp-start);
+            this.renderer.adapt(this.fps,stamp*.001);frames=0;start=stamp;
+          }
+          frames++;
+          this.step(min(dt,.083));
+        }
+        requestAnimationFrame(tick);
+      }catch(e){fail(e)}
+    };
+    requestAnimationFrame(tick);
+  }
+  play(e){
+    if(!this.prefs.audio)return;
+    if(typeof e==='string')e={type:e};
+    if(capture)this.cues.push({time:this.elapsed,event:{...e}});
+    else this.audio.play(e);
+  }
+  event(e){
+    this.play(e);this.effects.emit(e);
+    if(e.type==='hit'||e.type==='hurt')this.camera.impact(e);
+    if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.');
+  }
+  persist(){if(!capture)save(this.prefs)}
+  async preference({key,value}){
+    if(!valid(key,value))return;
+    if(key==='quality'){
+      const request=this.qualitySeq=(this.qualitySeq||0)+1;
+      this.loading=true;
+      try{await this.renderer.select(value)}
+      catch{this.ui.toast('Không thể đổi chất lượng. Giữ cấu hình trước.')}
+      finally{if(request===this.qualitySeq)this.loading=false}
+    }else{
+      if(key==='layout')this.controls.clear();
+      this.prefs[key]=value;
+      if(key==='audio'){
+        this.audio.setEnabled(value);
+        if(value&&!capture)this.audio.unlock();
+      }
+    }
+    this.persist();
+  }
+  change(mode,stack=false){
+    this.controls.clear();
+    if(stack)this.stack.push(this.mode);
+    else this.stack.length=0;
+    this.mode=mode;this.hidden=false;
+  }
+  close(){
+    if(this.mode==='photo')this.camera.photo=null;
+    this.controls.clear();this.mode=this.stack.pop()||'lobby';this.hidden=false;
+  }
+  lobby(skip=false){
+    this.change('lobby');this.combat.reset();this.effects.clear();
+    this.entry=0;this.showcase=false;this.cast=null;this.camera.reset();
+    if(!skip&&!this.prefs.reducedMotion)this.camera.begin(.71);
+    this.film=FILM;
+    if(!skip)this.play('return');
+  }
+  startBattle(){
+    this.change('battle');this.camera.reset();this.effects.clear();
+    this.showcase=false;this.cast=null;
+    this.entry=this.prefs.reducedMotion?0:.8;this.camera.begin(this.entry);
+    this.combat.start();this.play('enter');
+  }
+  action(n,v){
+    if(!this.ready)return;
+    const mode=this.mode,p=this.prefs;
+    if(n==='move'){this.controls.pad=v;return}
+    if(n==='input')return mode==='battle'&&this.entry<=.18&&this.combat.action(v);
+    if(n==='back'){
+      if(this.hidden)n='hide';
+      else if(mode==='lobby')n=this.showcase?'showcase':'settings';
+      else n=({intro:'skip',battle:'pause',preview:'lobby',victory:'lobby',defeat:'lobby'})[mode]||'close';
+    }
+    if(n==='pref')return this.preference(v);
+    if(n==='audio')return this.preference({key:'audio',value:!p.audio});
+    if(n==='fullscreen'){
+      const result=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+      if(result)result.catch(()=>this.ui.toast('Trình duyệt không cho phép toàn màn hình.'));
+      else this.ui.toast('Thiết bị không hỗ trợ toàn màn hình.');
+      return;
+    }
+    if(n==='capture')return this.photo();
+    if(n==='hide'){if(interactive.includes(mode))this.hidden=!this.hidden;return}
+    if(n==='skip'&&mode==='intro'){this.lobby(true);this.play('confirm');return}
+    if(n==='replay'&&mode==='lobby'){
+      this.change('intro');this.showcase=false;this.film=0;this.camera.reset();
+      this.combat.reset();this.effects.clear();this.play('cinematic');return;
+    }
+    if(n==='settings'&&[...interactive,'pause'].includes(mode)){this.change('settings',true);this.play('tap');return}
+    if(n==='photo'&&['lobby','preview','battle'].includes(mode)){
+      this.camera.freeze();this.change('photo',true);this.play('tap');return;
+    }
+    if(n==='pause'&&mode==='battle'){this.change('pause',true);this.play('tap');return}
+    if((n==='close'||n==='resume')&&this.stack.length){this.close();this.play('tap');return}
+    if(n==='showcase'&&mode==='lobby'){this.showcase=!this.showcase;this.camera.begin(p.reducedMotion?0:.56);this.play('tap');return}
+    if(n==='lobby'){this.lobby();return}
+    if(n==='preview'&&mode==='lobby'){
+      this.change('preview');this.camera.begin(p.reducedMotion?0:.55);
+      this.showcase=false;this.preview(this.selected,p.reducedMotion?0:.58);return;
+    }
+    if(n==='skill'&&mode==='preview'&&Object.hasOwn(artTiming,v)){this.preview(v);return}
+    if((n==='battle'&&mode==='lobby')||(n==='retry'&&['pause','victory','defeat'].includes(mode)))this.startBattle();
+  }
+  preview(move,delay=0){
+    this.selected=move;this.cast={...artTiming[move],move,atTime:-delay,started:false};this.effects.clear();
+    Object.assign(this.combat.hero,{x:0,y:0,z:0,state:'idle',move:'',phase:0});
+  }
+  sampleArt(dt){
+    const a=this.combat.hero,c=this.cast;if(!c)return;
+    const prev=c.atTime; c.atTime+=dt;
+    if(c.atTime<0)return;
+    const phase=clamp(c.atTime/c.duration),move=c.move;
+    a.state='skill';a.phase=phase;a.move=move;
+    if(move==='q')a.x=-1.13+2.83*smooth(.06,.72,phase);
+    if(move==='w')a.y=.8*sin(PI*phase);
+    if(move==='r')a.x=.46*sin(phase*PI*6)*sin(PI*phase);
+    const e={x:a.x,y:a.y,z:a.z,actorId:0,dir:1,move,heavy:true};
+    if(!c.started){c.started=true;this.event({...e,type:move==='r'?'ultimate':'skill'})}
+    for(const t of c.at)if(prev<t&&c.atTime>=t)this.event({...e,type:'swing'});
+    if(phase>=1){
+      a.state='idle';a.move='';a.phase=0;a.y=0;
+      a.x=move==='q'?1.7*(1-smooth(.13,.98,c.atTime-c.duration)):0;
+      if(Math.abs(a.x)>.03){a.state='run';a.facing=-1;a.phase=(c.atTime*1.35)%1}
+      else{a.facing=1;a.x=0;this.cast=null}
+    }
+  }
+  async photo(){
+    const r=this.renderer;
+    try{
+      this.step(0);
+      const blob=await new Promise(resolve=>r.b.canvas.toBlob(resolve,'image/png'));
+      if(!blob)throw Error('Empty image');
+      const a=document.createElement('a'),url=URL.createObjectURL(blob);
+      a.href=url;a.download='Legue-Of-Sm-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    }catch{this.ui.toast('Không lưu được ảnh. Thử lại sau khi đổi chất lượng.')}
+  }
+  view(){
+    const r=this.renderer,p=this.prefs;
+    return{ready:this.ready,mode:this.mode,showcase:this.showcase,hidden:this.hidden,intro:clamp(this.film/FILM),
+      prefs:p,supportsGPU:r.capability,backend:r.b?.type,hdr:r.b?.hdr,fps:this.fps,width:r.w,height:r.h,
+      loading:this.loading,combat:this.combat,selected:this.selected,activeSkill:this.cast?clamp(this.cast.atTime/this.cast.duration):0,elapsed:this.elapsed};
+  }
+  snapshot(){
+    const v=this.view(),b=this.combat,r=this.renderer,c=this.lastCam;
+    const actor=({id,kind,state,move,phase,x,y,z,hp,maxHp,facing,dissolve,flash,feet,blade})=>({
+      id,kind,state,move,phase,x,y,z,hp,maxHp,facing,dissolve,flash,feet:feet?.map(p=>p.toArray()),tip:blade?.tip.toArray()
+    });
+    return{...v,prefs:{...v.prefs},clock:this.clock,entry:this.entry,renderer:r.stats(),
+      camera:{eye:c.eye.toArray(),aim:c.aim.toArray(),fov:c.fov},
+      combat:{hero:actor(b.hero),enemies:b.enemies.map(actor),time:b.time,status:b.status,combo:b.combo,wave:b.wave,waves:b.waves,
+        rage:b.rage,cooldowns:{...b.cooldowns},hitstop:b.hitstop}};
+  }
+  step(seconds){
+    const dt=Number.isFinite(seconds)?clamp(seconds,0,.25):0;
+    this.elapsed+=dt;
+    const p=this.prefs,b=this.combat,w=this.world,r=this.renderer,fx=this.effects;
+    let sim=dt;
+    if(this.mode==='intro'){
+      const previous=this.film;this.film+=dt;
+      if(!p.reducedMotion){
+        entrance(b.hero,this.film);
+        for(const t of [.24,.69,1.13,1.58])if(previous<t&&this.film>=t)this.play({type:'step',x:b.hero.x});
+        for(const t of [.46,2.74,6.53,9.22])if(previous<t&&this.film>=t)this.play('cinematic');
+      }
+      if(this.film>=FILM){this.film=FILM;this.change('lobby');this.play('confirm')}
+    }else if(this.mode==='battle'){
+      if(this.entry>0)this.entry=max(0,this.entry-dt);
+      else{
+        const time=b.time;
+        b.step(dt,this.controls.vector());sim=b.time-time;
+        if(b.status!=='playing')this.change(b.status==='won'?'victory':'defeat');
+      }
+    }else if(this.mode==='preview')this.sampleArt(dt);
+    else if(this.mode!=='lobby')sim=0;
+    this.clock+=sim;
+    const scene=this.stack[0]||this.mode,playing=['battle','victory','defeat'].includes(scene);
+    const actors=playing?[b.hero,...b.enemies]:[b.hero],budget=presets[p.quality].budget;
+    const cam=this.lastCam=this.camera.sample(dt,{mode:this.mode,showcase:this.showcase,reduced:p.reducedMotion,
+      t:this.film,aspect:host.clientWidth/max(1,host.clientHeight),hero:b.hero,wave:b.wave,clock:this.elapsed});
+    const lobby=playing?smooth(0,.8,this.entry):1;
+    const yaw=scene==='preview'?(b.hero.facing<0?-1.24:1.03):YAW;
+    const meshes=this.figures.update(actors,r.pose,this.clock,sim,lobby,yaw);
+    w.update(this.clock,cam,budget);fx.update(sim,cam,actors,budget);
+    const land=[...w.land,...meshes];
+    r.draw(cam,{casters:[w.ruins,w.grove,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
+      mist:[w.fog,fx.mist],fx:[w.glow,w.rain,fx.fx]},actors,this.clock,fx.hit,{battle:playing?1-lobby:0});
+    this.audio.update(dt,this.mode);this.ui.update(this.view());
+  }
+}
+new Game().start().catch(fail);

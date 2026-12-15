@@ -40,13 +40,13 @@ const profiles=[{length:1.14,width:.049,offset:0},{length:.926,width:.042,offset
 class Tail {
   constructor(profile){this.profile=profile;this.nodes=[]}
   simulate(anchor,axis,depth,scale,t,dt,fast,red){
-    const n=21,p=this.profile,length=p.length*scale*(red?.72:1),step=length/n;
+    const n=22,p=this.profile,length=p.length*scale*(red?.72:1),step=length/n;
     const target=(u)=>{
       const offset=p.offset;
       const wave=sin(t*2.87-u*6.15+.86*offset),pull=cos(1.87*t-u*3.71+offset);
-      const point=anchor.clone().addScaledVector(axis,u*length*(.84-.22*fast));
+      const point=anchor.clone().addScaledVector(axis,u*length*(.91-.31*fast));
       point.addScaledVector(depth,length*u*(.26+fast*.59+pull*.21+offset*.129));
-      point.y+=length*(.12*sin(PI*u)+u*(.111*wave-.29+fast*.29-.237*offset)+.032*sin(u*11.7-t*3.76));
+      point.y+=length*(.065*sin(PI*u)+u*(.106*wave-.355+fast*.32-.213*offset)+u*.037*sin(u*8.7-t*3.76));
       return point;
     };
     if(!this.nodes.length||this.nodes[0].p.distanceToSquared(anchor)>.46||dt<0){
@@ -61,7 +61,12 @@ class Tail {
         p.addScaledVector(target(u).sub(p),h*h*(96+90*(1-u)));
         old.copy(prev);
       }
-      for(let rep=0;rep<5;rep++){
+      // Flexural resistance makes the silk bend instead of buckling into accordion folds.
+      for(let rep=0;rep<3;rep++){
+        for(let j=1;j<n;j++){
+          const pt=segments[j].p,adj=segments[j-1].p.clone().lerp(segments[j+1].p,.5);
+          pt.lerp(adj,.36);
+        }
         for(let j=1;j<=n;j++){
           const a=segments[j-1].p,b=segments[j].p,delta=b.clone().sub(a);
           const d=max(.0001,delta.length());delta.multiplyScalar((d-step)/d);
@@ -73,14 +78,19 @@ class Tail {
   }
   write(g,t,scale,c){
     const n=this.nodes.length-1,p=this.profile;
+    const curve=this.nodes.map((q,i,points)=>{
+      if(i===0||i===n)return q.p;
+      return points[max(0,i-2)].p.clone().addScaledVector(points[i-1].p,4)
+        .addScaledVector(q.p,6).addScaledVector(points[i+1].p,4).add(points[min(n,i+2)].p).multiplyScalar(.0625);
+    });
     let previous=null;
     for(let j=0;j<=n;j++){
-      const u=j/n,o=this.nodes[j].p;
-      const tang=this.nodes[min(n,j+1)].p.clone().sub(this.nodes[max(0,j-1)].p).normalize();
+      const u=j/n,o=curve[j];
+      const tang=curve[min(n,j+1)].clone().sub(curve[max(0,j-1)]).normalize();
       const across=V().crossVectors(tang,UP).normalize();
       const normal=V().crossVectors(across,tang).normalize();
       normal.applyAxisAngle(tang,.65*sin(u*5.3-t*1.64+p.offset)+.35*u);
-      const w=p.width*scale*(1.0-.41*u+.13*sin(u*11+t*2.72));
+      const w=p.width*scale*(1.0-.37*u-.36*u**5+.071*sin(u*11+t*2.72));
       const stations=[];
       for(let l=0;l<7;l++){
         const s=l/3-1;
@@ -89,7 +99,7 @@ class Tail {
         stations.push(v);
       }
       if(previous)for(let l=0;l<6;l++){
-        const tone=l===0||l===5?mul(c,1.15):mul(c,.86+.126*sin(l*3.12+t));
+        const tone=l===0||l===5?mul(c,1.37):mul(c,1.12+.126*sin(l*3.12+t));
         g.quad(previous[l],previous[l+1],stations[l+1],stations[l],tone,CLOTH,1,null,3.5);
       }
       previous=stations;

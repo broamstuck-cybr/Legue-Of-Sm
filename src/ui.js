@@ -338,6 +338,7 @@ export class UI {
       el.film.style.setProperty('--dip',dip);
       el.film.style.setProperty('--bars',1-blend((t-11.53)/.85));
       el.film.style.setProperty('--intro',clamp(s.intro));
+      el.film.style.setProperty('--reveal',blend((t-9.1)/.53));
       this.filmTitle.style.opacity=blend((t-9.38)/.85)*(1-blend((t-11.80)/.55));
     }
     if(s.mode==='preview'){

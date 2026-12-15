@@ -309,7 +309,7 @@ function grove(g,r,p,height,dir,autumn,detail=1){
   // A windswept black pine or fire maple, arranged in horizontal fans against the fog.
   const bark=mul(wood,r(.42,.82)),h=height;
   const knot=(t)=>at(p,dir*h*(t*.19+.073*sin(t*8.4)),h*t,h*.074*sin(5.14*t));
-  stroke(g,curve(12,knot),t=>h*(.06-.055*t),bark,WOOD,7);
+  stroke(g,curve(25,knot),t=>h*(.06-.055*t),bark,WOOD,9);
   for(let root=0;root<5;root++){
     const a=root*TAU/5;
     stroke(g,[knot(.14),at(p,cos(a)*.081*h,.046*h,sin(a)*.071*h),at(p,cos(a)*.182*h,.014*h,sin(a)*.183*h)],t=>h*(.032-.029*t),bark,WOOD,5);
@@ -319,15 +319,21 @@ function grove(g,r,p,height,dir,autumn,detail=1){
     const t=.32+.635*j/levels,s=j%3===1?-dir:dir,d=h*(1.17-t)*r(.39,.95),start=knot(t);
     const mid=at(start,s*d*.43,d*r(-.05,.12),r(-.15,.15)*d);
     const end=at(start,s*d,r(-.04,.31)*d,r(-.37,.42)*d);
-    stroke(g,[start,mid,mid.clone().lerp(end,.49).add(V(0,.073*d,.058*d)),end],u=>h*(.021-.018*u),bark,WOOD,6);
+    const elbow=mid.clone().lerp(end,.49).add(V(0,.073*d,.058*d));
+    const shoot=u=>{
+      const a=start.clone().lerp(mid,u),b=mid.clone().lerp(elbow,u),c=elbow.clone().lerp(end,u);
+      return a.lerp(b,u).lerp(b.lerp(c,u),u).add(V(0,.027*d*sin(u*PI*2.47),.018*d*sin(u*PI*4)));
+    };
+    stroke(g,curve(11,shoot),u=>h*(.021-.018*u),bark,WOOD,7);
     for(let v=0;v<4;v++){
-      const b=start.clone().lerp(end,.36+v*.201),e=at(b,s*r(.04,.24)*h*(1-t+.2),r(.031,.13)*h,(v%2===0?-1:1)*r(.019,.19)*h);
-      stroke(g,[b,at(b,(e.x-b.x)*.62,-.021*d,(e.z-b.z)*.62),e],u=>h*(.009-.0085*u),bark,WOOD,4);
+      const b=shoot(.36+v*.201),e=at(b,s*r(.04,.24)*h*(1-t+.2),r(.031,.13)*h,(v%2===0?-1:1)*r(.019,.19)*h);
+      const bend=at(b,(e.x-b.x)*.62,-.021*d,(e.z-b.z)*.62);
+      stroke(g,curve(5,u=>b.clone().lerp(bend,u).lerp(bend.clone().lerp(e,u),u)),u=>h*(.008-.0075*u),bark,WOOD,5);
       const ww=r(.108,.23)*h*(1.19-t*.47),dz=ww*.63;
       for(let f=0;f<roundN((autumn?8:7)*detail);f++){
         const a=r(0,TAU),rad=sqrt(r()),length=ww*r(.33,.63);
         let o=at(e,sin(a)*ww*rad,((1-rad)*.14+r(-.11,.12))*h*.45,cos(a)*dz*rad);
-        let tone=autumn?[r(.29,.84),r(.027,.110),r(.004,.017)]:[r(.019,.051),r(.052,.151),r(.044,.087)];
+        let tone=autumn?[r(.225,.682),r(.037,.14),r(.006,.022)]:[r(.019,.051),r(.052,.151),r(.044,.087)];
         let B=V(cos(a)*length,r(-.32,.32)*length,sin(a)*length),A=V(-sin(a)*length*.67,r(.13,.83)*length,cos(a)*length*.67);
         let normal=V().crossVectors(B,A).normalize();if(normal.y<0)normal.negate();
         g.card(o.clone().sub(B).sub(A),o.clone().add(B).sub(A),o.clone().add(B).add(A),o.clone().sub(B).add(A),tone,LEAF,1,0,autumn?5:6,normal);
@@ -374,6 +380,9 @@ function ruins(r,lights){
     block(g,shale,STONE,x,y-1.39,z,9.14*w,2.8,2.34);
   }
   for(let s of [-1,1]){
+    const hanger=V(.30+s*2.21,3.32,-7.107);
+    circle(g,hanger,.142,.032,brass,IRON,FRONT,15,.85);
+    chain(g,V(s*3.44,4.07,-6.63),hanger,.14,.085,.019,bronze);
     chain(g,V(s*3.48,3.74,-6.56),V(s*6.41,2.14,-4.54),.99,.114,.024);
     chain(g,V(s*6.31,2.14,-4.51),V(s*11.8,2.37,-4.68),1.406,.141,.026);
     chain(g,V(s*3.81,4.83,-6.41),V(s*5.1,2.5,-6.43),.25,.086,.016);

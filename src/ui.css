@@ -72,18 +72,18 @@ h3,.sup,.location,.film-title>span{font-size:.79em;letter-spacing:.23em;font-wei
 }
 #toolbar,.photo-tools{position:absolute;right:var(--r);top:var(--t)}
 .return{position:absolute;left:var(--l);top:var(--t)}
-#film{--bar:min(9.45vh,calc((100vh - 36vw)/2));--bars:1;--dip:0;--intro:0;background:rgba(4,9,11,var(--dip))}
+#film{--bar:min(9.45vh,calc((100vh - 36vw)/2));--bars:1;--dip:0;--intro:0;--reveal:0;background:linear-gradient(90deg,rgba(3,8,12,calc(.79 * var(--reveal))),rgba(5,11,15,calc(.56 * var(--reveal))) 22%,transparent 53%),rgba(4,9,11,var(--dip))}
 #film:before,#film:after{content:"";position:absolute;left:0;right:0;height:calc(clamp(0px,var(--bar),11vh)*var(--bars));background:#05090a}
 #film:before{top:0}
 #film:after{bottom:0}
 .film-title,.signature{position:absolute;left:max(6vw,var(--l));text-shadow:0 3px 26px #030808c9,0 1px 5px #02060990}
-.film-title{top:45%;transform:translateY(-50%);opacity:0}
+.film-title{top:42%;transform:translateY(-50%);opacity:0}
 .film-title>span{display:block;margin:.5em 0 1.3em;color:var(--gold)}
 .skip{position:absolute;right:var(--r);bottom:var(--b);z-index:1;letter-spacing:.04em}
 .skip svg{width:1.25em}
 .film-progress{position:absolute;z-index:2;bottom:0;height:2px;left:0;right:0;background:#eed5a4a1;transform-origin:left;transform:scaleX(var(--intro))}
 #lobby{
-  background:linear-gradient(90deg,#070e11a8,transparent 48%),linear-gradient(0deg,#0410156b,transparent 28%);
+  background:linear-gradient(90deg,#070e11c5,#040f1478 22%,transparent 52%),linear-gradient(0deg,#0410156b,transparent 28%);
 }
 .signature{top:32%;animation:arrive .68s both}
 .sup{display:flex;align-items:center;gap:1em;color:var(--gold)}
