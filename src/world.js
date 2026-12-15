@@ -140,7 +140,16 @@ function lantern(g,r,o,s=1,lights){
   const slab=(h,rx,top,c,m)=>loft(g,[oct(cx,y+s*h,z,s*rx,s*rx,.34),oct(cx,y+s*top,z,s*rx*.92,s*rx*.92,.34)],c,m);
   slab(0,.37,.14,shale,STONE);slab(.14,.26,.23,granite,STONE);
   loft(g,[[.23,.212],[.31,.157],[.66,.122],[.74,.27],[.81,.302]].map(([h,w])=>oct(cx,y+s*h,z,s*w,s*w,.35)),shale,STONE);
+  const paperStart=g.n;
   slab(.81,.223,1.18,amber,LIGHT);
+  // The eight lanterns share one chart. Local width follows each pane,
+  // not a screen position, and the oblique returns transmit less light.
+  for(let k=paperStart*STRIDE;k<g.v.length;k+=STRIDE){
+    const dx=g.v[k]-cx,dz=g.v[k+2]-z,nx=g.v[k+4],nz=g.v[k+6];
+    g.v[k+12]=(dx*nz-dz*nx)/(.147*s);
+    g.v[k+13]=(g.v[k+1]-y-.978*s)/(.181*s);
+    g.v[k+14]=abs(g.v[k+5])>.95?.16:1-1.68*abs(nx*nz);
+  }
   for(let a=0;a<4;a++){
     const angle=(a+.5)*PI/2;
     block(g,rust,IRON,cx+.25*s*sin(angle),y+.985*s,z+.25*s*cos(angle),.057*s,.38*s,.057*s);
@@ -621,10 +630,11 @@ export class Sanctuary {
     const f=this.fog,e=this.glow,rain=this.rain;f.reset();e.reset();rain.reset();
     const dir=cam.aim.clone().sub(cam.eye).normalize(),right=V().crossVectors(dir,UP).normalize(),up=V().crossVectors(right,dir).normalize();
     const rightN=right.clone().multiplyScalar(.0028);
+    const halo=1-0.68*(cam.courtShade||0);
     for(const {p,size} of this.lights){
       const radius=size*(.55+.021*sin(12.38*t+p.x)),P=p.clone().addScaledVector(dir,-.19*size);
-      billboard(e,P,right.clone().multiplyScalar(radius*1.58),up.clone().multiplyScalar(radius*1.5),[.97,.34,.069],GLOW,.31);
-      billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57);
+      billboard(e,P,right.clone().multiplyScalar(radius*1.58),up.clone().multiplyScalar(radius*1.5),[.97,.34,.069],GLOW,.31*halo);
+      billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57*halo);
     }
     for(let k=0;k<34;k++){
       const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-4.6,z=-12.2-b*23;

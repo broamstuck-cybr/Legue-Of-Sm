@@ -202,7 +202,9 @@ export class Renderer {
     u.set([sunDir.x,sunDir.y,sunDir.z,p.reducedMotion?0:cam.ink||0],52);
     u.set([+p.reflections,+p.shafts,+p.rim,p.exposure],60);
     u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
-    u.set([dir.x,dir.y,dir.z,environment.battle],68);
+    // Negative values are the lobby lighting blend, not a battle flag.
+    // The pre-existing battle track stays nonnegative outside this blend.
+    u.set([dir.x,dir.y,dir.z,cam.courtShade>0?-cam.courtShade:environment.battle],68);
     u.set([q.budget,cam.focus||0,q.steps,p.reducedMotion?0:cam.aperture||0],72);
     // Before the blur passes, .z controls stone relief, and .w holds one
     // ordinary-contact bit per actor. Reset together with all frame fields.

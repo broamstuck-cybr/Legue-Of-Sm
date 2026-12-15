@@ -5,7 +5,8 @@ export {FILM,YAW,entrance};
 const mix=(a,b,t)=>({
   eye:a.eye.clone().lerp(b.eye,t),aim:a.aim.clone().lerp(b.aim,t),fov:lerp(a.fov,b.fov,t),
   focus:lerp(a.focus??a.eye.distanceTo(a.aim),b.focus??b.eye.distanceTo(b.aim),t),
-  aperture:lerp(a.aperture||0,b.aperture||0,t)
+  aperture:lerp(a.aperture||0,b.aperture||0,t),
+  courtShade:lerp(a.courtShade||0,b.courtShade||0,t)
 });
 // Run after posing. The target is the shared corneal plane rather than a
 // moving highlight. Blinks, catchlights and an off-centre crop cannot pump it.
@@ -83,7 +84,7 @@ export class Camera {
   }
   freeze(){
     const {eye,aim,fov}=this.current,d=eye.clone().sub(aim);
-    this.photo={yaw:Math.atan2(d.x,d.z),pitch:Math.asin(d.y/d.length()),aim:aim.clone(),radius:d.length(),fov};
+    this.photo={yaw:Math.atan2(d.x,d.z),pitch:Math.asin(d.y/d.length()),aim:aim.clone(),radius:d.length(),fov,courtShade:this.current.courtShade||0};
   }
   orbit(dx,dy,pan=false){
     this.idle=-5;
@@ -114,7 +115,7 @@ export class Camera {
     };
     if(mode==='photo'&&this.photo){
       const p=this.photo;
-      return orbit(p.aim,p.radius,p.yaw,p.pitch,p.fov);
+      return {...orbit(p.aim,p.radius,p.yaw,p.pitch,p.fov),courtShade:p.courtShade};
     }
     if(!['intro','lobby','preview','battle'].includes(mode)&&this.current)return this.current;
     this.idle+=dt;
@@ -165,6 +166,8 @@ export class Camera {
         cam.focus=axialDepth(cam.eye,cam.aim,V(0,showcase?1.64:1.1,.061));
       }
       if(mode==='lobby'){
+        // Ease the lobby lamps and near canopy with the existing camera blend.
+        cam.courtShade=1;
         cam.portrait=showcase?1:center;
         cam.stageFocus=cam.focus;
       }

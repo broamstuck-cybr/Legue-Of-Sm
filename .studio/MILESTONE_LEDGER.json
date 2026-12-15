@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "Matched at 30 Hz through frames 0–322, including the actual gate and valley cuts. 36 selected still pairs across 1280 High, 375 Balanced and 1280 Ultra. Valley and title controls exact. 75 High and 7 phone shot states, all 34 combat commands, 159 event records and 1,523 ticks/106 HP/two earned ultimates repeat. Visible changes to the background strip in battle and lobby are intentional.",
-      "next": "Keep the existing palette, moving silhouettes and scarcity around the gutter. The unedited garden still has some angular tufts at the edges. Keep their cost and priority below the hero and the main opening."
+      "evidence": "145 fixed-time lobby, surrounding and handoff pairs across High, Balanced and Ultra. Initial head windows byte-identical; 34 draws before and after. Both near lamp windows out of frame on the initial 375px view. Genuine phone-shaped orbit reveals both lamps. Also checked 75 High and 7 touch route samples, full 1,523-tick duel, 34 commands, 159 events, 106 HP, two earned ultimate casts and the same clock and input history. Outside-lobby rendering is visually similar but not bit-identical.",
+      "next": "Keep the world opening separate. The chamber still has very bright amber in its scenic gate framing. Judge that composition on its own before carrying a lobby cue into an actor-free landscape."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,141 @@
     }
   ],
   "candidates": [
+    {
+      "id": "court-lobby-light",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Local color hierarchy improved, not the broad lighting, silhouette or steady performance target. The requested release standard is still unmet.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Reduce visual competition from the lobby lamps and the near gallery-side maple. Hold that lighting in a photo; leave it with the existing camera blend.",
+      "packageSha256": "6e4741e5fc46b65e948247b4c2c27243f62470f869529f5af74c8cfb4263b177",
+      "control": "c1576d5f03742ccc119cff30257bd8b14fc296e2f6b9d0e994764019300028a0",
+      "tests": 101,
+      "packageBytes": [
+        8225353,
+        8226592
+      ],
+      "timings": {
+        "order": "A/B/B/A two standard Balanced runs per package. Means, not a claim of sustained throughput.",
+        "resolution": [
+          1280,
+          720
+        ],
+        "internal": [
+          1152,
+          648
+        ],
+        "lobbyFPS": [
+          33.34,
+          33.17
+        ],
+        "battleFPS": [
+          36.66,
+          36.54
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          50,
+          41.7
+        ],
+        "battleStallsOver100Mean": [
+          0,
+          0
+        ]
+      },
+      "checks": [
+        {
+          "tier": "High",
+          "shots": 78,
+          "transitions": 53,
+          "lobby": {
+            "face": [
+              170.7,
+              170.7
+            ],
+            "n": 890,
+            "head": 0,
+            "lamps": [
+              [
+                226.3,
+                167.1
+              ],
+              [
+                226.3,
+                166.3
+              ]
+            ],
+            "warm": [
+              84.25,
+              72.94
+            ]
+          },
+          "gatePixelsOver4": 1,
+          "settledBattlePixelsOver4": 14
+        },
+        {
+          "tier": "Balanced",
+          "shots": 32,
+          "transitions": 10,
+          "lobby": {
+            "face": [
+              168.8,
+              168.8
+            ],
+            "n": 443,
+            "head": 0,
+            "lamps": [
+              null,
+              null
+            ],
+            "warm": [
+              80.91,
+              69.15
+            ]
+          },
+          "gatePixelsOver4": null,
+          "settledBattlePixelsOver4": 0
+        },
+        {
+          "tier": "Ultra",
+          "shots": 35,
+          "transitions": 10,
+          "lobby": {
+            "face": [
+              170.4,
+              170.4
+            ],
+            "n": 890,
+            "head": 0,
+            "lamps": [
+              [
+                226.3,
+                166.5
+              ],
+              [
+                227.1,
+                167
+              ]
+            ],
+            "warm": [
+              84.61,
+              73.28
+            ]
+          },
+          "gatePixelsOver4": 11,
+          "settledBattlePixelsOver4": 2
+        }
+      ],
+      "evidence": "145 fixed-time lobby, surrounding and handoff pairs across High, Balanced and Ultra. Initial head windows byte-identical; 34 draws before and after. Both near lamp windows out of frame on the initial 375px view. Genuine phone-shaped orbit reveals both lamps. Also checked 75 High and 7 touch route samples, full 1,523-tick duel, 34 commands, 159 events, 106 HP, two earned ultimate casts and the same clock and input history. Outside-lobby rendering is visually similar but not bit-identical.",
+      "next": "Keep the world opening separate. The chamber still has very bright amber in its scenic gate framing. Judge that composition on its own before carrying a lobby cue into an actor-free landscape."
+    },
     {
       "id": "1001-shoulder-fitting",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

@@ -411,7 +411,17 @@ const SURFACE=`
     vec3 water=tint.rgb*(0.53+gap*0.51)+sunlight+vec3(0.042,0.039,0.033)*smoothstep(0.62,1.0,gap);
     return vec4(water*(1.0-0.72*smoothstep(0.42,1.0,lip)),1.0);
   }
-  if(kind==7.0){return vec4(mix(tint.rgb*tint.a+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);}
+  if(kind==7.0){
+    vec3 source=tint.rgb*tint.a;
+    // Only the static court panes. Leave the shrine windows and character
+    // emission alone; mirrored rays use the same height and aperture.
+    if(wp.w<0.5&&tex.z>0.0&&u.viewDir.w<0.0){
+      float hot=1.0/(1.0+dot(tex.xy*tex.xy,vec2(0.785,1.41)));
+      float paper=0.012+tex.z*(0.047+0.222*hot);
+      source=source*mix(1.0,paper,-u.viewDir.w);
+    }
+    return vec4(mix(source+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);
+  }
   float tile=0.0;
   if(kind==1.0||kind==8.0){tile=1.0;}
   if(kind==2.0||kind==5.0||kind==17.0||kind==32.0){tile=2.0;}
@@ -433,6 +443,13 @@ const SURFACE=`
     vec3 transmitted=vec3(0.42,0.28,0.092)*pow(sat(dot(-v,l)),3.0);
     float canopy=albedo(pos.xz*0.116,4.0).g;
     vec3 leaf=leafTint*tint.a*(vec3(action)+transmitted)*(0.53+canopy*0.92);
+    // Give the near maple's gallery-side leaves a cooler skylight return.
+    // The falloff is fixed in the court, also in reflected views.
+    if(tex.w>4.5&&tex.w<5.5&&u.viewDir.w<0.0){
+      vec2 offset=pos.xz-vec2(-5.88,-4.34);
+      float lee=(1.0-smoothstep(30.0,75.0,dot(offset,offset)))*(1.0-0.25*canopy);
+      leaf=leaf*(vec3(1.0)+vec3(0.46,0.275,0.045)*lee*u.viewDir.w);
+    }
     if(abs(pos.z)>12.0){leaf=leaf+vec3(0.008,0.010,0.011)*smoothstep(8.0,18.0,dist);}
     return vec4(mix(leaf,fogColor,1.0-exp(-max(dist-6.0,0.0)*0.010)),1.0);
   }
@@ -651,11 +668,11 @@ const SURFACE=`
     }
     col=col*contact;
     float lampDistance=length(vec2(abs(pos.x)-2.92,pos.z+2.10));
-    col=col+vec3(0.252,0.074,0.011)*exp(-lampDistance*2.72);
+    col=col+vec3(0.252,0.074,0.011)*exp(-lampDistance*2.72)*(1.0+0.68*min(u.viewDir.w,0.0));
   }
   if(wp.w<0.5&&kind!=4.0){
     float lightDist=length(vec3(abs(pos.x)-2.92,pos.y-0.636,pos.z+2.10));
-    vec3 wick=vec3(0.64,0.181,0.022)*exp(-lightDist*3.38);
+    vec3 wick=vec3(0.64,0.181,0.022)*exp(-lightDist*3.38)*(1.0+0.68*min(u.viewDir.w,0.0));
     if(tex.w<0.0&&(kind==0.0||kind==2.0)){wick=wick*(1.0+tex.w);}
     col=col+wick;
   }
