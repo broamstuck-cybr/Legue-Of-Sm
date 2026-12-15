@@ -11,5 +11,9 @@ const worker=esbuild.buildSync({...opts,entryPoints:['src/materials.worker.js'],
 const code=esbuild.buildSync({...opts,entryPoints:['src/main.js'],define:{MATERIAL_WORKER:JSON.stringify(worker),ATELIER_GLB:require('./artpack.cjs').readAtelier()}}).outputFiles[0].text;
 const licenses=fs.readdirSync('vendor').filter(n=>n.endsWith('txt')).map(n=>read('vendor/'+n)).join('\n');
 const page=read('src/page.html').replace('/*INLINE_STYLE*/',()=>fonts+'\n'+read('src/ui.css')).replace('/*INLINE_SCRIPT*/',()=>code.replace(/<\/script/gi,'<\\/script'));
-fs.writeFileSync('Legue-Of-Sm.html',page.replace(/[ \t]+(?=\r?\n)/g,'')+'\n<!--\n'+licenses.replaceAll('--','—')+'\n-->\n');
-console.log('Legue-Of-Sm.html',fs.statSync('Legue-Of-Sm.html').size,'bytes');
+const target='Legue-Of-Sm.html';
+const result=page.replace(/[ \t]+(?=\r?\n)/g,'')+'\n<!--\n'+licenses.replaceAll('--','—')+'\n-->\n';
+if(process.argv.includes('--check')){
+  if(!fs.existsSync(target)||read(target)!==result)throw Error('Standalone build is not current. Run npm run build first.');
+}else fs.writeFileSync(target,result);
+console.log(target,Buffer.byteLength(result),'bytes',require('node:crypto').createHash('sha256').update(result).digest('hex'));
