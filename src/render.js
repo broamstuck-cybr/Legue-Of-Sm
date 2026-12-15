@@ -1,0 +1,137 @@
+import {M,V,PI,sin,cos,clamp,lerp,perspective,sunlight,round,min,max} from './math.js';
+import {GLBackend} from './gl.js';
+import {GPUBackend,adapter} from './gpu.js';
+import {UNIFORM_FLOATS,BONE_COUNT} from './shaders.js';
+
+export const presets={
+  Auto:     {scale:0.95,limit:1500,shadow:1536,mirror:.48,steps:10,bloom:4,budget:.75},
+  Smooth:   {scale:0.76,limit:1190,shadow:1024,mirror:.32,steps:6,bloom:5,budget:.48},
+  Balanced: {scale:0.9,limit:1536,shadow:1536,mirror:.45,steps:10,bloom:4,budget:.72},
+  High:     {scale:1,limit:1920,shadow:2048,mirror:.58,steps:14,bloom:4,budget:.86},
+  Cinema:   {scale:1.18,limit:2400,shadow:3072,mirror:.72,steps:20,bloom:3,budget:1},
+  Ultra:    {scale:1.35,limit:2880,shadow:4096,mirror:.86,steps:24,bloom:3,budget:1}
+};
+export function makeMaps(N=1024){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(new Blob([MATERIAL_WORKER],{type:'text/javascript'}));
+    const w=new Worker(url);
+    const stop=()=>{w.terminate();URL.revokeObjectURL(url)};
+    w.onmessage=({data})=>{stop();resolve(data)};
+    w.onerror=e=>{stop();reject(Error(e.message||'Material worker failed'))};
+    w.postMessage(N);
+  });
+}
+export const sunDir=V(-.446,.545,-.709).normalize();
+export class Renderer {
+  constructor(host,maps,prefs){
+    this.host=host;this.maps=maps;this.prefs=prefs;this.pose=new Float32Array(BONE_COUNT*16);
+    for(let j=0;j<BONE_COUNT;j++)M().toArray(this.pose,j*16);
+    this.u=new Float32Array(UNIFORM_FLOATS);this.autoScale=1;this.seq=0;this.capability=false;
+    this.onStatus=()=>{};this.lastSwitch=0;
+  }
+  async init(){
+    this.capability=!!(await adapter());
+    await this.select(this.prefs.quality);
+    this.observer=new ResizeObserver(()=>this.sizeKey='');this.observer.observe(this.host);
+  }
+  async select(q){
+    if(!Object.hasOwn(presets,q))q='Auto';
+    const request=++this.seq;
+    const gpu=q==='Ultra';
+    if(this.b&&(this.b.type==='WebGPU')===gpu&&!this.lost){
+      this.prefs.quality=q;this.sizeKey='';this.autoScale=1;this.onStatus();return;
+    }
+    const canvas=document.createElement('canvas');canvas.ariaLabel='Legue Of Sm';
+    let b;
+    try{
+      b=gpu?await GPUBackend.create(canvas,this.maps):new GLBackend(canvas,this.maps);
+      if(request!==this.seq){b.dispose();return}
+    }catch(e){
+      if(gpu){
+        this.capability=false;this.onStatus('WebGPU không khả dụng. Chuyển sang Cinema · WebGL 2.');
+        console.warn('WebGPU:',e.message);return this.select('Cinema');
+      }
+      throw e;
+    }
+    const old=this.b;this.b=b;this.lost=false;this.prefs.quality=q;this.autoScale=1;
+    this.sizeKey='';this.host.replaceChildren(canvas);old?.dispose();
+    b.onError=msg=>{
+      if(this.lost||b!==this.b)return;
+      this.lost=true;this.capability=false;
+      queueMicrotask(()=>{this.onStatus('WebGPU: '+msg.slice(0,112));this.select('Cinema').catch(e=>this.onStatus(e.message))});
+    };
+    canvas.addEventListener('webglcontextlost',e=>{if(b===this.b){e.preventDefault();this.lost=true;this.onStatus('Đang khôi phục WebGL…')}});
+    canvas.addEventListener('webglcontextrestored',()=>{if(b===this.b)this.select(this.prefs.quality).catch(e=>this.onStatus(e.message))});
+    this.resize();this.onStatus();
+  }
+  resize(){
+    const p=this.prefs,q=presets[p.quality],b=this.b,host=this.host;
+    const W=max(1,host.clientWidth),H=max(1,host.clientHeight),dpr=min(1.75,devicePixelRatio||1);
+    const scale=min(q.scale*dpr*(p.quality==='Auto'?this.autoScale:1),q.limit/max(W,H));
+    const w=max(2,round(W*scale/2)*2),h=max(2,round(H*scale/2)*2);
+    const key=[W,H,w,h,p.quality,p.reflections].join(':');if(this.sizeKey===key)return;
+    this.sizeKey=key;this.aspect=W/H;this.w=w;this.h=h;
+    const outputScale=min(dpr,2304/max(W,H));b.canvas.width=max(2,round(W*outputScale));b.canvas.height=max(2,round(H*outputScale));
+    b.releaseTargets();
+    this.shadow=b.target(q.shadow,q.shadow,false,true);
+    this.reflection=b.target(p.reflections?max(2,round(w*q.mirror)):2,p.reflections?max(2,round(h*q.mirror)):2,true,true);
+    this.beauty=b.target(w,h,true,true);
+    this.scatter=b.target(max(2,round(w/q.bloom)),max(2,round(h/q.bloom)),true,false);
+    this.soft=b.target(this.scatter.w,this.scatter.h,true,false);
+    this.pixel={w,h,output:[b.canvas.width,b.canvas.height],shadow:q.shadow,reflection:[this.reflection.w,this.reflection.h]};
+  }
+  adapt(fps,now){
+    // Change only after sustained pressure. A shader compilation or a hidden tab is not a benchmark.
+    if(this.prefs.quality!=='Auto'||now-this.lastSwitch<4)return;
+    const next=clamp(this.autoScale+(fps<47?-.09:fps>58?.04:0),.66,1);
+    if(Math.abs(this.autoScale-next)>.015){this.autoScale=next;this.lastSwitch=now}
+  }
+  draw(cam,draws,actors,time,hit,environment){
+    if(this.lost||!this.b)return;
+    this.resize();
+    const u=this.u,b=this.b,p=this.prefs,q=presets[p.quality],eye=cam.eye,dir=cam.aim.clone().sub(eye).normalize();
+    const center=V(Math.round(cam.aim.x*4)/4,1,0);
+    const light=sunlight(center,sunDir,14.5);
+    const vp=perspective(eye,cam.aim,cam.fov,this.aspect);
+    this.vp=vp;
+    u.fill(0);
+    light.toArray(u,32);
+    u.set([sunDir.x,sunDir.y,sunDir.z,1],52);
+    u.set([+p.reflections,+p.shafts,+p.rim,p.exposure],60);
+    u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
+    u.set([dir.x,dir.y,dir.z,environment.battle],68);
+    u.set([q.budget,0,q.steps,0],72);
+    if(hit)u.set([hit.x,hit.y,hit.z,hit.energy],76);
+    for(let i=0;i<8;i++){
+      const a=actors[i];if(!a)continue;
+      u.set([a.flash||0,a.dissolve||0,0,0],148+i*4);
+      for(let k=0;k<2;k++){
+        const foot=a.feet?.[k];if(!foot)continue;
+        u.set([foot.x,foot.z,foot.y,clamp(1-foot.y*1.5)*(1-(a.dissolve||0))],84+(i*2+k)*4);
+      }
+    }
+    const setView=(mat,e,w,h,reflect)=>{
+      mat.toArray(u,0);mat.clone().invert().toArray(u,16);
+      u.set([e.x,e.y,e.z,time],48);u.set([w,h,1/w,1/h],56);u[67]=reflect?1:0;
+    };
+    b.begin(this.pose);
+    setView(light,eye,q.shadow,q.shadow,false);
+    b.pass(this.shadow,u,null,[['shadow',draws.casters]]);
+    if(p.reflections){
+      const mirror=vp.clone().multiply(M().makeScale(1,-1,1));
+      setView(mirror,V(eye.x,-eye.y,eye.z),this.reflection.w,this.reflection.h,true);
+      b.pass(this.reflection,u,[...b.maps,this.shadow.d,this.soft.c],[['sky'],['surface',draws.echo],['particle',draws.reflectedFx]]);
+    }
+    setView(vp,eye,this.w,this.h,false);
+    b.pass(this.beauty,u,[...b.maps,this.shadow.d,this.reflection.c],[['sky'],['surface',draws.world],['mist',draws.mist],['particle',draws.fx]]);
+    const reads=[this.beauty.c,this.soft.c,this.shadow.d,this.beauty.d];
+    b.pass(this.scatter,u,reads,[['scatter']]);
+    const r2=[this.beauty.c,this.scatter.c,this.shadow.d,this.beauty.d];
+    u[82]=q.bloom;u[83]=0;b.pass(this.soft,u,r2,[['blur']]);
+    u[82]=0;u[83]=q.bloom;b.pass(this.scatter,u,reads,[['blur']]);
+    b.pass(null,u,r2,[['tone']]);b.end();
+  }
+  stats(){
+    return{...this.b?.health,pixels:this.pixel,draws:this.b?.draws,frames:this.b?.frame,quality:this.prefs.quality,webgpuAvailable:this.capability};
+  }
+}

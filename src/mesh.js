@@ -1,3 +1,4 @@
+import {Matrix3} from 'three';
 import {V,M,rot,axis,loc,PI,TAU,sin,cos,sqrt,abs,max,lerp,clamp,mul} from './math.js';
 
 // Render classes stay numeric on the wire (four vec4 vertex attributes).
@@ -12,7 +13,7 @@ export class Mesh {
   get n(){return this.v.length/STRIDE}
   reset(){this.v.length=this.i.length=0}
   vertex(p,n,c,m,u=0,v=0,ao=1,x=0,y=0){
-    if(this.transform){p=p.clone().applyMatrix4(this.transform);n=n.clone().transformDirection(this.transform)}
+    if(this.transform){p=p.clone().applyMatrix4(this.transform);n=n.clone().applyNormalMatrix(this.normalMatrix)}
     this.v.push(p.x,p.y,p.z,this.bone,n.x,n.y,n.z,m,c[0],c[1],c[2],ao*this.shade,u,v,x,y);
   }
   tri(a,b,c,col,m=0,ao=1,uvScale=.48,up=false){
@@ -47,9 +48,10 @@ export class Mesh {
     return this;
   }
   with(matrix,fn){
-    const old=this.transform;
+    const old=this.transform, prior=this.normalMatrix;
     this.transform=old?old.clone().multiply(matrix):matrix;
-    fn(this);this.transform=old;
+    this.normalMatrix=new Matrix3().getNormalMatrix(this.transform);
+    try{fn(this)}finally{this.transform=old;this.normalMatrix=prior}
   }
 }
 export const UP=V(0,1,0),FRONT=V(0,0,1),RIGHT=V(1,0,0);
@@ -68,7 +70,7 @@ export function cap(g,pts,c,m=0,up=true,shade=1,uv=.5){
   let o=V();for(let p of pts)o.add(p);o.divideScalar(pts.length);
   for(let i=0;i<pts.length;i++){
     let a=pts[i],b=pts[(i+1)%pts.length];
-    if(!up)[a,b]=[b,a];g.tri(o,a,b,c,m,shade,uv,up);
+    if(!up)[a,b]=[b,a];g.tri(o,a,b,c,m,shade,uv);
   }
 }
 // Closed clockwise-in-plan contours, stitched vertically. A profile may vary the rim point by point.
@@ -120,7 +122,7 @@ export function plate(g,outline,center,col,m=ARMOR,back=null,thickness=.014){
   const pts=outline.map(p=>p.isVector3?p:V(...p)),ctr=center.isVector3?center:V(...center);
   let n=V().crossVectors(pts[1].clone().sub(pts[0]),pts[2].clone().sub(pts[0])).normalize();
   const avg=pts.reduce((s,p)=>s.add(p),V()).divideScalar(pts.length);
-  if(n.dot(ctr.clone().sub(avg))<0)n.negate();
+  if(n.dot(ctr.clone().sub(avg))<0){n.negate();pts.reverse()}
   for(let i=0;i<pts.length;i++){
     let a=pts[i],b=pts[(i+1)%pts.length];
     if(V().crossVectors(a.clone().sub(ctr),b.clone().sub(ctr)).dot(n)<0)[a,b]=[b,a];

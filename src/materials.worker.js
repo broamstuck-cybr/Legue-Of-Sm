@@ -30,6 +30,7 @@ function down(a,size,layers) {
   return b;
 }
 self.onmessage=({data:N})=>{
+  if(!Number.isInteger(N)||N<1||N>2048||(N&(N-1))!==0)throw new RangeError('Material resolution must be a power of two ≤ 2048.');
   const area=N*N,layers=5,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
   const put=(layer,i,r,g,b,wet,h,rough,age)=>{
     const k=layer*area+i,p=k*4;albedo[p]=byte(r);albedo[p+1]=byte(g);albedo[p+2]=byte(b);albedo[p+3]=byte(wet);
