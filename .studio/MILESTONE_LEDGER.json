@@ -48,7 +48,7 @@
     "microSurfaceFiligree": 70,
     "lightingReflections": 76,
     "combatVfx": 68,
-    "uiCraft": null,
+    "uiCraft": 78,
     "fpsStability": 50
   },
   "workstreams": [
@@ -84,8 +84,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Playable three waves, split layouts, gestures/audio and combat effects. Static slash sample still obscures hand; no fresh complete ultimate/readability audit.",
-      "next": "Surgical trail/bloom tune, record R timing/camera return and ensure visible UI at narrow/wide. Do not add claimed live controls before tests."
+      "evidence": "Native chromium touch emulation at 375×667, 320×568 and 667×375. 1280×720 route through genuine f41 attack2, f348 heavy hit, two earned ultimates and victory in 1,523 fixed 60 Hz frames. Identical simulation digest to 55c2eb2e; no performance inference.",
+      "next": "Give earned R its own deliberate cut with reduced-motion equivalent, restore wide reading, check touch during combat and fit the real floor below the pad."
     },
     {
       "id": "visual-performance",
@@ -103,6 +103,16 @@
     }
   ],
   "candidates": [
+    {
+      "id": "controls-01-readability",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "HUD hierarchy, touch controls, focus, labels and deterministic keyboard route only. The deck seam and ultimate framing require more work.",
+      "packageSha256": "673157ccc3c271c97cef99082c511363ac42f47dcd1ff9581655d9c6f3b0e359",
+      "tests": 42,
+      "evidence": "Native chromium touch emulation at 375×667, 320×568 and 667×375. 1280×720 route through genuine f41 attack2, f348 heavy hit, two earned ultimates and victory in 1,523 fixed 60 Hz frames. Identical simulation digest to 55c2eb2e; no performance inference.",
+      "next": "Give earned R its own deliberate cut with reduced-motion equivalent, restore wide reading, check touch during combat and fit the real floor below the pad."
+    },
     {
       "id": "1001-04-gaze",
       "date": "2026-12-15",

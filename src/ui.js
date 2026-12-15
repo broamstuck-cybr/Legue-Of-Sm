@@ -34,7 +34,7 @@ const btn=(act,ico,label,extra='',value='')=>`<button type="button" data-act="${
 const word=(act,ico,label,extra='')=>`<button type="button" class="word ${extra}" data-act="${act}">${svg(ico)}<span>${label}</span></button>`;
 const arts={q:['Ảnh Bộ','Lướt nhanh, chém xuyên đội hình.'],w:['Thăng Vân','Hất đối thủ lên để nối đòn trên không.'],e:['Hồi Phong','Quét một vòng quanh người.'],r:['Vạn Ảnh','Dồn đầy nộ để tung chuỗi liên trảm.']};
 const skills=Object.keys(arts);
-const qualityNames=['Auto','Smooth','Balanced','High','Cinema','Ultra'];
+const qualityNames={Auto:'Tự động',Smooth:'Mượt',Balanced:'Cân bằng',High:'Cao',Cinema:'Điện ảnh',Ultra:'Ultra'};
 const toggles=[['reflections','Phản chiếu mặt nước'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['audio','Âm thanh']];
 const menuTop=`<header class="sheet-head"><h2>Cài đặt</h2>${btn('close','close','Đóng cài đặt')}</header>`;
 const tools=`<nav id="toolbar" class="glass" aria-label="Công cụ">
@@ -92,9 +92,9 @@ const preview=`<div id="preview">
 </div>`;
 const battle=`<div id="battle">
   <div class="vitals">${mark}<div class="meters">
-    <div class="wave"><span id="wave"></span><span id="hp-text"></span></div>
-    <div class="meter" role="meter" aria-label="Sinh lực" aria-valuemin="0" aria-valuemax="100" id="health"><i></i></div>
-    <div class="meter" role="meter" aria-label="Nộ" aria-valuemin="0" aria-valuemax="100" id="rage"><i></i></div>
+    <div class="vitals-head"><strong>1001</strong><span id="wave"></span><span id="hp-text"></span></div>
+    <div class="vitals-row"><span aria-hidden="true">Sinh lực</span><div class="meter" role="meter" aria-label="Sinh lực" aria-valuemin="0" aria-valuemax="100" id="health"><i></i></div></div>
+    <div class="vitals-row"><span aria-hidden="true">Nộ</span><div class="meter" role="meter" aria-label="Nộ" aria-valuemin="0" aria-valuemax="100" id="rage"><i></i></div></div>
   </div></div>
   <div id="combo" hidden><span></span><small>liên kích</small></div>
   <div class="discs">${discs('input')}</div>
@@ -111,14 +111,24 @@ const settings=`<section id="settings" class="overlay" hidden role="dialog" aria
         <button data-tab="display">Hình ảnh</button><button data-tab="controls">Điều khiển</button><button data-tab="credits">Thông tin</button>
       </div>
       <div class="setting-page" data-panel="display">
-        <div class="quality-title">Chất lượng <span id="renderer-name"></span></div>
-        <div class="quality-grid">${qualityNames.map(q=>`<button data-quality="${q}">${q}${q==='Ultra'?'<small>WebGPU</small>':''}</button>`).join('')}</div>
+        <div class="quality-title">Chất lượng <span id="renderer-name" role="status"></span></div>
+        <div class="quality-grid">${Object.entries(qualityNames).map(([q,label])=>`<button data-quality="${q}">${label}<small>${q==='Ultra'?'WebGPU':q}</small></button>`).join('')}</div>
         <p id="gpu-note" hidden>Ultra cần WebGPU trên trình duyệt và thiết bị tương thích.</p>
         <label class="exposure"><span>Phơi sáng</span><input type="range" min="-1.5" max="1.5" step=".1" id="exposure"><output for="exposure"></output></label>
         ${toggles.map(([key,label])=>`<label class="option"><span>${label}</span><input type="checkbox" data-option="${key}" role="switch"><i></i></label>`).join('')}
       </div>
       <div class="setting-page" data-panel="controls" hidden>
-        <h3>Bố trí phím</h3>
+        <div class="touch-guide">
+          <h3>Cảm ứng</h3>
+          <dl>
+            <dt>${svg('orbit')}Di chuyển</dt><dd>Kéo cần bên trái</dd>
+            <dt>${svg('blade')}Liên kích</dt><dd>Giữ nút kiếm</dd>
+            <dt>${svg('jump')}Nhảy / Né</dt><dd>Hai nút cạnh kiếm</dd>
+            <dt>${svg('preview')}Kỹ năng</dt><dd>Bốn nút phía trên</dd>
+          </dl>
+          <p>Ở sảnh, kéo để xoay góc nhìn; chụm hoặc tách hai ngón để thu phóng.</p>
+        </div>
+        <h3>Bố trí bàn phím</h3>
         <div class="layout-pick"><button data-layout="wasd">WASD</button><button data-layout="classic">Cổ điển</button></div>
         <dl id="bindings"></dl>
         ${word('fullscreen','full','Toàn màn hình','fullscreen')}
@@ -283,7 +293,7 @@ export class UI {
       attr(b,'aria-pressed',value===p.quality);
     }
     show(this.el['gpu-note'],!support);
-    text(this.el['renderer-name'],[backend,hdr?'16F':'' ].filter(Boolean).join(' · '));
+    text(this.el['renderer-name'],[backend,hdr?'HDR nội bộ':''].filter(Boolean).join(' · '));
     for(const b of this.all('[data-layout]'))attr(b,'aria-pressed',b.dataset.layout===p.layout);
     for(const el of this.all('[data-option]'))el.checked=!!p[el.dataset.option];
     this.el.exposure.value=p.exposure||0;
@@ -331,7 +341,7 @@ export class UI {
       const prev=this.origins.get(scene);
       const restoring=['photo','settings','pause','preview','showcase'].includes(prior);
       const back=restoring&&prev&&!prev.disabled&&prev.getClientRects().length?prev:null;
-      const destinations={intro:'#film .skip',lobby:'#lobby .prime',showcase:'#showcase .return',preview:'#preview .art',photo:'#photo button'};
+      const destinations={intro:'#film .skip',lobby:'#lobby [data-act="battle"]',showcase:'#showcase .return',preview:'#preview .art',photo:'#photo button'};
       const focus=clean?null:back||modal?.querySelector('button:not([hidden]):enabled')||
         (destinations[scene]&&this.$(destinations[scene]));
       (focus||document.getElementById('game')).focus({preventScroll:true});

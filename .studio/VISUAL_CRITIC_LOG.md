@@ -66,3 +66,11 @@ Packaged 1280 × 720, fixed 60 Hz simulation: 215 High and 39 Ultra readbacks. T
 Using the actual slider from −0.4 to +0.4 EV raised mean display-referred luma from 50.29 to 74.43 on High GL and 50.57 to 74.67 on Ultra. The emitted PNGs at +0.4 EV match with the panel open and closed on both backends (scene readback, not the HTML overlay). The 42 tests and 13-view package smoke pass, including a forced fallback.
 
 **Eye and optics subgate passed.** Independent replay of the study reached the lobby at f744, then opened the live Settings panel immediately. Both modes held aperture 0.18 and axial focus 5.04532 m. The same user slider and Escape path retained the brighter frame. No vote on the full game or a measured 60 FPS target.
+
+### 2026-12-15 • Controls 01 / the two thumbs
+
+Before and after, a new disposable touch browser navigated from Skip to the lobby, opened Settings, switched to Controls, closed it, entered the fight and used the in-game stick, held attack, tapped Q, paused and resumed. The new 375 × 667 header keeps 7.5 CSS pixels between vitals and tools, occupies the top 74.3 pixels rather than 114 and labels the two different resources. The eight thumb targets at this size all measure at least 44 px. The actual pad produces an x displacement of 1.0725 m after release, then remains still. The held strike reaches attack2 before Q. Focus follows the primary lobby action, then the Settings and pause openers on their respective returns. 320 × 568 and 667 × 375 passed the same touch route. The smallest landscape targets measure 41 px; a physical phone and large-font scaling are not verified.
+
+Independent comparison of the 1280 × 720 attack2 and heavy attack frames shows matching scene pixels. Real J plus timed Q/W/E/R earns two ultimates and defeats the gatekeeper at 106 HP. Per-frame simulation digest bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713 is unchanged. This is a deterministic visual test, not measured play speed.
+
+**Scoped HUD pass. Overall rework.** At y626→627 below the thumb pad, an exposed edge still creates a 63/255 luma step after composition. This is present in the actual floor, not a control color. Do not hide it behind a larger control. The R cast still has no own camera. Heavy impact whites and diagonal R trails deserve a separate readability test.

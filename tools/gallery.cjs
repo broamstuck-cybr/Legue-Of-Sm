@@ -1,0 +1,245 @@
+// Public-input, fixed-clock visual critique. No actor/camera state writes,
+// no patched app code and no network. This is intentionally NOT an FPS test.
+const {launch,file}=require('./browser.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const digest=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+const entry=process.argv[2]||'Legue-Of-Sm.html';
+const packageSHA=()=>digest(fs.readFileSync(entry));
+const quality=process.env.QUALITY||'Balanced';
+const root='evidence/local';
+fs.mkdirSync(root,{recursive:true});
+const dir=fs.mkdtempSync(path.join(root,'gallery-'));
+const report={entrySHA256:packageSHA(),quality,clock:'fixed 60 Hz; not a hardware benchmark',
+  images:{},input:[],events:[],errors:[]};
+console.log(dir);
+function valid(s){
+  const r=s.renderer;
+  assert.equal(r.complete,true);assert.deepEqual(r.errors,[]);
+  assert.equal(r.quality,quality,'do not grade a fallback as the requested tier');
+  assert.equal(r.backend,quality==='Ultra'?'WebGPU':'WebGL 2');
+}
+async function inspect(browser,portrait=false){
+  const viewport=portrait?{width:+process.env.PHONE_WIDTH||375,height:+process.env.PHONE_HEIGHT||667}:{width:1280,height:720};
+  const page=await browser.newPage({viewport,offline:true,reducedMotion:'no-preference',
+    hasTouch:portrait,isMobile:portrait,deviceScaleFactor:1});
+  page.setDefaultTimeout(30000);
+  page.on('pageerror',e=>report.errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,250))});
+  page.on('request',q=>{if(/^https?:/i.test(q.url()))report.errors.push('unexpected network request')});
+  await page.goto(file(entry)+'?capture=1&quality='+encodeURIComponent(quality));
+  await page.waitForFunction(()=>window.Legue?.step);
+  await page.evaluate(()=>document.fonts.ready);
+  const step=(count=1,dt=1/60)=>page.evaluate(([count,dt])=>{
+    for(let i=0;i<count;i++)Legue.step(dt);
+    return Legue.snapshot();
+  },[count,dt]);
+  const key=k=>page.keyboard.press(k);
+  const button=(el,act)=>page.locator('#'+el+' [data-act="'+act+'"]:visible').click();
+  async function record(name,ui=false){
+    const sampled=await page.evaluate(async()=>{
+      Legue.step(0);
+      const state=Legue.snapshot();
+      const canvas=document.querySelector('#game canvas');
+      const frame=await new Promise(cb=>canvas.toBlob(cb,'image/png'));
+      if(!frame)throw Error('Canvas export unavailable');
+      const bm=await createImageBitmap(frame);
+      const tiny=document.createElement('canvas');tiny.width=128;tiny.height=72;
+      const c=tiny.getContext('2d');c.drawImage(bm,0,0,tiny.width,tiny.height);bm.close();
+      const rgba=c.getImageData(0,0,128,72).data;
+      let n=0,sum=0,white=0,dark=0,peak=0;
+      for(let i=0;i<rgba.length;i+=4){
+        const x=.2126*rgba[i]+.7152*rgba[i+1]+.0722*rgba[i+2];
+        n++;sum+=x;white+=x>243;dark+=x<8;peak=Math.max(peak,x);
+      }
+      const data=await new Promise(resolve=>{
+        const f=new FileReader();f.onload=()=>resolve(f.result);f.readAsDataURL(frame);
+      });
+      return {state,data,signal:{mean:sum/n,peak,dark:dark/n,white:white/n}};
+    });
+    const {state:s,signal,data}=sampled;valid(s);
+    const {mode,elapsed,clock,camera,lens,combat,renderer}=s;
+    assert.ok(signal.mean>5&&signal.mean<245&&signal.peak>30,name+' is blank');
+    const bytes=Buffer.from(data.split(',')[1],'base64');
+    fs.writeFileSync(path.join(dir,name+'.png'),bytes);
+    const details={mode,elapsed,clock,viewport,camera,lens,signal,combat,
+      draws:renderer.draws,pixels:renderer.pixels,sha256:digest(bytes)};
+    report.images[name]=details;
+    if(ui){
+      // Separately inspect the *real* composited page. Headless WebGPU can
+      // present black in the page compositor even with valid canvas readback.
+      if(renderer.backend==='WebGL 2'){
+        const png=await page.screenshot({animations:'disabled'});
+        fs.writeFileSync(path.join(dir,name+'-ui.png'),png);details.uiSHA256=digest(png);
+      }
+      const bounds=await page.evaluate(()=>[...document.querySelectorAll('#ui button')].flatMap(el=>{
+        const r=el.getBoundingClientRect(),e=getComputedStyle(el);
+        if(!r.width||!r.height||e.visibility!=='visible')return [];
+        return [{name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,42),
+          x:r.x,y:r.y,w:r.width,h:r.height,scrollable:!!el.closest('.sheet-body')}];
+      }));
+      details.buttons=bounds;
+      for(const b of bounds)assert.ok(b.x>=-2&&(b.scrollable||b.y>=-2)&&b.x+b.w<=viewport.width+2&&
+        (b.scrollable||b.y+b.h<=viewport.height+2),name+': button out of viewport '+JSON.stringify(b));
+    }
+    fs.writeFileSync(path.join(dir,'partial.json'),JSON.stringify(report));
+    console.log(name,mode,combat.wave,combat.hero.move,combat.combo,renderer.draws);
+    return s;
+  }
+  const drag=async(dx,dy,button='left')=>{
+    const x=viewport.width*.54,y=viewport.height*.55;
+    await page.mouse.move(x,y);
+    await page.mouse.down({button});
+    await page.mouse.move(x+dx,y+dy,{steps:7});
+    await page.mouse.up({button});
+    await step(1,0);
+  };
+  const wheel=async amount=>{
+    await page.mouse.move(viewport.width*.51,viewport.height*.54);
+    await page.mouse.wheel(0,amount);
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    await step(1,0);
+  };
+  const initial=await step(1,0);valid(initial);
+  report.renderer=initial.renderer;
+  if(portrait){
+    await button('film','skip');await step(28);
+    const inputInfo=()=>page.evaluate(()=>({focus:document.activeElement.dataset.act||document.activeElement.id,
+      width:innerWidth,height:innerHeight,coarse:matchMedia('(pointer:coarse)').matches,dpr:devicePixelRatio}));
+    report.mobile=await inputInfo();assert.ok(report.mobile.coarse);
+    await record('phone-lobby',true);
+    await button('toolbar','settings');await step(2);
+    await record('phone-settings',true);
+    await page.locator('#settings [data-tab=controls]').click();
+    await record('phone-controls',true);await key('Escape');await step(1);
+    report.afterSettings=await inputInfo();
+    await button('lobby','battle');await step(58);
+    await record('phone-hud',true);
+    const check=await page.evaluate(()=>{
+      const selectors=['#move-pad','#touch-hit [data-val=attack]','#touch-hit [data-val=jump]',
+        '#touch-hit [data-val=dodge]',...['q','w','e','r'].map(k=>'#battle .art[data-val='+k+']')];
+      const targets=selectors.map(selector=>{
+        const el=document.querySelector(selector),r=el.getBoundingClientRect();
+        const x=r.x+r.width/2,y=r.y+r.height/2;
+        return {selector,x,y,w:r.width,h:r.height,reachable:el.contains(document.elementFromPoint(x,y))};
+      });
+      const vitals=document.querySelector('.vitals').getBoundingClientRect(),
+        tools=document.querySelector('#toolbar').getBoundingClientRect();
+      return {targets,vitals:vitals.toJSON(),tools:tools.toJSON(),
+        overlap:Math.min(vitals.right,tools.right)>Math.max(vitals.x,tools.x)&&
+          Math.min(vitals.bottom,tools.bottom)>Math.max(vitals.y,tools.y),
+        wave:document.querySelector('#wave').textContent,
+        health:document.querySelector('#health').getAttribute('aria-valuenow')};
+    });
+    report.touch=check;
+    for(const t of check.targets)assert.ok(t.reachable&&t.w>=39&&t.h>=39,t.selector);
+    const native=await page.context().newCDPSession(page);
+    const touch=(type,...touchPoints)=>native.send('Input.dispatchTouchEvent',{type,touchPoints});
+    assert.equal(check.overlap,false,'vitals overlap toolbar');
+    const [pad,attack,,,q]=check.targets;
+    const stick={x:pad.x,y:pad.y,id:1},hit={x:attack.x,y:attack.y,id:2};
+    const read=async n=>(await step(n)).combat.hero;
+    const start=await read(0);
+    await touch('touchStart',stick);
+    await touch('touchMove',{...stick,x:stick.x+pad.w*.4});
+    const moved=await read(11);
+    await touch('touchEnd');
+    const stop=await read(11),rest=await read(9);
+    assert.ok(moved.x>start.x+.35,'thumb drag did not move the hero');
+    assert.ok(Math.abs(stop.x-rest.x)<.01,'thumb release did not stop movement');
+    await touch('touchStart',hit);
+    const first=await read(3),second=await read(23);
+    await touch('touchEnd');
+    assert.equal(first.move,'attack1');assert.equal(second.move,'attack2');
+    await record('phone-combo',true);
+    await step(34);
+    await page.touchscreen.tap(q.x,q.y);
+    const skill=await read(8);
+    assert.equal(skill.move,'q');
+    await record('phone-skill',true);
+    Object.assign(report.touch,{x:[start.x,moved.x,stop.x,rest.x],moves:[first.move,second.move,skill.move]});
+    await button('toolbar','pause');await step(1);
+    await record('phone-pause',true);
+    await key('Escape');assert.equal((await step()).mode,'battle');
+    report.afterPause=await inputInfo();
+    await native.detach();
+    await page.close();return;
+  }
+  await step(9,.25);await record('basin',true);
+  await step(20,.25);await record('gate');
+  await step(36,.25);
+  assert.equal((await record('valley',true)).camera.shot,'valley');
+  await key('Escape');await step(18);
+  await record('lobby',true);
+  await button('lobby','showcase');await step(43);
+  await wheel(-380);await wheel(-380);
+  await record('portrait',true);
+  // The full-size photograph is viewed without a synthetic lens override.
+  await drag(-115,-20);await record('portrait-angle');
+  await key('Escape');await step(49);
+  await key('c');await step();
+  await drag(-182,-151,'right');await drag(0,-25);await wheel(-380);await wheel(-260);
+  await record('grazing',true);
+  await key('Escape');await step(3);
+  await button('lobby','battle');
+  let current=await step(1);
+  for(let i=0;i<80&&current.entry>0;i++)current=await step(1);
+  assert.equal(current.entry,0);assert.equal(current.mode,'battle');
+  await record('wide-hud',true);
+
+  // Fixed legitimate rhythm. Q must be queued immediately before J on the
+  // first tick; this both requests an actual skill and exercises buffered J.
+  const shots=new Map([
+    [41,'combo'],[348,'finisher'],[538,'rage'],[682,'ultimate-start'],
+    [690,'ultimate-cutin'],[693,'ultimate-contact'],[706,'ultimate-return'],
+    [727,'ultimate-wave'],[743,'ultimate-finale'],[765,'recovery'],
+    [1215,'oni-start'],[1222,'oni-cutin'],[1225,'oni-contact'],[1239,'oni-return'],
+    [1278,'oni-finale'],[1304,'oni-recovery']
+  ]);
+  const flow=[];
+  for(let frame=0;frame<1750&&current.mode==='battle';frame++){
+    if(frame%45===0){
+      const k='qwer'[(frame/45)%4];
+      report.input.push({frame,k,rage:current.combat.rage});
+      await key(k);
+    }
+    if(frame===0)await page.keyboard.down('j');
+    current=await step();
+    const {hero,enemies,time,combo,rage,cooldowns,wave,hitstop}=current.combat;
+    flow.push([frame,time,wave,hero.move,hero.phase,hero.hp,hero.x,hero.y,hero.z,combo,rage,
+      cooldowns,hitstop,...enemies.map(e=>[e.hp,e.x,e.y,e.z])]);
+    if(hero.move==='r'||shots.has(frame)){
+      report.events.push({frame,mode:current.mode,move:hero.move,phase:hero.phase,time,wave,combo,hitstop,
+        rage,hero:hero.hp,foes:enemies.map(e=>e.hp),camera:current.camera});
+    }
+    if(shots.has(frame)){
+      if(frame===41){assert.equal(hero.move,'attack2');assert.equal(combo,3)}
+      if(frame===538)assert.equal(rage,100);
+      if([682,690,693,706,727,743,1215,1222,1225,1239,1278].includes(frame)){
+        assert.equal(hero.move,'r');assert.equal(rage,0);
+      }
+      await record(shots.get(frame),true);
+    }
+  }
+  await page.keyboard.up('j');
+  assert.equal(current.mode,'victory');
+  const earned=await page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='ultimate'));
+  assert.equal(earned.length,2);
+  report.duel={frames:flow.length,hp:current.combat.hero.hp,earned,simulationHash:digest(JSON.stringify(flow))};
+  await record('victory',true);
+  await page.close();
+}
+(async()=>{
+  const browser=await launch();
+  try{
+    report.browser=browser.version();
+    if(!process.env.WIDE_ONLY)await inspect(browser,true);
+    if(!process.env.PHONE_ONLY)await inspect(browser);
+    assert.deepEqual(report.errors,[]);
+    assert.equal(packageSHA(),report.entrySHA256);
+    report.passed=true;
+  }finally{
+    await browser.close();
+    fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
+  }
+  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash);
+})().catch(err=>{console.error(err);process.exitCode=1});
