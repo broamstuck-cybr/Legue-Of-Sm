@@ -124,6 +124,15 @@ const SURFACE=`
       if(ashNoise<dissolve*1.29-0.04){return vec4(3.5,0.62,0.17,1.0);}
     }
   }
+  if(kind==13.0||kind==14.0){
+    float facing=sat(dot(n,normalize(vec3(-0.38,0.52,0.77))));
+    float skylight=sat(n.y*0.5+0.5);
+    vec3 skinTint=tint.rgb*mix(vec3(0.28,0.255,0.27),vec3(0.93,0.86,0.78),0.64*facing+0.36*skylight);
+    skinTint=skinTint+tint.rgb*vec3(0.13,0.066,0.052)*sat(dot(n,normalize(vec3(0.85,0.23,0.12))));
+    skinTint=skinTint+vec3(0.052,0.103,0.144)*pow(1.0-sat(dot(n,v)),3.6)*u.fx.z;
+    if(kind==14.0){skinTint=tint.rgb*(0.71+0.17*facing);}
+    return vec4(mix(skinTint,vec3(2.19,2.37,2.35),hurt),1.0);
+  }
   if(kind==10.0){
     float fog=1.0-exp(-0.015*dist);
     float sky=0.59+0.32*sat(n.y)+0.29*sat(dot(n,l));
@@ -161,7 +170,7 @@ const SURFACE=`
   float bump=0.52;
   float contact=1.0;
   if(kind==4.0){
-    wet=smoothstep(0.06,0.96,base.a)*0.84+0.14;
+    wet=smoothstep(0.12,0.87,base.a*0.71+0.29*albedo(uv*2.3,4.0).g)*0.89+0.061;
     float wind=sin(pos.x*43.4+pos.z*17.3+sin(pos.z*23.0+t*2.62))*0.32+sin(pos.z*67.0+t*2.0)*0.22;
     bump=mix(0.61,0.027,wet);
     data=vec4(data.xy+vec2(wind,-wind*0.7)*wet*0.13,data.zw);
@@ -208,9 +217,16 @@ const SURFACE=`
       vec3 mirror=reflected(echo);
       col=mix(col,mirror,clamp((0.054+wet*(0.26+0.52*fres)),0.0,0.86));
     }
-    col=col*contact*mix(0.68,1.0,wet);
+    col=col*contact*mix(0.60,1.0,wet);
+    float lampDistance=length(vec2(abs(pos.x)-2.92,pos.z+2.10));
+    col=col+vec3(0.165,0.054,0.008)*exp(-lampDistance*2.97);
+  }
+  if(wp.w<0.5&&kind!=4.0){
+    float lightDist=length(vec3(abs(pos.x)-2.92,pos.y-0.636,pos.z+2.10));
+    col=col+vec3(0.4,0.126,0.017)*exp(-lightDist*3.95);
   }
   if(wp.w>0.5){
+    col=col+paint*vec3(0.28,0.36,0.435)*sat(dot(n,normalize(vec3(-0.42,0.65,0.72))));
     float rim=pow(1.0-nv,2.7)*(0.20+0.80*sat(dot(n,vec3(-0.6,0.65,0.42))))*u.fx.z;
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
