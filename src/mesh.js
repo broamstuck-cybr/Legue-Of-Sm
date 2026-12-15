@@ -2,7 +2,7 @@ import {Matrix3} from 'three';
 import {V,M,rot,axis,loc,PI,TAU,sin,cos,sqrt,abs,max,lerp,clamp,mul} from './math.js';
 
 // Render classes stay numeric on the wire (four vec4 vertex attributes).
-export const STONE=0,CLIFF=1,IRON=2,CLOTH=3,FLOOR=4,ARMOR=5,LEAF=6,LIGHT=7,WOOD=8,WATERFALL=9,FAR=10,CHARCOAL=11,BANNER=12;
+export const STONE=0,CLIFF=1,IRON=2,CLOTH=3,FLOOR=4,ARMOR=5,LEAF=6,LIGHT=7,WOOD=8,WATERFALL=9,FAR=10,CHARCOAL=11,BANNER=12,BROCADE=15;
 export const GLOW=20,ARC=21,MIST=22,EMBER=23,CINDER=24,DROP=25,SHADE=26,RIPPLE=27;
 export const STRIDE=16;
 export class Mesh {

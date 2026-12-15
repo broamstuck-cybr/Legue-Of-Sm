@@ -148,6 +148,7 @@ export class Combat {
     for(const k of ['q','w','e'])this.cooldowns[k]=decay(this.cooldowns[k]);
     this._player(input);
     for(const a of this.enemies)this._enemy(a);
+    this._separate();
     if(!this.hero.hp){
       if(this.hero.elapsed>=.72)this._finish('lost');
     }else if(this.enemies.every(a=>a.hp===0)){
@@ -156,6 +157,24 @@ export class Combat {
         if(this.wave===this.waves)this._finish('won');
         else {this.wave++;this._spawn();}
       }
+    }
+  }
+  _separate(){
+    const h=this.hero;
+    // Preserve the deliberate through-cut and invulnerable cross-up. A grounded opponent
+    // otherwise keeps a readable silhouette, including at the edge of the court.
+    if(!h.hp||h.state==='dodge'||(h.state==='skill'&&h.move==='q'&&h.phase<.71))return;
+    for(const a of this.enemies){
+      const dy=abs(a.y-h.y),dz=abs(a.z-h.z);
+      if(!a.hp||dy>1.17||dz>.68)continue;
+      const allowance=(.414+.272*a.scale)*Math.sqrt(max(0,1-(dz/.68)**2))*(1-.48*dy*dy);
+      const dx=a.x-h.x,overlap=allowance-abs(dx);
+      if(overlap<=0)continue;
+      const side=sign(dx)||h.facing;
+      const push=min(overlap,.061)*side;
+      const was=a.x;
+      a.x=clamp(a.x+push*(a.kind==='oni'?.29:.68),-xLimit,xLimit);
+      h.x=clamp(h.x-(push-(a.x-was)),-xLimit,xLimit);
     }
   }
   _finish(status) {

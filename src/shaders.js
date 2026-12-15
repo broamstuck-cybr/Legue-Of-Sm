@@ -147,9 +147,10 @@ const SURFACE=`
   float tile=0.0;
   if(kind==1.0||kind==8.0){tile=1.0;}
   if(kind==2.0||kind==5.0){tile=2.0;}
-  if(kind==3.0||kind==11.0||kind==12.0){tile=3.0;}
+  if(kind==3.0||kind==11.0||kind==12.0||kind==15.0){tile=3.0;}
   vec2 uv=tex.xy;
   if(kind==8.0){uv=uv*vec2(3.5,0.58);}
+  if(kind==15.0){uv=vec2(uv.x+0.12*uv.y,uv.y);}
   vec4 base=albedo(uv,tile);
   vec4 data=detail(uv,tile);
   vec3 paint=tint.rgb*base.rgb;
@@ -189,6 +190,12 @@ const SURFACE=`
   if(kind==2.0){steel=0.57;bump=0.24;rough=min(0.78,rough);}
   if(kind==5.0){steel=0.51;bump=0.14;rough=0.29+data.b*0.31;paint=paint*(0.83+0.17*base.r);}
   if(kind==3.0||kind==11.0||kind==12.0){bump=0.23;}
+  if(kind==15.0){
+    float stitch=smoothstep(0.085,0.65,base.a);
+    paint=paint*(1.12+0.93*stitch);
+    rough=max(0.48,rough-0.067*stitch);
+    bump=0.22;
+  }
   vec3 tangent=normalize(cross(n,vec3(0.001,1.0,0.002)));
   if(abs(n.y)>0.79){tangent=normalize(cross(n,vec3(0.0,0.0,1.0)));}
   vec3 bitangent=cross(tangent,n);
@@ -230,9 +237,9 @@ const SURFACE=`
     float rim=pow(1.0-nv,2.7)*(0.20+0.80*sat(dot(n,vec3(-0.6,0.65,0.42))))*u.fx.z;
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
-    if(kind==3.0){rim=rim*0.58;}
+    if(kind==3.0||kind==15.0){rim=rim*0.58;}
     col=col+edge*rim*0.81+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
-    col=mix(col,vec3(2.0,2.32,2.25),hurt);
+    col=col+vec3(1.28,1.56,1.66)*hurt*(0.43+0.38*nv+0.27*nl);
   }
   vec3 impact=u.strike.xyz-pos;
   float d2=dot(impact,impact);
@@ -312,7 +319,7 @@ const SCATTER=`
         shaft=shaft+litSample*(0.4+0.6*density)*(1.0-0.36*t);
       }
     }
-    shaft=shaft/float(steps)*min(1.0,rayLength*0.056)*(0.047+0.953*pow(sat(dot(u.sun.xyz,dir)),4.6));
+    shaft=shaft/float(steps)*min(1.0,rayLength*0.073)*(0.081+0.919*pow(sat(dot(u.sun.xyz,dir)),3.7));
   }
   return vec4(outputLight,shaft);
 `;
@@ -329,7 +336,7 @@ const TONE=`
   vec2 pixel=u.size.zw;
   vec3 avg=(bright(st+vec2(pixel.x,0.0))+bright(st-vec2(pixel.x,0.0))+bright(st+vec2(0.0,pixel.y))+bright(st-vec2(0.0,pixel.y)))*0.25;
   vec3 c=base+clamp((base-avg)*0.24,vec3(-0.032),vec3(0.063));
-  c=c+optics.rgb*u.opt.y+vec3(0.73,0.49,0.23)*optics.a*0.29;
+  c=c+optics.rgb*u.opt.y+vec3(0.73,0.49,0.23)*optics.a*0.51;
   vec2 off=st-vec2(0.5);
   float vignette=1.0-0.47*u.opt.x*smoothstep(0.075,0.52,dot(off,off));
   c=max(c*exp2(u.fx.w)*vignette,vec3(0.0));

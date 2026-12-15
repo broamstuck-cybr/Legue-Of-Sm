@@ -27,6 +27,7 @@ class Game {
     this.mode=this.prefs.reducedMotion?'lobby':'intro';
     this.showcase=this.hidden=this.ready=this.loading=false;
     this.clock=this.elapsed=this.film=this.entry=this.fps=this.last=0;
+    this.impactClock=0;this.flashTimes=new Map();this.impactAt=-1;
     this.selected='q';this.cast=null;this.cues=[];this.stack=[];this.history=[];
     this.camera=new Camera();this.effects=new Effects();
     this.audio=new Soundtrack({scene:this.mode,muted:!this.prefs.audio});
@@ -93,7 +94,10 @@ class Game {
   }
   event(e){
     this.play(e);this.effects.emit(e);
-    if(e.type==='hit'||e.type==='hurt')this.camera.impact(e);
+    if(e.type==='hit'||e.type==='hurt'){
+      this.camera.impact(e);this.flashTimes.set(e.actorId,{time:this.impactClock,strength:e.guarded?.38:1});
+      if(e.type==='hit')this.impactAt=this.impactClock;
+    }
     if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.');
   }
   persist(){if(!capture)save(this.prefs)}
@@ -136,7 +140,7 @@ class Game {
     this.change('battle');this.camera.reset();this.effects.clear();
     this.showcase=false;this.cast=null;
     this.entry=this.prefs.reducedMotion?0:.8;this.camera.begin(this.entry);
-    this.combat.start();this.play('enter');
+    this.flashTimes.clear();this.impactAt=-1;this.combat.start();this.play('enter');
   }
   action(n,v){
     if(!this.ready)return;
@@ -252,6 +256,7 @@ class Game {
       }
       if(this.film>=FILM){this.film=FILM;this.change('lobby');this.play('confirm')}
     }else if(this.mode==='battle'){
+      this.impactClock+=dt;
       if(this.entry>0)this.entry=max(0,this.entry-dt);
       else{
         const time=b.time;
@@ -264,11 +269,17 @@ class Game {
     const scene=this.stack[0]||this.mode,playing=['battle','victory','defeat'].includes(scene);
     const actors=playing?[b.hero,...b.enemies]:[b.hero],budget=presets[p.quality].budget;
     const cam=this.lastCam=this.camera.sample(dt,{mode:this.mode,showcase:this.showcase,reduced:p.reducedMotion,
-      t:this.film,aspect:host.clientWidth/max(1,host.clientHeight),hero:b.hero,wave:b.wave,clock:this.elapsed});
+      t:this.film,aspect:host.clientWidth/max(1,host.clientHeight),hero:b.hero,actors,wave:b.wave,clock:this.elapsed});
     const lobby=playing?smooth(0,.8,this.entry):1;
     const yaw=scene==='preview'?(b.hero.facing<0?-1.24:1.03):YAW;
     const meshes=this.figures.update(actors,r.pose,this.clock,sim,lobby,yaw);
     w.update(this.clock,cam,budget);fx.update(sim,cam,actors,budget);
+    // Flash fades in screen time, independent of hitstop; pausing/photo mode freezes both.
+    for(const a of actors){
+      const flash=playing&&this.flashTimes.get(a.id);
+      a.lit=flash?flash.strength*(1-clamp((this.impactClock-flash.time)/.079))**2:0;
+    }
+    if(playing)fx.hit.energy*=.71*(1-smooth(.023,.117,this.impactClock-this.impactAt));
     const land=[...w.land,...meshes];
     r.draw(cam,{casters:[w.ruins,w.grove,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
       mist:[w.fog,fx.mist],fx:[w.glow,w.rain,fx.fx]},actors,this.clock,fx.hit,{battle:playing?1-lobby:0});

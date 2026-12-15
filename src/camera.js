@@ -68,9 +68,9 @@ export class Camera {
   }
   impact(e){
     this.shake=max(this.shake,e.heavy?.079:.028);
-    this.punch=max(this.punch,e.heavy?.097:.021);
+    this.punch=max(this.punch,e.heavy?.074:.016);
   }
-  sample(dt,{mode,showcase,reduced,t,aspect,hero,wave,clock}){
+  sample(dt,{mode,showcase,reduced,t,aspect,hero,actors,wave,clock}){
     const narrow=smooth(1.26,.62,aspect);
     const orbit=(aim,r,angle,pitch,fov)=>{
       const eye=aim.clone().add(V(r*sin(angle)*cos(pitch),r*sin(pitch),r*cos(pitch)*cos(angle)));
@@ -88,10 +88,17 @@ export class Camera {
       const lead=.36*hero.facing+v*.095;
       this.trackX=damp(this.trackX,clamp(x+lead,-13.67,13.67),7.8,dt);
       this.trackZ=damp(this.trackZ,z*.56,5.7,dt);
-      this.trackY=damp(this.trackY,hero.y*.33,6.2,dt);
+      let apex=hero.y+2.14;
+      for(const a of actors){
+        if(a.dissolve>.45||abs(a.x-x)>4.53)continue;
+        apex=max(apex,a.y+2.15*a.scale+max(0,a.vy*.055));
+      }
+      const rise=max(0,apex-2.93);
+      const targetY=max(hero.y*.51,rise*.65);
+      this.trackY=damp(this.trackY,targetY,targetY>this.trackY?13:6.6,dt);
       this.heading=damp(this.heading,clamp(-x*.008+v*.008,-.115,.115),3.7,dt);
       const aim=V(this.trackX,1.04+this.trackY,this.trackZ);
-      const distance=(6.54+narrow*3.22+(wave===3?.42:0))*(1-(reduced?0:this.punch));
+      const distance=(6.65+narrow*3.22+(wave===3?.57:0)+this.trackY*.83+max(0,z-this.trackZ)*.76)*(1-(reduced?0:this.punch));
       cam=orbit(aim,distance,this.heading,.191,43+narrow*9);
       if(!reduced&&this.shake>.001){
         const shift=V(.71*sin(clock*92.44),.54*sin(clock*71.3+1.1),.19*cos(clock*111.2)).multiplyScalar(this.shake);

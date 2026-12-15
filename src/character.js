@@ -1,5 +1,5 @@
 import {V,M,loc,frame,sin,cos,PI,clamp,max,min,abs,lerp,mul} from './math.js';
-import {Mesh,CLOTH,stroke,UP} from './mesh.js';
+import {Mesh,CLOTH,BROCADE,stroke,UP} from './mesh.js';
 import {outfit,azure,deepBlue,crimson} from './wardrobe.js';
 import {pose} from './pose.js';
 import {sculptFace,poseFace} from './face.js';
@@ -10,7 +10,7 @@ const place=(mat,x,y,z)=>V(x,y,z).applyMatrix4(mat);
 function brushSilk(g){
   const groups=new Map(),v=g.v;
   for(let i=0;i<v.length;i+=16){
-    if(v[i+7]!==CLOTH)continue;
+    if(v[i+7]!==CLOTH&&v[i+7]!==BROCADE)continue;
     const key=v[i+3]+':'+Math.round(v[i]*1e5)+':'+Math.round(v[i+1]*1e5)+':'+Math.round(v[i+2]*1e5);
     let group=groups.get(key);if(!group)groups.set(key,group=[]);
     group.push(i);

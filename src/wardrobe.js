@@ -1,6 +1,6 @@
 import {CatmullRomCurve3} from 'three';
 import {V,M,PI,TAU,sin,cos,abs,lerp,clamp,sqrt,rng,mul,frame,axis,loc,rot} from './math.js';
-import {loft,oval,oct,edges,cap,plate,curve,stroke,circle,block,UP,FRONT,ARMOR,CLOTH,IRON,LIGHT,CHARCOAL} from './mesh.js';
+import {loft,oval,oct,edges,cap,plate,curve,stroke,circle,block,UP,FRONT,ARMOR,CLOTH,BROCADE,IRON,LIGHT,CHARCOAL} from './mesh.js';
 
 export const black=[.016,.019,.027],night=[.026,.031,.045],ink=[.011,.016,.022],seam=[.054,.064,.073],silk=[.024,.029,.043],
  darkSteel=[.053,.072,.092],metal=[.108,.128,.145],nickel=[.295,.322,.323],white=[.49,.59,.65],brass=[.35,.214,.098],
@@ -159,7 +159,7 @@ function collar(g,red){
 function torso(g,red){
   // The cross-woven tunic fits the shoulder line before tapering under the waist binding.
   const rows=[[-.058,.124,.086],[.013,.131,.093],[.058,.114,.078],[.111,.139,.089],[.152,.143,.101],[.212,.149,.104],[.274,.172,.114],[.356,.191,.104],[.404,.201,.088],[.431,.083,.075]];
-  bell(g,rows.map(([h,w,d])=>[h,w*(red?.905:1),d]),night,CLOTH,16);
+  bell(g,rows.map(([h,w,d])=>[h,w*(red?.905:1),d]),night,red?CLOTH:BROCADE,16);
   for(let s of [-1,1]){
     for(let j=0;j<3;j++){
       let ribbon=[];
@@ -205,7 +205,7 @@ function belts(g,red){
     const l=element(a-.27,.168,.092),rr=element(a+.292,.17,.085);
     const d=element(a+.261,.226,-fall+.088),tip=element(a+.038,.246,-fall),b=element(a-.239,.215,-fall+.074);
     const center=element(a,.214,-fall*.45);
-    plate(g,[l,rr,d,tip,b],center,mul(j%2?night:black,.83+j%3*.14),CLOTH,red?lava:ink,.007);
+    plate(g,[l,rr,d,tip,b],center,mul(j%2?night:black,.83+j%3*.14),red?CLOTH:BROCADE,red?lava:ink,.007);
     stroke(g,[rr,d,tip,b],.0025,red?lava:seam,CLOTH,3);
     for(let k=0;k<3;k++){
       let u=(.16+k*.24);
@@ -226,7 +226,7 @@ function belts(g,red){
 const rustRed=[.292,.093,.038];
 
 function upperArm(g,s,red,monster){
-  bell(g,[[-.34,.041,.052],[-.301,.061,.06],[-.278,.077,.067],[-.253,.062,.071],[-.194,.079,.075],[-.122,.083,.074],[-.044,.082,.084],[.024,.059,.065],[.049,.032,.035]],monster?ink:night,CLOTH,11);
+  bell(g,[[-.34,.041,.052],[-.301,.061,.06],[-.278,.077,.067],[-.253,.062,.071],[-.194,.079,.075],[-.122,.083,.074],[-.044,.082,.084],[.024,.059,.065],[.049,.032,.035]],monster?ink:night,monster||red||s<0?CLOTH:BROCADE,14);
   if((s<0&&!red)||monster){
     // Three articulated, swept lames over the right shoulder; each ridge is hand ruled.
     for(let j=0;j<3;j++){

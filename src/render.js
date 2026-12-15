@@ -145,7 +145,7 @@ export class Renderer {
     for(const a of actors){
       if(!a||a.id<0||a.id>=8)continue;
       const i=a.id;
-      u.set([a.flash||0,a.dissolve||0,0,0],148+i*4);
+      u.set([a.lit??a.flash??0,a.dissolve||0,0,0],148+i*4);
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;
         u.set([foot.x,foot.z,foot.y,clamp(1-foot.y*1.5)*(1-(a.dissolve||0))],84+(i*2+k)*4);

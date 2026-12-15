@@ -1,6 +1,34 @@
 /* The entire landscape is grown from tileable periodic fields.
    Layer 0 stone, 1 lichen cliff, 2 patinated iron, 3 woven armour, 4 atmosphere.
    Albedo.a = porosity/puddle. Detail.rg = tangent normal, b = roughness, a = weathering. */
+function brocade(x, y) {
+  const project = (u, v) => {
+    // Contoured diamonds with an almost-vertical grain; these are woven runs,
+    // not perfectly straight stripes, nor a crest printed on the costume.
+    const h=Math.abs(v);
+    const bent=u-.17*(v*v-.13);
+    const a=Math.abs(bent+.13*v);
+    const diamond=a*.99+h*.83;
+    const outer=Math.max(0,1-Math.abs(diamond-.385)*22.5);
+    const inner=Math.max(0,1-Math.abs(diamond-.303)*19);
+    const point=Math.max(0,1-(Math.abs(u+.013)*4.6+Math.abs(v+.046)*5.8));
+    const tie=Math.max(0,1-Math.abs(v-1.16*bent+.014)*14)
+      *Math.max(0,1-Math.max(0,h-.17)*6)
+      *Math.max(0,1-Math.max(0,a-.13)*5);
+    // Loose dark stitch separating each half of the outer border.
+    const slit=Math.max(0,1-(Math.abs(bent-.035)*18+h*2.35));
+    return Math.max(outer*(.82-.31*slit),inner*.49,point*.49,tie*.45);
+  };
+  const fract=n=>n-Math.floor(n);
+  const u=x*4;
+  const v=y*4;
+  const main=project(fract(u)-.5,fract(v)-.5);
+  const offset=project(fract(u+.5)-.5,fract(v+.5)-.5);
+  const grain=.93+.07*Math.cos((u+v)*69.11503837897544); // 44 cycles per tile along warp
+  const face=Math.max(main,offset*.82);
+  return .024+face*(.72+.17*face)*grain;
+}
+
 const sat=x=>Math.max(0,Math.min(x,1)), byte=x=>Math.round(255*sat(x));
 function h2(x,y,s=0){
   let n=Math.imul(x,0x159a55e5)^Math.imul(y,0x1f123bb5)^s;
@@ -91,10 +119,10 @@ self.onmessage=({data:N})=>{
     put(2,idx,steel+oxide*.03,steel*(1-oxide*.43),steel*(1-oxide*.65),oxide,grainy*.14+oxide*.068+scratches*.031-pit*.09,.28+.42*oxide+.1*f-.18*scratches,oxide);
     const weave=Math.sin(6.2831853*128*x)*Math.sin(6.2831853*128*y);
     const silk=.85+.09*weave+grainy*.68+.2*(d-.5);
-    put(3,idx,silk,silk*.99,silk*.97,b,weave*.008+grainy*.086+d*.03,.59+.18*b+weave*.04,patina);
+    put(3,idx,silk,silk*.99,silk*.97,brocade(x,y),weave*.008+grainy*.086+d*.03,.59+.18*b+weave*.04,patina);
     put(4,idx,fb,a*.15+b*.28+c*.27+d*.16+e*.1+f*.04,c*.24+d*.27+e*.24+f*.15+grain*.1,grain,0,c,veins);
   }
-  for(let layer=0;layer<layers;layer++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  for(let layer=0;layer<5;layer++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const m=N-1,o=layer*area,k=(o+j*N+i)*4,scale=[2.9,2.3,2.35,2,0][layer]*(N/512);
     const dx=(height[o+j*N+((i-1)&m)]-height[o+j*N+((i+1)&m)])*scale,dy=(height[o+((j-1)&m)*N+i]-height[o+((j+1)&m)*N+i])*scale;
     const s=.5/Math.sqrt(1+dx*dx+dy*dy);detail[k]=byte(.5+dx*s);detail[k+1]=byte(.5+dy*s);
