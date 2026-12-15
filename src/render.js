@@ -202,9 +202,10 @@ export class Renderer {
     u.set([sunDir.x,sunDir.y,sunDir.z,p.reducedMotion?0:cam.ink||0],52);
     u.set([+p.reflections,+p.shafts,+p.rim,p.exposure],60);
     u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
-    // Negative values are the lobby lighting blend, not a battle flag.
-    // The pre-existing battle track stays nonnegative outside this blend.
-    u.set([dir.x,dir.y,dir.z,cam.courtShade>0?-cam.courtShade:environment.battle],68);
+    // View lighting: [-1,0) lobby blend, [0,1] regular battle track, 2 west
+    // aperture under its eave. Recomputed on every view; same in the mirror.
+    const lighting=cam.shot==='moon gate'?2:cam.courtShade>0?-cam.courtShade:environment.battle;
+    u.set([dir.x,dir.y,dir.z,lighting],68);
     u.set([q.budget,cam.focus||0,q.steps,p.reducedMotion?0:cam.aperture||0],72);
     // Before the blur passes, .z controls stone relief, and .w holds two
     // eight-bit material masks. Reset together with all frame fields.

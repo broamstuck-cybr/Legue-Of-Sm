@@ -417,10 +417,13 @@ const SURFACE=`
     vec3 source=tint.rgb*tint.a;
     // Only the static court panes. Leave the shrine windows and character
     // emission alone; mirrored rays use the same height and aperture.
-    if(wp.w<0.5&&tex.z>0.0&&u.viewDir.w<0.0){
+    bool underEave=u.viewDir.w>1.5&&abs(pos.x+2.92)<0.16&&abs(pos.z+2.10)<0.16;
+    if(wp.w<0.5&&tex.z>0.0&&(underEave||u.viewDir.w<0.0)){
       float hot=1.0/(1.0+dot(tex.xy*tex.xy,vec2(0.785,1.41)));
       float paper=0.012+tex.z*(0.047+0.222*hot);
-      source=source*mix(1.0,paper,-u.viewDir.w);
+      // Wick stays legible through paper; the slate lip shades its upper edge.
+      if(underEave){source=source*(paper*(1.0-0.56*smoothstep(0.1,1.1,tex.y)));}
+      else{source=source*mix(1.0,paper,-u.viewDir.w);}
     }
     return vec4(mix(source+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);
   }

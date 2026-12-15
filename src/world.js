@@ -633,8 +633,13 @@ export class Sanctuary {
     const halo=1-0.68*(cam.courtShade||0);
     for(const {p,size} of this.lights){
       const radius=size*(.55+.021*sin(12.38*t+p.x)),P=p.clone().addScaledVector(dir,-.19*size);
-      billboard(e,P,right.clone().multiplyScalar(radius*1.58),up.clone().multiplyScalar(radius*1.5),[.97,.34,.069],GLOW,.31*halo);
-      billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57*halo);
+      // Looking down past the west cap, the wick is screened by its wide
+      // stone overhang. Only the upward spill falls off, not its pulse or size.
+      const west=cam.shot==='moon gate'&&p.x===-2.92&&p.z===-2.1;
+      const elevation=west?(cam.eye.y-p.y)/cam.eye.distanceTo(p):0;
+      const spill=west?halo*(1-.78*smooth(.03,.38,elevation)):halo;
+      billboard(e,P,right.clone().multiplyScalar(radius*1.58),up.clone().multiplyScalar(radius*1.5),[.97,.34,.069],GLOW,.31*spill);
+      billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57*spill);
     }
     for(let k=0;k<34;k++){
       const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-4.6,z=-12.2-b*23;

@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "145 fixed-time lobby, surrounding and handoff pairs across High, Balanced and Ultra. Initial head windows byte-identical; 34 draws before and after. Both near lamp windows out of frame on the initial 375px view. Genuine phone-shaped orbit reveals both lamps. Also checked 75 High and 7 touch route samples, full 1,523-tick duel, 34 commands, 159 events, 106 HP, two earned ultimate casts and the same clock and input history. Outside-lobby rendering is visually similar but not bit-identical.",
-      "next": "Keep the world opening separate. The chamber still has very bright amber in its scenic gate framing. Judge that composition on its own before carrying a lobby cue into an actor-free landscape."
+      "evidence": "At the same 375px portrait lens the west lamp keeps a warm center instead of a near-white cut edge. All 133 timed, fully composited phone pairs kept the central gate pixels. High and Auto widescreen keep their wet sill and lose the oversized orange spill. No dialogue, camera, actor or duration change. Cross-scene controls include isolated raster residuals, not blanket pixel parity.",
+      "next": "Protect the restrained foreground and distinct bell and waterfall silhouettes. Keep the separate review of contact and rain feedback from changing the opening or the actual combat simulation."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,81 @@
     }
   ],
   "candidates": [
+    {
+      "id": "west-eave-paper",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "One clipped foreground light reads as a shaded paper aperture. The same distant terrain, broader art and frame-stability issues remain open.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Separate the foreground amber window from the stained slate cap during the moon-gate shot. Keep the large arch and the falls as the visual destination, particularly in the tall layout.",
+      "packageSha256": "e2af1db71a25d6a63e2464666e027319ec98b6fde809b54621d93d02bfed7680",
+      "control": "64f8214dfb5791e32cd63547fde1b9bc4c749bb02d3bc0b975b1f26ef9490425",
+      "tests": 104,
+      "packageBytes": [
+        8227160,
+        8227568
+      ],
+      "timings": {
+        "order": "A/B/B/A, two ordinary Balanced loads each; mean rates and per-run percentile means. No fixed replay readback in timing.",
+        "resolution": [
+          1280,
+          720
+        ],
+        "internal": [
+          1152,
+          648
+        ],
+        "firstLoggedRAFms": [
+          5454.65,
+          5442.8
+        ],
+        "lobbyFPS": [
+          32.68,
+          33.26
+        ],
+        "battleFPS": [
+          36.45,
+          36.97
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          41.65,
+          33.45
+        ],
+        "battleStallsOver100Mean": [
+          0,
+          0
+        ]
+      },
+      "checks": {
+        "pairedMarks": 96,
+        "pairedComposites": 30,
+        "phoneStrip60Hz": [
+          310,
+          442
+        ],
+        "portraitLumaP90": [
+          224.17,
+          150.38
+        ],
+        "wetSillPreserved": true,
+        "drawDelta": 0,
+        "matchHash": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713",
+        "controlImages": [
+          75,
+          7
+        ]
+      },
+      "evidence": "At the same 375px portrait lens the west lamp keeps a warm center instead of a near-white cut edge. All 133 timed, fully composited phone pairs kept the central gate pixels. High and Auto widescreen keep their wet sill and lose the oversized orange spill. No dialogue, camera, actor or duration change. Cross-scene controls include isolated raster residuals, not blanket pixel parity.",
+      "next": "Protect the restrained foreground and distinct bell and waterfall silhouettes. Keep the separate review of contact and rain feedback from changing the opening or the actual combat simulation."
+    },
     {
       "id": "thang-van-armor-return",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

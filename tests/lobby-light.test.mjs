@@ -66,3 +66,49 @@ test('lobby light holds behind overlays and leaves with the exact lens blend, no
     assert.equal(strength(sample('battle',0,{reduced:true})),0);
   }
 });
+
+test('gate dolly only cuts the west lamp flare without moving its billboards or touching another chart',()=>{
+  const w=new Sanctuary(),index=w.lights.findIndex(({p})=>p.x===-2.92&&p.z===-2.1);
+  assert.ok(index>=0);
+  // Only this wick's material chart fits the shader's west aperture.
+  let matched=0;
+  const v=w.ruins.data.vertices;
+  for(let i=0;i<v.length;i+=STRIDE){
+    if(v[i+7]!==LIGHT||v[i+14]<=0)continue;
+    const near=Math.abs(v[i]+2.92)<.16&&Math.abs(v[i+2]+2.10)<.16;
+    const wick=w.lights[index].p;
+    assert.equal(near,Math.hypot(v[i]-wick.x,v[i+2]-wick.z)<.3*w.lights[index].size);
+    if(near&&Math.abs(v[i+5])<.1)matched++;
+  }
+  assert.equal(matched,32);
+  const camera=new Camera();
+  const battle=new Combat(()=>{});
+  battle.start();
+  for(const aspect of [16/9,375/667]){
+    const sample=t=>camera.sample(1/60,{mode:'intro',aspect,hero:battle.hero,actors:[battle.hero],wave:1,t,clock:t});
+    let prev;
+    for(let frame=310;frame<=436;frame++){
+      const t=frame/60,cam=sample(t);
+      assert.equal(cam.shot,'moon gate');
+      const glow=shot=>{
+        w.update(t,{...cam,shot},1);
+        return w.glow.v.slice();
+      };
+      const open=glow('rain basin'),screened=glow(cam.shot);
+      assert.equal(open.length,screened.length);
+      let changed=0,ratio;
+      for(let i=0;i<open.length;i++){
+        if(open[i]===screened[i])continue;
+        assert.equal(i%STRIDE,11);
+        assert.equal(open[i-4],GLOW);
+        assert.equal(Math.floor(i/(STRIDE*8)),index);
+        ratio=screened[i]/open[i];
+        assert.ok(ratio>.2&&ratio<.35);
+        changed++;
+      }
+      assert.equal(changed,8);
+      if(prev!==undefined)assert.ok(Math.abs(prev-ratio)<.01);
+      prev=ratio;
+    }
+  }
+});

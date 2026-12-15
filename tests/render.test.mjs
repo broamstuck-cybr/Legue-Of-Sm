@@ -313,3 +313,16 @@ test('light cuts and W on separate actors share the mirror without contaminating
   r.draw(cam,draws,[actors[0]],12.2,null,{battle:1});
   assert.equal(frames.find(v=>v.target===r.beauty).mask,0);
 });
+
+test('the gate aperture profile follows both real and mirrored views and clears on the next cut',()=>{
+  const {r,b}=fixture(),frames=[];
+  b.maps=[];b.begin=b.end=()=>{};
+  b.pass=(target,u)=>{if(target===r.beauty||target===r.reflection)frames.push(u[71])};
+  const cam={eye:V(0,1,4),aim:V(0,1,0),fov:46};
+  const draws={casters:[],echo:[],world:[],mist:[],fx:[],reflectedFx:[]};
+  for(const [shot,courtShade,battle] of [['rain basin',0,0],['moon gate',0,0],['valley',0,0],
+    ['lobby',1,0],['battle',.5,1],['battle',0,1]]){
+    r.draw({...cam,shot,courtShade},draws,[],12,null,{battle});
+  }
+  assert.deepEqual(frames,[0,0,2,2,0,0,-1,-1,-.5,-.5,1,1]);
+});
