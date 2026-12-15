@@ -108,3 +108,16 @@ A separate diagnostic build sampled asynchronous GPU elapsed queries on an Intel
 ### Keep the sight line through the fringe
 
 Run tools/check-skin.cjs to replay the rig. It includes tools/check-fringe.cjs, which transforms the rigid J03 hair triangles into head space through their actual inverse bind, transforms the study camera back to the same space each frame, and tests the moving corneal pigment centre and four nearby points against those triangles. The check includes the blink, without treating the lid as a hair occluder. It is specific to this rig, camera rail and rigid-hair material, not a general screen-space visibility solver. Verification still needs the actual rendered eyes from both backends.
+
+### Reproduce the short-screen checks
+
+The normal HUD has no per-frame layout query. A DOM size observer measures the health group and action bar on a size change only, keeping the regular arrangement whenever it fits. It does not invalidate render targets. Insets remain CSS env values in production. A two-column pause menu on short screens follows the same DOM and Tab order. Its grid is centered inside the left and right safe edges, not around the center of the physical display.
+
+Native browser touch and a long battle stress two different things. From the project root, after an offline build:
+
+```sh
+PHONE_WIDTH=568 PHONE_HEIGHT=320 ROOT_TEXT=150 SCREEN_DPR=1 SAFE_AREA=1 QUALITY=Balanced PHONE_ONLY=1 node tools/gallery.cjs
+PHONE_WIDTH=568 PHONE_HEIGHT=320 ROOT_TEXT=150 SCREEN_DPR=1 SAFE_AREA=1 QUALITY=Balanced TOUCH_DUEL=1 CHECK_LAYOUT=1 node tools/gallery.cjs
+```
+
+The first sends real browser touch events through CDP and checks resize-safe targets and return focus. Use ROOT_TEXT=125 SCREEN_DPR=2 for the second size profile. The second command deliberately replays the ordinary keyboard Q/W/E/R and J sequence in a touch-layout viewport so we can repeat the same earned double-digit combo, guard window and victory. It is not a claim that a human won a battle on a phone. Both screenshot the actual DOM over the rendered stage. The automated guard test waits for the entrance animation, then checks all neighboring rectangles and the actor axis at three world heights. It retains the frame if the test fails. Root text percentage is a test-only CSS multiplier on the game’s computed base, not whole-page zoom.

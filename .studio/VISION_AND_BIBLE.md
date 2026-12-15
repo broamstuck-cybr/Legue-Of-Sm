@@ -15,3 +15,5 @@ A quiet place remembers rain. The player meets the blue-scarf swordsman, talks t
 - **Benchmarks:** Afterlight wet materials and Longwind vista/depth first; GTA for material/atmosphere, Genshin for character and world, Honkai for editorial character cuts. Compare one property at a time, not AAA parity. Real in-engine gameplay/studies only, never imagined frames. Any axis below 90 or unscored vetoes milestone release readiness.
 
 **Two-thumb rule.** Show the nameplate, wave, numeric HP and named meters together. Keep a clear lane between the thumb pad and the attack cluster; the top tools must not sit on top of vital labels. Localized quality labels preserve the actual backend name and distinguish internal HDR from display output. Grade controls through a real browser hit test and keyboard return path, not an isolated design image.
+
+**Read while playing.** Enlarged combat text must not push a control into a notch or over 1001. Keep the touch targets still as a hint appears. On a short screen give pause actions a second column, not smaller letters. Judge a hint at the moment a player actually earns it with the real character and guard, not against empty scenery.

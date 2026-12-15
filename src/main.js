@@ -107,7 +107,7 @@ class Game {
     }
     if(e.type==='wave')this.damage.clear();
     if(e.type==='hit'&&this.mode==='battle'&&!this.hidden&&this.prefs.hitNumbers)this.damage.hit(e,this.elapsed);
-    if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.','combat');
+    if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ: kỹ năng, đòn trên không hoặc đánh sau lưng.','combat');
   }
   persist(){if(!capture)save(this.prefs)}
   async preference({key,value}){

@@ -183,7 +183,7 @@ export class UI {
     this.action=action;this.prefs=prefs;
     root.innerHTML=film+`<div id="screens">${lobby}${preview}${battle}${photo}${tools}
       <div id="showcase">${word('showcase','back','Quay lại','return')}</div>
-      </div>${settings}${stop}<div id="fps" hidden></div><div id="toast" hidden role="status"></div>`;
+      </div>${settings}${stop}<div id="fps" hidden><span id="fpsRate"></span> FPS<span id="fpsBackend"></span></div><div id="toast" hidden role="status"></div>`;
     const $=this.$=selector=>root.querySelector(selector);
     const all=this.all=selector=>[...root.querySelectorAll(selector)];
     this.el=Object.fromEntries(all('[id]').map(el=>[el.id,el]));
@@ -191,6 +191,20 @@ export class UI {
     this.samples=all('#preview .art');
     this.filmTitle=$('.film-title');
     this.cast=$('.casting i');
+    // Size observer only: no geometry reads in the game update loop. Keep the
+    // normal HUD where it fits and make room for enlarged text on small screens.
+    const vitals=$('.vitals'),actionBar=this.el.toolbar;
+    const fitHUD=()=>{
+      if(this.scene!=='battle'){root.classList.remove('hud-tight');return;}
+      const safe=root.clientWidth;
+      if(safe>450){root.classList.remove('hud-tight');return;}
+      const v=vitals.getBoundingClientRect(),t=actionBar.getBoundingClientRect();
+      root.classList.toggle('hud-tight',safe<=366?v.height>63:v.right+6>t.left);
+    };
+    if(typeof ResizeObserver==='function'){
+      const sizes=new ResizeObserver(fitHUD);
+      for(const target of [root,vitals,actionBar])sizes.observe(target);
+    }
     this.loader=document.querySelector('#loading');
     this.nextTab='display';
     this.origins=new Map();
@@ -420,6 +434,9 @@ export class UI {
     if(s.mode==='battle'&&!s.hidden)this.drawBattle(s.combat);
     const hud=!!p.showFps&&!s.hidden&&!this.modal&&s.mode!=='intro';
     show(el.fps,hud);
-    if(hud)text(el.fps,Math.round(s.fps||0)+' FPS · '+s.backend);
+    if(hud){
+      text(el.fpsRate,s.fps>0?String(Math.round(s.fps)):'…');
+      text(el.fpsBackend,' · '+s.backend);
+    }
   }
 }

@@ -11,6 +11,9 @@ const detailed=!!process.env.CUT_FRAMES,turn=!!process.env.RIGHT_FIRST;
 const interrupt=!!process.env.CHECK_MODAL;
 const holdMouse=!!process.env.MOUSE_ATTACK;
 const auditLayout=!!process.env.CHECK_LAYOUT;
+// CSS scale and safe-area emulation, not a claim of physical OS text zoom.
+const scale=+(process.env.ROOT_TEXT||100), dpr=+(process.env.SCREEN_DPR||1);
+const enlarge=scale!==100||!!process.env.SAFE_AREA;
 const surfacePairs=!!process.env.CHECK_SURFACE;
 const scenic=!!process.env.INTRO_ONLY;
 const showDamage=!!process.env.CHECK_DAMAGE;
@@ -31,10 +34,27 @@ function valid(s){
   assert.equal(r.quality,quality,'do not grade a fallback as the requested tier');
   assert.equal(r.backend,quality==='Ultra'?'WebGPU':'WebGL 2');
 }
+// A UI-only gap test missed a perfectly spaced full-width message covering
+// 1001. Probe three body heights on the actor's actual world axis; this is not
+// a substitute for visually checking the silhouette and weapon in the frame.
+function bodyLane(camera,hero,box,viewport){
+  const {eye,aim,fov}=camera;
+  const [ax,ay,az]=aim.map((a,i)=>a-eye[i]);
+  const l=Math.hypot(ax,ay,az),h=Math.hypot(ax,az);
+  const centerX=viewport.width/2,centerY=viewport.height/2;
+  const focal=centerY/Math.tan(fov*Math.PI/360);
+  return [.85,1.22,1.64].map(y=>{
+    const x=hero.x-eye[0],dy=hero.y+y-eye[1],z=hero.z-eye[2];
+    const depth=(ax*x+ay*dy+az*z)/l;
+    const sx=centerX+focal*((-az*x+ax*z)/h)/depth;
+    const sy=centerY-focal*((h*dy-ay*(ax*x+az*z)/h)/l)/depth;
+    return {height:y,x:sx,y:sy,gap:Math.max(sx-box.right,box.left-sx,sy-box.bottom,box.top-sy)};
+  });
+}
 async function inspect(browser,portrait=false){
   const viewport=portrait?{width:+process.env.PHONE_WIDTH||375,height:+process.env.PHONE_HEIGHT||667}:{width:1280,height:720};
   const page=await browser.newPage({viewport,offline:true,reducedMotion:'no-preference',
-    hasTouch:portrait,isMobile:portrait,deviceScaleFactor:1});
+    hasTouch:portrait,isMobile:portrait,deviceScaleFactor:portrait?dpr:1});
   page.setDefaultTimeout(30000);
   page.on('pageerror',e=>report.errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,250))});
@@ -42,6 +62,24 @@ async function inspect(browser,portrait=false){
   await page.goto(file(entry)+'?capture=1&quality='+encodeURIComponent(quality));
   await page.waitForFunction(()=>window.Legue?.step);
   await page.evaluate(()=>document.fonts.ready);
+  if(portrait&&enlarge){
+    const session=await page.context().newCDPSession(page);
+    const insets=viewport.width>viewport.height?{left:32,right:26,bottom:14,top:0}:{left:0,right:0,top:24,bottom:20};
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+    report.textScale=await page.evaluate(async scale=>{
+      const root=document.documentElement,base=parseFloat(getComputedStyle(root).fontSize);
+      root.style.fontSize=(base*scale/100)+'px';
+      const probe=document.createElement('i');
+      probe.style.cssText='position:absolute;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+      document.body.append(probe);
+      const p=getComputedStyle(probe),keys=['Top','Right','Bottom','Left'];
+      const measured=Object.fromEntries(keys.map(k=>[k.toLowerCase(),parseFloat(p['padding'+k])]));
+      probe.remove();
+      await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+      return {scale,base,measured,dpr:devicePixelRatio,fontSize:parseFloat(getComputedStyle(root).fontSize)};
+    },scale);
+    assert.deepEqual(report.textScale.measured,insets);assert.equal(report.textScale.dpr,dpr);
+  }
   const step=(count=1,dt=1/60)=>page.evaluate(([count,dt])=>{
     for(let i=0;i<count;i++)Legue.step(dt);
     return Legue.snapshot();
@@ -170,9 +208,21 @@ async function inspect(browser,portrait=false){
     await record('phone-lobby',true);
     await button('toolbar','settings');await step(2);
     await record('phone-settings',true);
+    if(enlarge){
+      const close=page.locator('#settings [data-act="close"]');
+      const box=report.close=await close.boundingBox();
+      const {left,right,top}=report.textScale.measured;
+      assert.ok(box.x>=left&&box.y>=top&&box.x+box.width<=viewport.width-right);
+      assert.ok(box.width>=44&&box.height>=44);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      assert.ok(await page.evaluate(()=>document.querySelector('#settings').contains(document.activeElement)));
+      await page.locator('#settings [data-option="showFps"]').check();
+    }
     await page.locator('#settings [data-tab=controls]').click();
     await record('phone-controls',true);await key('Escape');await step(1);
     report.afterSettings=await inputInfo();
+    if(enlarge)assert.equal(report.afterSettings.focus,'settings');
     await button('lobby','battle');await step(58);
     await record('phone-hud',true);
     const check=await page.evaluate(()=>{
@@ -185,17 +235,33 @@ async function inspect(browser,portrait=false){
       });
       const vitals=document.querySelector('.vitals').getBoundingClientRect(),
         tools=document.querySelector('#toolbar').getBoundingClientRect();
-      return {targets,vitals:vitals.toJSON(),tools:tools.toJSON(),
+      // The text can overflow a fixed-size box even when its backing plate
+      // clears the toolbar. Check the actual HP, name and meter extents too.
+      const details=Object.fromEntries(['#hp-text','#wave','#health','#rage','#fps'].map(id=>[id,
+        document.querySelector(id).getBoundingClientRect().toJSON()]));
+      return {targets,details,vitals:vitals.toJSON(),tools:tools.toJSON(),
         overlap:Math.min(vitals.right,tools.right)>Math.max(vitals.x,tools.x)&&
           Math.min(vitals.bottom,tools.bottom)>Math.max(vitals.y,tools.y),
         wave:document.querySelector('#wave').textContent,
         health:document.querySelector('#health').getAttribute('aria-valuenow')};
     });
     report.touch=check;
+    if(enlarge)for(const t of check.targets)assert.ok(t.w>=44&&t.h>=44,t.selector+' below 44px');
     for(const t of check.targets)assert.ok(t.reachable&&t.w>=39&&t.h>=39,t.selector);
     const native=await page.context().newCDPSession(page);
     const touch=(type,...touchPoints)=>native.send('Input.dispatchTouchEvent',{type,touchPoints});
     assert.equal(check.overlap,false,'vitals overlap toolbar');
+    if(enlarge){
+      const {vitals,tools,details}=check;
+      for(const [name,d] of Object.entries(details)){
+        assert.ok(d.width>0&&d.height>0,name+' not visible');
+        if(name!=='#fps')assert.ok(d.left>=vitals.left-1&&d.right<=vitals.right+1,name+' extends beyond vitals');
+        for(const obstacle of name==='#fps'?[tools,vitals]:[tools,details['#fps']]){
+          const gap=Math.max(d.left-obstacle.right,obstacle.left-d.right,d.top-obstacle.bottom,obstacle.top-d.bottom);
+          assert.ok(gap>=0,name+' blocked by another HUD element');
+        }
+      }
+    }
     const [pad,attack,,,q]=check.targets;
     const stick={x:pad.x,y:pad.y,id:1},hit={x:attack.x,y:attack.y,id:2};
     const read=async n=>(await step(n)).combat.hero;
@@ -220,6 +286,16 @@ async function inspect(browser,portrait=false){
     Object.assign(report.touch,{x:[start.x,moved.x,stop.x,rest.x],moves:[first.move,second.move,skill.move]});
     await button('toolbar','pause');await step(1);
     await record('phone-pause',true);
+    if(enlarge){
+      const {left,right,top,bottom}=report.textScale.measured;
+      const actions=report.images['phone-pause'].buttons;
+      assert.equal(actions.length,4,'all pause choices visible');
+      for(const b of actions){
+        assert.ok(b.w>=44&&b.h>=44,'small pause target: '+b.name);
+        assert.ok(b.x>=left&&b.y>=top&&b.x+b.w<=viewport.width-right+.01&&
+          b.y+b.h<=viewport.height-bottom+.01,'outside safe area: '+b.name);
+      }
+    }
     await key('Escape');assert.equal((await step()).mode,'battle');
     report.afterPause=await inputInfo();
     await key('Escape');await button('stop','retry');await step(55);
@@ -240,6 +316,11 @@ async function inspect(browser,portrait=false){
   }
   if(duelTouch||reduced||turn){
     await key('Escape');await step(22);
+    if(portrait&&enlarge){
+      await button('toolbar','settings');
+      await page.locator('#settings [data-option="showFps"]').check();
+      await key('Escape');assert.ok((await step()).prefs.showFps);
+    }
     if(reduced){
       await button('toolbar','settings');
       await page.locator('#settings [data-option="reducedMotion"]').check();
@@ -328,24 +409,38 @@ async function inspect(browser,portrait=false){
           // the actual resting boxes; reading before layout can miss overlap.
           const toast=document.querySelector('#toast');
           if(!toast.hidden)await Promise.all(toast.getAnimations().map(a=>a.finished));
-          const entries=['#combo','#toolbar','#toast','.vitals','#move-pad','#touch-hit','#battle .art-q','#battle .art-r'];
+          const entries=['#combo','#toolbar','#toast','#fps','.vitals','#move-pad','#touch-hit','#battle .art-q','#battle .art-r'];
           return Object.fromEntries(entries.map(id=>{
             const node=document.querySelector(id);
             const rect=node.getBoundingClientRect();
             return [id,{...rect.toJSON(),text:node.textContent.trim().slice(0,90)}];
           }));
         });
+        // Preserve the failing frame and measured boxes even on a red check.
+        await record('hud-'+label,true);
+        const sep={};
+        report.layout[label]={frame,wave,combo,boxes,sep};
         const important=boxes[label==='double'?'#combo':'#toast'];
         assert.ok(important.width>0&&important.height>0&&important.left>=0&&important.right<=viewport.width);
         if(label==='guard')assert.match(important.text,/thế thủ/);
-        const sep={};
         for(const [name,box] of Object.entries(boxes)){
           if(!box.width||!box.height||box===important)continue;
           sep[name]=Math.max(important.top-box.bottom,box.top-important.bottom,important.left-box.right,box.left-important.right);
           assert.ok(sep[name]>=3,label+' too close to '+name+': '+sep[name].toFixed(2));
         }
-        report.layout[label]={frame,wave,combo,boxes,sep};
-        await record('hud-'+label,true);
+        if(enlarge){
+          const parts=['#combo','#toolbar','#toast','#fps','.vitals'];
+          for(const [i,a] of parts.entries())for(const b of parts.slice(i+1)){
+            const l=boxes[a],r=boxes[b];
+            if(!l.width||!r.width)continue;
+            const gap=Math.max(l.left-r.right,r.left-l.right,l.top-r.bottom,r.top-l.bottom);
+            assert.ok(gap>=0,label+' overlap '+a+' and '+b+': '+gap.toFixed(1));
+          }
+        }
+        if(label==='guard'){
+          const lane=report.layout.guard.actorDistance=bodyLane(current.camera,hero,important,viewport);
+          assert.ok(lane.every(p=>p.gap>=8),'guard hint covers the player: '+JSON.stringify(lane));
+        }
       }
     }
     if(inspectGuard&&(frame===41||frame===348||frame===693||frame===894||frame===993||frame===1007)){

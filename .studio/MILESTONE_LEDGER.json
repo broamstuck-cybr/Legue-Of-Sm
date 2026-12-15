@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Matched 1280×720 WebGL 2 High and WebGPU Ultra frame 33–51 series, each with moving reflections on and off. High frame 41 bright low-chroma shoulder pixels 432→7, outer arc strong cyan pixels unchanged at 1,702. The full High and reduced-motion 375×667 Balanced routes each end on step 1,523 with 106 HP and two R casts, with the same combat digest as before. Reduced guard at frame 1007 remains clear even as a separate enemy takes a light hit.",
-      "next": "A/B the opaque world order without sacrificing image fidelity. Then assess four finer authored forelocks and accessible text scaling separately."
+      "evidence": "10 emulated coarse-pointer profiles: 320×568, 375×667, 540×320, 568×320 and 740×360; root text at 150% DPR 1 and 125% DPR 2; measured asymmetric safe insets. Joystick movement/release, held attack, Q and paired touches, modal close/return all passed. Every final reported action target at least 44 CSS pixels. The last pause-only correction was separately retested on the five relevant landscape cases, all 35 raw canvas frames unchanged. Three additional actual full 150% landscape header replays reached 1,523 steps, two R and 106 HP.",
+      "next": "Try the sky behind opaque depth on a scratch build. Keep the current image, raster and effects unless native A/B, real throughput and visual checks support the change."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "controls-02-large-text",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Amend the enlarged-type scope without assigning a new aesthetic score. Full UI review across physical devices, every gesture and the optional readouts is still open.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Keep larger type, guard advice, pause and touch targets clear of each other on narrow and short formats",
+      "packageSha256": "f15e3cb8e6d3498543f0abd63eb2fe0465e64836f57628a5fc8f79257ea4fca5",
+      "tests": 71,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          157000000,
+          157000000,
+          157000000,
+          157000000
+        ],
+        "lobby": {
+          "fps": 33.6,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.14,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        }
+      },
+      "evidence": "10 emulated coarse-pointer profiles: 320×568, 375×667, 540×320, 568×320 and 740×360; root text at 150% DPR 1 and 125% DPR 2; measured asymmetric safe insets. Joystick movement/release, held attack, Q and paired touches, modal close/return all passed. Every final reported action target at least 44 CSS pixels. The last pause-only correction was separately retested on the five relevant landscape cases, all 35 raw canvas frames unchanged. Three additional actual full 150% landscape header replays reached 1,523 steps, two R and 106 HP.",
+      "next": "Try the sky behind opaque depth on a scratch build. Keep the current image, raster and effects unless native A/B, real throughput and visual checks support the change."
+    },
     {
       "id": "1001-07-fringe",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
