@@ -1,5 +1,6 @@
 // Legue Of Sm · live interface. The host alone owns gameplay state and preferences.
 import {DIRECTOR} from './director.js';
+import {canTraceStone} from './render.js';
 
 const iconPaths={
   crest:'M5 22A12 12 0 1 1 27 22 M6 25l10 5 10-5 M4 12q12 3 24 0 M7 16h18 M10 13v9l-2 3 M22 13v9l2 3 M13 21l6-5-2 5-4 5Z',
@@ -35,7 +36,7 @@ const word=(act,ico,label,extra='')=>`<button type="button" class="word ${extra}
 const arts={q:['Ảnh Bộ','Lướt nhanh, chém xuyên đội hình.'],w:['Thăng Vân','Hất đối thủ lên để nối đòn trên không.'],e:['Hồi Phong','Quét một vòng quanh người.'],r:['Vạn Ảnh','Dồn đầy nộ để tung chuỗi liên trảm.']};
 const skills=Object.keys(arts);
 const qualityNames={Auto:'Tự động',Smooth:'Mượt',Balanced:'Cân bằng',High:'Cao',Cinema:'Điện ảnh',Ultra:'Ultra'};
-const toggles=[['reflections','Phản chiếu mặt nước'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['audio','Âm thanh']];
+const toggles=[['reflections','Phản chiếu mặt nước'],['relief','Vân đá nổi'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['audio','Âm thanh']];
 const menuTop=`<header class="sheet-head"><h2>Cài đặt</h2>${btn('close','close','Đóng cài đặt')}</header>`;
 const tools=`<nav id="toolbar" class="glass" aria-label="Công cụ">
   ${btn('pause','pause','Tạm dừng (Esc)')}
@@ -295,7 +296,13 @@ export class UI {
     show(this.el['gpu-note'],!support);
     text(this.el['renderer-name'],[backend,hdr?'HDR nội bộ':''].filter(Boolean).join(' · '));
     for(const b of this.all('[data-layout]'))attr(b,'aria-pressed',b.dataset.layout===p.layout);
-    for(const el of this.all('[data-option]'))el.checked=!!p[el.dataset.option];
+    for(const el of this.all('[data-option]')){
+      if(el.dataset.option==='relief'){
+        el.disabled=!canTraceStone(p.quality);
+        text(el.parentElement.firstElementChild,el.disabled?'Vân đá nổi (từ mức Cao)':'Vân đá nổi');
+      }
+      el.checked=!el.disabled&&!!p[el.dataset.option];
+    }
     this.el.exposure.value=p.exposure||0;
     this.setEv(p.exposure);
     const sound=this.$('[data-act="audio"]');

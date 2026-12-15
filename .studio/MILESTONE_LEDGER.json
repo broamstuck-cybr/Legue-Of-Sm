@@ -106,8 +106,8 @@
   },
   "latestScores": {
     "silhouetteProportions": 76,
-    "microSurfaceFiligree": 70,
-    "lightingReflections": 76,
+    "microSurfaceFiligree": 73,
+    "lightingReflections": 79,
     "combatVfx": 79,
     "uiCraft": 78,
     "fpsStability": 50
@@ -124,8 +124,8 @@
       "id": "research-materials",
       "phase": 1,
       "status": "BUILDING",
-      "evidence": "Primary/official reference observations and verified source writeup. Existing paired shaders/material worker/bakes, no new shader import.",
-      "next": "Baked facial SDF + original packed controls and POM duel A/B on bust and dry stone within benchmark budget."
+      "evidence": "High WebGL 2 and Ultra WebGPU RGBA16F on Intel: independent normal-only, relief and reflection-off checks at locked lens, exposure, time, clock and combat state. Live High reflected cyan response in a fixed 550×190 bottom crop: 62 / 1,691 / 9,921 / 10,520 / 201 pixels at frames 39 / 40 / 41 / 42 / 51. Natural Q-then-held-J reaches victory with unchanged 1,523-tick bddf275d digest. Regular fresh profile saves OFF and ON across reload and tier changes; unsupported presets keep the preference but disable the switch. 375×667 touch replay and six-angle review pass this gate.",
+      "next": "Continue to break the one sharp reflected patch at the basin bevel without losing the live edge or near-boot contact. Combat arc and narrow HUD are separate. No 60 FPS claim."
     },
     {
       "id": "hero-1001",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "rain-on-chipped-courses",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":79,"uiCraft":78,"fpsStability":50},
+      "scoreRationale": "Subjective, six actual camera checks: paver normals, near relief and a connected moving reflection read better. Retain a penalty for the squared basin highlight. No new frame-rate clearance.",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Authored dry/damp/pool response, high-tier parallax and physical checkbox only",
+      "packageSha256": "8a896ec5d658469b015cedbe89b151beb243dab38d2b330e8ebd7e93860fdfab",
+      "tests": 48,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          177000000,
+          177000000,
+          177000000,
+          177000000
+        ],
+        "lobby": {
+          "fps": 31.49,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.97,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50.1,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "High WebGL 2 and Ultra WebGPU RGBA16F on Intel: independent normal-only, relief and reflection-off checks at locked lens, exposure, time, clock and combat state. Live High reflected cyan response in a fixed 550×190 bottom crop: 62 / 1,691 / 9,921 / 10,520 / 201 pixels at frames 39 / 40 / 41 / 42 / 51. Natural Q-then-held-J reaches victory with unchanged 1,523-tick bddf275d digest. Regular fresh profile saves OFF and ON across reload and tier changes; unsupported presets keep the preference but disable the switch. 375×667 touch replay and six-angle review pass this gate.",
+      "next": "Continue to break the one sharp reflected patch at the basin bevel without losing the live edge or near-boot contact. Combat arc and narrow HUD are separate. No 60 FPS claim."
+    },
     {
       "id": "court-03-apron",
       "date": "2026-12-15",

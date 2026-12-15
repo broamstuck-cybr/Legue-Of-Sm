@@ -2,7 +2,7 @@ import {pass} from './gorge.js';
 import {moonGate} from './moongate.js';
 import {garden} from './garden.js';
 import {V,M,PI,TAU,cos,sin,rng,abs,max,min,lerp,clamp,smooth,sqrt,mul,axis,frame,loc} from './math.js';
-import {Mesh,UP,FRONT,STONE,CLIFF,IRON,CLOTH,FLOOR,LEAF,LIGHT,WOOD,WATERFALL,FAR,BANNER,
+import {Mesh,STRIDE,UP,FRONT,STONE,CLIFF,IRON,CLOTH,FLOOR,LEAF,LIGHT,WOOD,WATERFALL,FAR,BANNER,
  GLOW,MIST,EMBER,CINDER,DROP,RIPPLE,loft,cap,edges,oct,oval,stroke,circle,block,curve,billboard,plate} from './mesh.js';
 
 const shale=[.147,.172,.174], granite=[.244,.252,.237], slate=[.065,.082,.084], jade=[.081,.124,.121],
@@ -88,6 +88,25 @@ export function courtApron(g){
     }
   }
 }
+// Preserve exactly the same stone geometry/UVs; FLOOR aux.xy stores the
+// continuous inward ramp to the nearest clipped edge at the centre (metres)
+// and an authored-cap flag. One centre value prevents fan seams between faces.
+function rainCap(g,ring,color){
+  const center=V();for(const p of ring)center.add(p);center.divideScalar(ring.length);
+  let inset=Infinity;
+  for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],p=b.x-a.x,q=b.z-a.z;
+    inset=min(inset,abs(p*(center.z-a.z)-q*(center.x-a.x))/Math.hypot(p,q));
+  }
+  for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],from=g.n;
+    g.tri(center,a,b,color,FLOOR,1,.35);
+    for(let j=0;j<3;j++){
+      g.v[(from+j)*STRIDE+14]=j===0?inset:0;
+      g.v[(from+j)*STRIDE+15]=1;
+    }
+  }
+}
 function deck(r){
   const g=new Mesh('rain-polished basalt court');
   // Staggered courses with broken corners and recesses. The undercroft remains visible in cracks.
@@ -96,12 +115,16 @@ function deck(r){
     let z=j*1.004,x=-17.3+r(-.44,.35);
     while(x<17){
       let w=r(1.15,2.15),X=x+w*.5;
-      let tile=oct(X,-.021+r(-.002,.002),z,w*.5-.014,.487,r(.027,.147));
-      for(let p of tile){p.x+=r(-.014,.014);p.z+=r(-.015,.015)}
+      const y=-.021+r(-.002,.002),bevel=r(.027,.147);
+      const tile=oct(X,y,z,w*.5-.014,.487,bevel);
+      // Very small chipped corners can reverse if their independent jitter is
+      // larger than the cut. Preserve RNG cadence; bound it only on those cuts.
+      const jitter=min(1,bevel*.487/.034);
+      for(const p of tile){p.x+=r(-.014,.014)*jitter;p.z+=r(-.015,.015)*jitter}
       const ring=tile.map(p=>V(lerp(X,p.x,.977),.0018+r(-.00043,.00043),lerp(z,p.z,.968)));
       const shade=r(.58,1.32),c=mul((j%3?shale:[.175,.178,.151]),shade);
       edges(g,tile.map(p=>V(p.x,-.107,p.z)),tile,ink,STONE,.84);
-      edges(g,tile,ring,mul(c,1.5),STONE,1);cap(g,ring,c,FLOOR,true,1,.35);
+      edges(g,tile,ring,mul(c,1.5),STONE,1);rainCap(g,ring,c);
       x+=w;
     }
   }

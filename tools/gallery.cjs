@@ -9,6 +9,10 @@ const quality=process.env.QUALITY||'Balanced';
 const reduced=!!process.env.REDUCED,duelTouch=!!process.env.TOUCH_DUEL;
 const detailed=!!process.env.CUT_FRAMES,turn=!!process.env.RIGHT_FIRST;
 const interrupt=!!process.env.CHECK_MODAL;
+const surfacePairs=!!process.env.CHECK_SURFACE;
+const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
+const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
+const wetViews=new Set(['basin','lobby','grazing','wide-hud','combo','finisher','ultimate-contact','oni-contact','oni-finale','phone-hud']);
 const firstOnly=turn||!!process.env.FIRST_ONLY;
 const root='evidence/local';
 fs.mkdirSync(root,{recursive:true});
@@ -87,6 +91,38 @@ async function inspect(browser,portrait=false){
     }
     fs.writeFileSync(path.join(dir,'partial.json'),JSON.stringify(report));
     console.log(name,mode,combat.wave,combat.hero.move,combat.combo,renderer.draws);
+    if(surfacePairs&&(wetViews.has(name)||/^edge-\d+$/.test(name))){
+      // Reuse the same settings action as the in-game switch; the clock stays
+      // fixed even in the opening, when the settings sheet is unavailable.
+      const mirror=value=>page.evaluate(value=>Legue.action('pref',{key:'reflections',value}),value);
+      const relief=value=>page.evaluate(value=>Legue.action('pref',{key:'relief',value}),value);
+      if(['High','Cinema','Ultra'].includes(quality)&&['basin','grazing','combo'].includes(name)){
+        assert.ok(s.prefs.relief);
+        try{
+          await relief(false);
+          const flat=await record(name+'-normal',false);
+          assert.equal(flat.prefs.relief,false);
+          for(const k of ['mode','clock','elapsed','combat','camera','lens'])
+            assert.deepEqual(flat[k],s[k],name+': changed '+k+' while inspecting relief');
+          assert.deepEqual(flat.renderer.pixels,s.renderer.pixels);
+          assert.equal(flat.renderer.draws,s.renderer.draws);
+        }finally{await relief(true)}
+      }
+      assert.equal(s.prefs.reflections,true);
+      try{
+        await mirror(false);
+        const off=await record(name+'-matte',false);
+        assert.equal(off.prefs.reflections,false);
+        for(const k of ['mode','clock','elapsed','combat','camera','lens'])
+          assert.deepEqual(off[k],s[k],name+': changed '+k+' while inspecting surfaces');
+        assert.deepEqual(off.renderer.pixels.reflection,[2,2]);
+        assert.ok(off.renderer.draws<s.renderer.draws);
+      }finally{
+        await mirror(true);
+        const restored=await step(1,0);
+        assert.deepEqual(restored.renderer.pixels,s.renderer.pixels);
+      }
+    }
     return s;
   }
   const drag=async(dx,dy,button='left')=>{
@@ -245,6 +281,7 @@ async function inspect(browser,portrait=false){
     if(detailed&&((frame>=680&&frame<=697)||(frame>=1213&&frame<=1229))&&!shots.has(frame)){
       await record('cut-'+frame,true);
     }
+    if(tracePaving&&frame>=33&&frame<=51&&frame!==41)await record('edge-'+frame);
     if(shots.has(frame)){
       if(frame===41){assert.equal(hero.move,'attack2');assert.equal(combo,3)}
       if(frame===538)assert.equal(rage,100);
@@ -257,9 +294,15 @@ async function inspect(browser,portrait=false){
       if([765,1304].includes(frame))assert.equal(current.camera.shot,'battle');
       await record(shots.get(frame),true);
     }
+    if(inspectPaving&&frame===(tracePaving?51:41))break;
     if(firstOnly&&frame===765)break;
   }
   await page.keyboard.up('j');
+  if(inspectPaving){
+    assert.equal(current.mode,'battle');
+    report.paving={frames:flow.length,simulationHash:digest(JSON.stringify(flow))};
+    await page.close();return;
+  }
   assert.equal(current.mode,firstOnly?'battle':'victory');
   const earned=await page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='ultimate'));
   assert.equal(earned.length,firstOnly?1:2);
@@ -280,5 +323,5 @@ async function inspect(browser,portrait=false){
     await browser.close();
     fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
   }
-  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||'touch');
+  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||report.paving?.simulationHash||'touch');
 })().catch(err=>{console.error(err);process.exitCode=1});

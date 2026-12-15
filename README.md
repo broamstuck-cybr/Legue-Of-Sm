@@ -27,6 +27,8 @@ Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng
 
 **Auto** tự giảm độ phân giải nội bộ khi máy chịu tải. **Smooth**, **Balanced**, **High**, **Cinema** chọn mức cố định. **Ultra** dùng WebGPU khi thiết bị cho phép; nếu không khởi tạo được, trò chơi trở về WebGL 2 với nhãn mức thực tế. Thử **Smooth** và tắt phản chiếu nếu máy yếu.
 
+**Vân đá nổi** thêm chiều sâu cho vết nứt khi nhìn nghiêng ở mức **Cao**, **Điện ảnh** và **Ultra**. Những mức nhẹ hơn giữ vân bề mặt, tạm tắt hiệu ứng chiều sâu nhưng vẫn nhớ lựa chọn của bạn. **Phản chiếu mặt nước** điều khiển riêng hình bóng trên các vũng nước.
+
 Mục tiêu màu tuyến tính RGBA16F phụ thuộc vào hỗ trợ render-to-float. WebGL 2 có đường dự phòng RGBA8. Dòng **16F** cho biết định dạng trung gian, không phải chế độ màn hình HDR. Hai backend dùng độ sâu đảo, bản đồ bóng, phản chiếu phẳng cho vùng nước, tán xạ màn hình và ánh xạ tông màu ACES Filmic. Ánh sáng gián tiếp tĩnh dùng bản đồ tính trước, **không** phải ray tracing thời gian thực.
 
 ## Phát triển và kiểm tra
@@ -45,6 +47,7 @@ npm run verify -- --cpu
 - `npm run verify` chạy thêm biên dịch shader và mở bản HTML ngoại tuyến bằng Chromium trong sandbox. Đặt biến môi trường `BROWSER` thành đường dẫn trình duyệt Chromium nếu không tự tìm thấy. Trên Linux, `NATIVE_ANGLE=0` trả về cấu hình ANGLE mặc định thay vì yêu cầu Vulkan.
 - `PROOFS=1 REQUIRE_HDR=1 REQUIRE_WEBGPU=1 npm run verify` yêu cầu cả hai backend và mục tiêu 16-bit, lưu ảnh PNG lấy trực tiếp từ canvas cùng báo cáo tại `evidence/local/`. Các ảnh thử không được đưa vào Git. Đọc lại canvas khác với kiểm tra hiển thị trên màn hình vật lý.
 - `node tools/gallery.cjs` chụp giao diện cảm ứng giả lập, theo dõi đòn nối và hai lượt Vạn Ảnh tích nộ từ trận thật. Dùng `TOUCH_DUEL=1 PHONE_WIDTH=320 PHONE_HEIGHT=568 RIGHT_FIRST=1 CHECK_MODAL=1 CUT_FRAMES=1 node tools/gallery.cjs` để kiểm tra khung dọc, đổi hướng và tạm dừng khi tung chiêu bằng bàn phím. Chế độ `PHONE_ONLY=1` thử riêng thao tác chạm, giữ và kéo.
+- `CHECK_SURFACE=1 FLOOR_ONLY=1 SLASH_FRAMES=1 WIDE_ONLY=1 QUALITY=High node tools/gallery.cjs` so sánh cùng một khung hình khi tắt vân đá nổi hoặc phản chiếu. Bài kiểm tra này theo sát 19 khung liên tiếp trong một chuỗi đòn thật, không phải phép đo FPS.
 - `node tools/benchmark.cjs` chạy RAF thực trong Chromium sandbox ở 1280 × 720, đo 12 giây sảnh sau khi khởi động và ít nhất 30 giây giao chiến bằng giữ J. Có thể đặt `WIDTH`, `HEIGHT`, `QUALITY`. Không mở thêm tác vụ dùng GPU khi đo. Đây là tải kiểm tra cố định, không phải số đo cho cả game hoặc màn hình thiết bị khác.
 - Mở `Legue-Of-Sm.html?diagnostics=1` để đo nhịp khung hình bằng `Legue.timings()`. Mẫu là `[mốc thời gian, độ dài khung tính bằng ms, cảnh, rộng, cao]`, từ vòng lặp trình duyệt. Không suy ra FPS từ video dựng theo bước cố định.
 - `?capture=1&quality=High` chỉ dành cho kiểm tra: gọi `Legue.step(sốGiây)` để tiến thời gian. Thêm `&study=character` để xem riêng hoạt họa 1001. Đường dẫn này không thay phim mở đầu mặc định, không ghi cài đặt và không tự chạy.

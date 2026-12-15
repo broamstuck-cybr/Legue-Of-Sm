@@ -145,7 +145,7 @@ async function prepare(N){
     const water=sat((fb+.05*e+.025*f-.497)*14-.16);
     const patina=sat((.26*b+.33*c+.2*d+.11*e+.1*g-.49)*6.2);
     const top=.85+(fb-.5)*.68+grainy+veins*.09-line*.44-.24*pit-edge*.12;
-    put(0,idx,top*.95,top*.99,top,water,fb*1.5+d*.1+e*.043+grainy*.17-line*.063-pit*.044-edge*.05,.78-.26*water-.13*patina+grainy,edge*.8+.17*f);
+    put(0,idx,top*.95,top*.99,top,water,fb*1.5+d*.1+e*.043+grainy*.17-line*.063-pit*.044-edge*.05,.78-.26*water-.13*patina+grainy,edge*.45+line*.34+pit*.22+.11*f+.05*(1-d));
     const moss=sat((.54*fb+.12*e+.18*b+.09*f+.07*g-.52)*8.2);
     const rock=.5+.44*d+.13*e+grainy*.85-.5*edge-.2*pit;
     put(1,idx,rock*(.88-.24*moss),rock*(.92+.14*moss),rock*(.95-.42*moss),moss,fb*.92+Math.abs(d-.5)*.38+Math.abs(c-.5)*.85+e*.105+grainy*.45-edge*.16,.83+grainy-.18*patina,moss);

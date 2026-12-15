@@ -1,7 +1,7 @@
 import {clamp} from './math.js';
 import {presets} from './render.js';
 export const defaults={
-  quality:'Auto',reflections:true,shafts:true,rim:true,bloom:true,vignette:true,exposure:0,
+  quality:'Auto',reflections:true,relief:true,shafts:true,rim:true,bloom:true,vignette:true,exposure:0,
   audio:true,reducedMotion:false,showFps:false,layout:'classic'
 };
 const key='LegueOfSm.settings.v1';

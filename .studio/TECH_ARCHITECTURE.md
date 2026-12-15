@@ -52,3 +52,9 @@ The capture route queues Q before holding J, requests Q/W/E/R through actual inp
 
 ### Mobile retaining courses
 The court includes one continuous, splayed stone apron on the foreground side of the walk plane. Neighboring sections share the same profile at each station; face seams are inset into the color and joints stagger across courses. All new geometry is below the walk surface, bundled into the existing court draw and excluded from the reflection mesh list. It does not change the original combat boundary, camera, control positions or device insets. The ray test checks the actual winding of its triangles behind the lower phone UI, including low, wide camera sweeps and the legal limits of player travel.
+
+### Paver runoff and parallax
+
+The cap fan packs a centre-to-edge ramp and a slab flag in existing spare texture coordinates. Clamping jitter on short chipped corners keeps all 1,576 cap triangles outward; the complete deck uses the same index list as the stepped support. A channel beside the rear outlet, two transverse troughs and one near-dais fan pick up rain preferentially. Porosity breaks the bank, with damp roughness distinct from actual mirror weight.
+
+High, Cinema and Ultra may spend up to seven gradient-preserving depth samples on dry creases, referencing a 6 mm virtual depth. Fade against distance, wet core and cap edge. No new material image, vertex attribute, surface pass, collision shift or floor silhouette displacement. Smooth, Balanced and Auto use the normal response alone. The tile switch writes to the shared scene uniform before each backend reuses that region for blur. Surface QA: CHECK_SURFACE=1 FLOOR_ONLY=1 SLASH_FRAMES=1 WIDE_ONLY=1 QUALITY=High node tools/gallery.cjs. This captures f33–51 through game input, with actual mirror-off companions and a normal-only control at f41.

@@ -12,6 +12,7 @@ export const presets={
   Cinema:   {scale:1.18,limit:2400,shadow:3072,mirror:.72,steps:20,bloom:3,budget:1},
   Ultra:    {scale:1.35,limit:2880,shadow:4096,mirror:.86,steps:24,bloom:3,budget:1}
 };
+export function canTraceStone(tier){return tier==='High'||tier==='Cinema'||tier==='Ultra'}
 export function makeMaps(N=1024){
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(new Blob([MATERIAL_WORKER],{type:'text/javascript'}));
@@ -143,6 +144,8 @@ export class Renderer {
     u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
     u.set([dir.x,dir.y,dir.z,environment.battle],68);
     u.set([q.budget,cam.focus||0,q.steps,p.reducedMotion?0:cam.aperture||0],72);
+    // splash.z is available for the scene. Blur repurposes it after beauty.
+    u[82]=+(canTraceStone(p.quality)&&p.relief!==false);
     if(hit)u.set([hit.x,hit.y,hit.z,hit.energy],76);
     for(const a of actors){
       if(!a||a.id<0||a.id>=8)continue;

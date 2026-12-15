@@ -70,6 +70,10 @@ function surfaces(gpu){
 @group(0) @binding(7) var clampS:sampler;
 fn albedo(uv:vec2f,k:f32)->vec4f{return textureSample(tileA,wrapS,uv,i32(k));}
 fn detail(uv:vec2f,k:f32)->vec4f{return textureSample(tileD,wrapS,uv,i32(k));}
+fn stoneU(uv:vec2f)->vec2f{return dpdx(uv);}
+fn stoneV(uv:vec2f)->vec2f{return dpdy(uv);}
+fn stoneD(uv:vec2f,dx:vec2f,dy:vec2f)->vec4f{return textureSampleGrad(tileD,wrapS,uv,0,dx,dy);}
+fn stoneA(uv:vec2f,dx:vec2f,dy:vec2f)->vec4f{return textureSampleGrad(tileA,wrapS,uv,0,dx,dy);}
 fn reflected(uv:vec2f)->vec3f{return textureSampleLevel(mirrored,clampS,vec2f(uv.x,1.-uv.y),0.).rgb;}
 fn sunDepth(st:vec2f)->f32{let sz=vec2i(textureDimensions(shadowMaps));return textureLoad(shadowMaps,clamp(vec2i(vec2f(st.x,1.-st.y)*vec2f(sz)),vec2i(0),sz-vec2i(1)),0);}
 `:`
@@ -79,6 +83,10 @@ uniform sampler2D shadowMaps;
 uniform sampler2D mirrored;
 vec4 albedo(vec2 uv,float k){return texture(tileA,vec3(uv,k));}
 vec4 detail(vec2 uv,float k){return texture(tileD,vec3(uv,k));}
+vec2 stoneU(vec2 uv){return dFdx(uv);}
+vec2 stoneV(vec2 uv){return dFdy(uv);}
+vec4 stoneD(vec2 uv,vec2 dx,vec2 dy){return textureGrad(tileD,vec3(uv,0.0),dx,dy);}
+vec4 stoneA(vec2 uv,vec2 dx,vec2 dy){return textureGrad(tileA,vec3(uv,0.0),dx,dy);}
 vec3 reflected(vec2 uv){return texture(mirrored,uv).rgb;}
 float sunDepth(vec2 st){return texture(shadowMaps,st).r;}
 `;
@@ -112,6 +120,8 @@ const SKY=`
 const SURFACE=`
   vec3 pos=wp.xyz;
   float kind=nm.w;
+  vec2 du=stoneU(tex.xy);
+  vec2 dv=stoneV(tex.xy);
   vec3 eye=u.eyeT.xyz;
   vec3 v=normalize(eye-pos);
   vec3 n=normalize(nm.xyz);
@@ -381,7 +391,8 @@ const SURFACE=`
   }
   float steel=0.0;
   float rough=data.b;
-  float wet=0.0;
+  float damp=0.0;
+  float poolCore=0.0;
   float bump=0.52;
   if(kind==16.0){bump=0.19;rough=0.67+data.b*0.25;}
   if(kind==17.0||kind==32.0){bump=0.085;steel=0.52;rough=0.23+data.a*0.24;}
@@ -408,22 +419,91 @@ const SURFACE=`
   if(kind==19.0){bump=0.03;rough=0.56;}
   float contact=1.0;
   if(kind==4.0){
-    // Aggregate beneath the walk path is high. Rain pools in the broken seams and
-    // lower islands instead of painting one mirror coat across the whole floor.
     vec2 path=pos.xz;
     vec4 basin=albedo(path*0.079+vec2(0.138,0.735),4.0);
     vec4 eddy=albedo(path*0.173+vec2(0.679,0.19),4.0);
-    float approach=smoothstep(0.17,0.72,abs(path.x+0.16*path.y)+0.42*(eddy.g-0.5));
-    float depression=0.37*base.a+0.34*basin.r+0.29*eddy.g+0.057*approach;
-    float rimBand=1.0-smoothstep(0.0,0.095,abs(depression-0.642));
-    wet=smoothstep(0.591,0.692,depression);
+    // Modelled paver bevels are the troughs. Break long wet outlines into
+    // short pockets; let the dressed bronze-ring dais stay merely damp.
+    float inlay=sat(tex.w);
+    float seam=(1.0-smoothstep(0.027,0.238,tex.z))*inlay;
+    float shift=(eddy.g-0.5)*0.073;
+    float groove=abs(path.y+3.29-0.021*sin(path.x*3.3)+shift);
+    float gutter=(1.0-smoothstep(0.17,0.47,groove))*smoothstep(-8.15,-7.74,path.x)*(1.0-smoothstep(-2.67,-2.28,path.x));
+    float porch=smoothstep(1.93,3.15,abs(path.y))*smoothstep(0.50,0.74,0.59*basin.g+0.41*eddy.r);
+    // Basin spill meets the staggered transverse seam, and the lower stone
+    // courses hold separate interrupted pockets rather than a wall-to-wall coat.
+    float spill=1.0-smoothstep(0.29,1.04,length((path-vec2(-3.07,-3.01))*vec2(2.86,2.27)));
+    float skirt=1.0-smoothstep(0.28,1.0,length((path-vec2(1.46,2.47))*vec2(1.36,3.92)));
+    float stepPocket=1.0-smoothstep(0.17,0.83,length((path-vec2(-2.04,0.45))*vec2(2.74,3.41)));
+    float swell=max(sat(0.90*gutter+0.67*porch),max(0.93*spill,max(0.97*skirt,0.88*stepPocket)));
+    float mineral=smoothstep(0.38,0.74,0.67*basin.g+0.33*data.a);
+    float aggregate=0.47*base.a+0.32*basin.r+0.21*eddy.g;
+    damp=smoothstep(0.37,0.73,aggregate+seam*(0.13+0.14*swell)+0.05*gutter);
+    // The broad front course drains along its two transverse joints. The
+    // lower corners catch water first; raised caps and coarse inclusions
+    // interrupt the trough. Dais runoff banks against the inlaid ring.
+    float low=sat((0.00225-pos.y)*1140.0);
+    float joint=min(abs(path.y-2.511+shift),abs(path.y-1.505-shift)*1.27);
+    float catchment=(1.0-smoothstep(0.034,0.238,joint))*inlay;
+    float runnel=catchment*sat(0.19+0.67*low+0.70*eddy.g-0.35*basin.b);
+    float band=1.0-smoothstep(0.021,0.164,abs(length(path)-1.936+shift));
+    float rim=band*(1.0-inlay)*sat(0.35+0.93*eddy.g-0.41*basin.r);
+    // The bronze channel carries a small fan of water into the low inner
+    // wedge. Preserve adjacent dry engraving; water does not bridge the bars.
+    vec2 lip=path-vec2(-0.347,1.434);
+    float scar=0.47*base.a+0.26*eddy.g+0.27*basin.r;
+    float tongue=length(vec2((lip.x-0.62*lip.y)*2.61,lip.y*1.60));
+    float saucer=(1.0-smoothstep(0.45,1.19,tongue+0.39*(eddy.r-0.54)+0.48*(0.47-scar)))*(1.0-inlay);
+    float fanCatch=max(saucer*(0.56+0.43*scar),rim*0.83);
+    // A combination of local cap height and porosity leaves water behind an
+    // edge, not a uniformly deep line following every grout joint.
+    float trough=1.0-smoothstep(0.13,0.53,joint);
+    float along=smoothstep(0.24,0.62,0.5*eddy.r+0.5*basin.g+0.19*(scar-0.45));
+    float front=inlay*trough*sat(0.26*low+0.27*along+0.75*scar+0.11*seam);
+    float sill=1.0-smoothstep(0.14,0.72,abs(path.y+2.73)+0.22*(0.53-eddy.r));
+    float runoff=sill*sat(0.26*seam+0.26*low+0.46*scar+0.14*along)*inlay;
+    float deep=max(max(fanCatch,front),max(runoff,runnel));
+    // High-frequency corrosion follows the existing joints, splitting
+    // long squared-off wet edges into shorter irregular islands.
+    vec4 freckles=albedo(path*0.721+vec2(0.097,0.832),4.0);
+    float grain=1.16*(freckles.g-0.49)+0.47*(freckles.r-0.49)+0.32*(scar-0.50);
+    float collected=max(seam*swell*(0.71+0.37*eddy.g),deep);
+    float tideEdge=smoothstep(0.09,0.37,collected)*(1.0-smoothstep(0.74,0.97,collected));
+    float depth=collected+grain*tideEdge*mix(0.36,0.72,inlay);
+    depth=depth-(0.075-grain*0.26)*sill*seam;
+    poolCore=smoothstep(0.26,0.768,depth);
+    // The basalt channel is both the weathering and the carved cavity:
+    // 6 mm maximum, referenced to the top of the dry slab. Reuse gradients
+    // across all samples, so the mip cannot jump at a hit or silhouette.
+    if(u.splash.z>0.5&&poolCore<0.95){
+      float footprint=max(length(du),length(dv));
+      float heightScale=(1.0-smoothstep(0.0028,0.0152,footprint))*mix(1.0,smoothstep(0.005,0.041,tex.z),inlay);
+      heightScale=heightScale*(1.0-poolCore)*(1.0-0.27*damp);
+      if(heightScale>0.01){
+        vec2 course=-v.xz*(mix(0.00348,0.0021,inlay)*heightScale/max(0.14,v.y));
+        float rem=data.a;
+        float at=0.0;
+        for(int sampleId=0;sampleId<7;sampleId++){
+          float farT=float(sampleId+1)/7.0;
+          float probe=stoneD(uv+course*farT,du,dv).a-farT;
+          if(probe<=0.0){
+            at=(float(sampleId)+sat(rem/max(rem-probe,0.00001)))/7.0;
+            break;
+          }
+          rem=probe;
+        }
+        vec2 adjusted=uv+course*at;
+        data=stoneD(adjusted,du,dv);
+        paint=tint.rgb*stoneA(adjusted,du,dv).rgb*(1.0-0.19*at*heightScale);
+      }
+    }
+    float tide=smoothstep(0.12,0.35,depth)*(1.0-smoothstep(0.40,0.67,depth));
     float wind=sin(pos.x*43.4+pos.z*17.3+sin(pos.z*23.0+t*2.62))*0.32+sin(pos.z*67.0+t*2.0)*0.22;
-    bump=mix(0.58,0.024,wet);
-    data=vec4(data.xy+vec2(wind,-wind*0.7)*wet*0.16,data.zw);
-    rough=mix(max(data.b,0.603),0.108,wet);
-    float worn=smoothstep(0.48,0.8,basin.g+data.a*0.28);
-    paint=paint*mix(vec3(1.02,1.02,0.96),vec3(0.726,0.809,0.628),worn);
-    paint=paint*(1.0-0.58*wet-0.12*rimBand);
+    bump=mix(mix(0.64,0.39,damp),0.064,poolCore);
+    data=vec4(data.xy+vec2(wind,-wind*0.70)*poolCore*0.15,data.zw);
+    rough=mix(mix(max(data.b,0.56),0.355,damp),0.10,poolCore);
+    paint=paint*mix(vec3(1.03,1.00,0.96),vec3(0.80,0.87,0.72),mineral*0.78);
+    paint=paint*(1.0-0.20*damp-0.21*poolCore)+vec3(0.018,0.015,0.008)*tide*mineral;
     for(int j=0;j<16;j++){
       vec4 foot=u.feet[j];
       vec2 sep=pos.xz-foot.xy;
@@ -509,18 +589,18 @@ const SURFACE=`
   vec3 diffuse=paint*(irradiance+direct)*occlusion;
   float smoothness=1.0-rough;
   float specPower=4.0+smoothness*smoothness*smoothness*325.0;
-  float spec=pow(nh,specPower)*(0.02+0.26*steel+0.21*wet+smoothness*0.044)*sun;
+  float spec=pow(nh,specPower)*(0.02+0.26*steel+0.064*damp+0.10*poolCore+smoothness*0.044)*sun;
   float fres=pow(1.0-nv,3.1);
   vec3 gloss=vec3(1.15,0.94,0.64)*spec+vec3(0.19,0.32,0.38)*steel*fres*0.24;
   vec3 col=diffuse+gloss;
   if(kind==4.0){
     float glitter=sat(dot(reflect(-v,n),l));
-    col=col+vec3(0.98,0.76,0.42)*pow(glitter,81.0)*sun*(0.16+1.5*wet);
-    if(u.fx.x>0.5&&refl<0.5){
+    col=col+vec3(0.98,0.76,0.42)*pow(glitter,81.0)*sun*(0.035+0.075*damp+0.46*poolCore);
+    if(u.fx.x>0.5&&refl<0.5&&poolCore>0.001){
       vec2 wobble=n.xz*vec2(0.029,0.077)+vec2(sin(pos.z*31.0+t*1.3),sin(pos.x*17.0+t))*0.0008;
       vec2 echo=clamp(st+wobble,vec2(0.002),vec2(0.998));
       vec3 mirror=reflected(echo);
-      col=mix(col,mirror,wet*(0.21+0.49*fres));
+      col=mix(col,mirror,poolCore*(0.255+0.413*fres));
     }
     col=col*contact;
     float lampDistance=length(vec2(abs(pos.x)-2.92,pos.z+2.10));
