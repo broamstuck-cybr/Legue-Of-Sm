@@ -188,3 +188,11 @@ A colour-only rain wash barely changed the large view. Reworking three courses i
 The matched 2.25 / 7.25 / 12.25 / 16.25 / 18.50 s samples across all three configurations kept the same optics, clock and draw counts; the basin frame matched exactly throughout. At 16.25 s in High, 9,937 of 921,600 pixels changed by more than four levels, confined to the upper-right wall. This was a five-instant test per tier, not a new full-sequence approval. Views back toward the wall include legitimate differences in the arena and reflections too.
 
 Independent pass for this change only. Offline High 75 samples against the preceding reflow series: same pose/camera/state history and 34-input outcome bddf275d. Native 375 test used emulated coarse touch, not a handset. Ordinary untraced 1280×720 Balanced: 33.52 lobby / 36.69 battle FPS; p95 33.4 / 33.4 ms. Single-run check, not a measured improvement.
+
+### 2026-12-16 · Keep the light under the roof · 45d366de
+
+At the 5.75 s gate entry, the opaque slate roof facing away from its wick used to shine like the paper beneath it. The roof now reads dark against the warm aperture with a quieter bronze cap. At 7.25 s the cropped lower-left lamp no longer takes the focus from the gate. One lamp still touches the rightmost 18 pixels of the High basin shot. The valley and title images matched the old ones on all three backends/quality combinations.
+
+A separate control with the new shader but no vertex tags disambiguated distant changes: the actual relief in the Ultra 5.75 s and 7.25 s samples stayed on the lower-left roof, with no changed pixel at 9.5 s. Against the old shader, the untagged control itself had 11, 12 and 13 right-edge foliage pixels differing by more than four levels (maxima 12, 24 and 18). No claim of exact equivalence across unrelated code paths. The High main face crop is unaffected to the eye, and the whole portrait differs by at most one level.
+
+Full on-screen sequence and touch details are in the ledger. Single untraced Balanced 1280×720 measurement: 33.52 lobby, 36.53 battle, p95 33.4 ms each. The two first game intervals after a natural loss and retry were 116.6 and 100 ms. A separate 0016cbb2 run also showed this before the art change (133.3, 100, 100 ms). Not classified as a cause or resolved here.

@@ -145,9 +145,21 @@ function lantern(g,r,o,s=1,lights){
     const angle=(a+.5)*PI/2;
     block(g,rust,IRON,cx+.25*s*sin(angle),y+.985*s,z+.25*s*cos(angle),.057*s,.38*s,.057*s);
   }
+  const shadeStart=g.n;
   loft(g,[[1.173,.333],[1.222,.38],[1.254,.315],[1.402,.107]].map(([h,w])=>oct(cx,y+s*h,z,s*w,s*w,.23)),slate,STONE);
   slab(1.394,.103,1.478,bronze,IRON);
-  lights.push({p:V(cx,y+s*.972,z),size:s});
+  const wick=V(cx,y+s*.972,z);
+  if(abs(cx)===2.92&&z===-2.1){
+    // The two court lamps have a local surface-light proxy. Bake the opaque
+    // roof's backsides into spare tex.w; keep the warm aperture and underside.
+    for(let k=shadeStart*STRIDE;k<g.v.length;k+=STRIDE){
+      const toWick=wick.clone().sub(V(g.v[k],g.v[k+1],g.v[k+2])).normalize();
+      const facing=V(g.v[k+4],g.v[k+5],g.v[k+6]).dot(toWick);
+      const transmission=g.v[k+7]===IRON?.10:.13;
+      g.v[k+15]=-(1-transmission)*(1-smooth(.015,.46,facing));
+    }
+  }
+  lights.push({p:wick,size:s});
 }
 function stonePillar(g,r,x,y,z,w,height,broken=false){
   const p=(level,width,twist=0)=>{

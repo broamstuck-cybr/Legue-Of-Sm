@@ -138,22 +138,22 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "Current build: five identical lens/exposure/clock views on each of 1280 High GL2, 375 Balanced GL2 and 1280 Ultra WebGPU against f15e3cb8. The upper-right wall gains a short shelf and shadow return. Same basin and title lettering; no draw, camera, water mesh or cut changes. Paired High combat gallery and real emulated-touch 375 route followed by a full 1,523-step High victory (106 HP; two earned R casts) with the same simulation digest. Separate court texture rebake matched byte-for-byte.",
-      "next": "Retain this discontinuous stratum, distinct bell landing and the settled landscape. Test a bound on unseen reflection pixels with the full-size mirror and ordinary camera, and separately check whether the glow from the gate lantern is leaking onto its opaque roof."
+      "evidence": "Three matched seven-shot sets at one lamp change: 1280 High GL, 375 Balanced GL and 1280 Ultra WebGPU against 0016cbb2, plus a zero-tag control and a High mirror-off pair. Upper surface no longer reads as orange glass. Valley and title exact on all three. No additional draw, topology change or moving the light source. High 75 lens/state checks with 1,523 steps / two R / 106 HP / bddf275d and 375 trusted touch repeated. The compiled shader did change a few other pixels; not a bitwise equivalence claim.",
+      "next": "Keep the same opening holds and pockets of warm bounce. Return to the 1001 brow and cheek fill under the authored locks; preserve the far eyelid, mouth and motion."
     },
     {
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
       "evidence": "10 emulated coarse-pointer profiles: 320×568, 375×667, 540×320, 568×320 and 740×360; root text at 150% DPR 1 and 125% DPR 2; measured asymmetric safe insets. Joystick movement/release, held attack, Q and paired touches, modal close/return all passed. Every final reported action target at least 44 CSS pixels. The last pause-only correction was separately retested on the five relevant landscape cases, all 35 raw canvas frames unchanged. Three additional actual full 150% landscape header replays reached 1,523 steps, two R and 106 HP.",
-      "next": "Try the sky behind opaque depth on a scratch build. Keep the current image, raster and effects unless native A/B, real throughput and visual checks support the change."
+      "next": "Check the measured slow frames when a held-attack loss returns to the next match. Verify live mobile controls, settings and keyboard return with unchanged action and camera timing."
     },
     {
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
       "evidence": "Native constant lens/quality/color. Unchanged 12/12 GL and GPU resize, toggle and backend-switch hashes. High 71/74 direct captures identical, three movement frames differ by 8 pixels total at most 1 code. Ultra 53/53 identical. Mobile Balanced 16/21 identical, 11 pixels at most 2 codes over the rest. Sequential baseline-only redraws themselves vary in animated lighting. Preserve 1,523-step duel digest in both normal High and reduced motion 375. Four rotated pairs per scene with no GPU disjoint or dropped queries.",
-      "next": "Test other opaque and reflection waste separately; protect silhouette, art and mobile text while retaining full raster and honest cadence reporting."
+      "next": "An early-depth sky draw and clipped mirror both failed their broader timing gates. Keep the complete raster. The long intervals on returning from a defeat merit a separately isolated experiment. Only count newly rendered frames in performance claims."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "world-07-lantern-cap",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "A local correction to the near light does not establish a new lighting rating. The isolated scissor trial failed the +1 FPS threshold and is not included.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Restore a slate shade and bronze finial over each near court lamp without dimming the paper opening",
+      "packageSha256": "45d366de0d431196417c7764da76e8213eff21f77445e862520b740d9fe0603f",
+      "tests": 72,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          188000000,
+          188000000,
+          188000000,
+          188000000
+        ],
+        "lobby": {
+          "fps": 33.52,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.53,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 33.5,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "Three matched seven-shot sets at one lamp change: 1280 High GL, 375 Balanced GL and 1280 Ultra WebGPU against 0016cbb2, plus a zero-tag control and a High mirror-off pair. Upper surface no longer reads as orange glass. Valley and title exact on all three. No additional draw, topology change or moving the light source. High 75 lens/state checks with 1,523 steps / two R / 106 HP / bddf275d and 375 trusted touch repeated. The compiled shader did change a few other pixels; not a bitwise equivalence claim.",
+      "next": "Keep the same opening holds and pockets of warm bounce. Return to the 1001 brow and cheek fill under the authored locks; preserve the far eyelid, mouth and motion."
+    },
     {
       "id": "world-06-split-lip",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

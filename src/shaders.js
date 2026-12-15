@@ -614,7 +614,9 @@ const SURFACE=`
   }
   if(wp.w<0.5&&kind!=4.0){
     float lightDist=length(vec3(abs(pos.x)-2.92,pos.y-0.636,pos.z+2.10));
-    col=col+vec3(0.64,0.181,0.022)*exp(-lightDist*3.38);
+    vec3 wick=vec3(0.64,0.181,0.022)*exp(-lightDist*3.38);
+    if(tex.w<0.0&&(kind==0.0||kind==2.0)){wick=wick*(1.0+tex.w);}
+    col=col+wick;
   }
   if(wp.w>0.5||drape){
     float keyLight=sat(dot(n,normalize(vec3(-0.792,0.481,0.314))));

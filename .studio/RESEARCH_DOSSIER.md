@@ -54,3 +54,20 @@ The [publisher’s combat article and embedded clips](https://blog.playstation.c
 A separate diagnostic tried rendering opaque geometry first and filling the clear sky with a reverse-depth test (no depth writes), before the existing haze and particles in both passes. No shader or target resolution changed. Exact A/A and A/B post-tone raw hashes matched across the full 612-frame, 30 Hz Balanced landscape; the same 12 native browser lifecycle images also matched. This is not a full-combat visual test.
 
 In 24 isolated, alternating WebGL 2 windows at the same three lenses, 1,324 asynchronous native timer samples had no disjoint/drop. Median sky stage savings were about 0.21 ms. Median submitted frame times were 13.238 → 12.195 ms in the lobby, 12.800 → 12.783 ms for the battle lens, 11.259 → 11.631 ms for the valley. Only lobby improved in all four paired windows; battle was mixed and valley worsened in three. This failed the predeclared requirement for repeatable whole-frame improvement on multiple views. No shipped draw reordering or ordinary FPS claim followed. These are elapsed GPU queries on a diagnostic fork of f15e3cb8, not the distribution or a benchmark of presentation.
+
+### 2026-12-16 · Negative result: receiver-limited mirror rows
+
+Keep the full mirror, shadow, scene, viewport, colour and depth clear. The isolated trial clipped only reflected fragments lying outside a conservative homogeneous bound on the entire court after worst-case ripple, a padded world volume and two texels of filtering allowance. It reverted to unrestricted drawing for missing or unsuitable bounds. WebGL clips from the bottom and restores its state on failure; WebGPU clips the same band in its top-origin coordinates. No caller supplied a change to shading, levels of detail or simulation.
+
+The first fork (f15e3cb8 versus bc7d1521) saved GPU time: 24 alternating fixed-view windows, 1,338 non-disjoint timestamp results, median submitted GL frame 12.281 → 12.030 ms lobby, 12.579 → 11.991 ms battle, 11.103 → 10.211 ms valley. All twelve pairs favoured the trial at the median. Valley p95 worsened 13.374 → 13.976 ms. These were diagnostic queries, not ordinary browser presentation.
+
+After the ridge edit, the actual paired package hashes were 0016cbb2 and 062eb056. Balanced 612 × 3 official opening samples (A/A/B) matched at every raw frame. Twelve resize, on/off and backend witnesses matched. Ultra had 53/53 matched raw and composed shots, and 375 touch 7/7. High took the same 1,523-step duel to the same win; 69/75 raw images were exact, the other six had 15 pixels total off by one code level. This does not establish strict pixel identity.
+
+Separate untraced trials: A B A B B A, fresh browser contexts, actual game RAF on 1280×720 Balanced WebGL 2, 1152×648 main, 518×292 mirror. Standard benchmark with post-run longest intervals, no image reads or GPU queries inside a measured interval. The script and retry rules match; the real-time frame sequence can vary. FPS: per-run median (pooled frames/seconds), with individual runs in arm order.
+
+| View | Full mirror | Trial | Full runs | Trial runs |
+|---|---:|---:|---|---|
+| Lobby | 33.52 (33.52) | 33.68 (33.62) | 33.52 / 33.40 / 33.65 | 33.15 / 33.68 / 34.02 |
+| Battle | 36.69 (36.67) | 36.88 (37.00) | 36.78 / 36.69 / 36.56 | 36.67 / 36.88 / 37.46 |
+
+The predeclared minimum of +1 FPS median on at least one route without hurting the other was not met. Battle longest intervals were 133.3 vs 116.7 ms; intervals strictly over 100 ms: 3 vs 2. Do not infer the cause from a frame number alone. Reject the extra state and bounds logic: no scissor in the distributed game. This is not a conclusion about other GPUs or physical devices.

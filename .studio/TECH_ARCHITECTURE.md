@@ -127,3 +127,9 @@ The first sends real browser touch events through CDP and checks resize-safe tar
 rainFolds now displaces 36 existing grid points, using two lateral tapers. The inner course is recessed and its paint darkened; both ends merge back into the old wall. No new index, triangle, surface type, random draw or texture layer. The gorge bake changed 363 direct and 177 overhead samples. The separate courtyard bake remained byte-identical.
 
 When terrain or static occluders change, regenerate with `node tools/bake-gorge.cjs`. The verifier also executes `node tools/bake-gorge.cjs --check`: build again from authored geometry, compare decoded samples to the committed asset, write nothing and fail on stale content, independent of deflate encoding. The check first failed on the stale height map, then passed after regeneration.
+
+### Two court lanterns: source occlusion on solid materials
+
+The proximity term for the two court wicks used distance alone. At mesh construction, take the local direction from each top vertex to its own wick and fade the back-facing mask through the underside. For these static STONE and IRON vertices alone, negative tex.w reduces that proximity term; the darkest setting leaves 13% on slate and 10% on bronze for a warm return. Other lights, shadow maps, halos, the floor and the paper surface do not use this marker. This is a limited art-directed light proxy, not a dynamic visibility solution.
+
+A pre/post construction comparison found 384 marked vertices (272 slate, 112 bronze), no moved points or changed indices, identical light records and equal dynamic geometry at 7.25 s. The new regression fails on the old asset and checks that any negative static STONE/IRON markers remain in the two roof bounds, both top materials block the source and both emitters remain open.
