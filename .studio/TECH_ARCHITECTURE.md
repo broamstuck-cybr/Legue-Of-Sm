@@ -80,3 +80,9 @@ The disposable budget tool counts the texture dimensions, layers, mip levels and
 Use one full-sized mirror color/depth pair when enabled or a 2×2 binding-compatible placeholder when disabled. Prepare a replacement outside the live target list. GL checks framebuffer completeness synchronously. WebGPU pops validation and allocation scopes before yielding, then waits for both results. Publish dimensions, preferences and new views together only if the latest request still owns the same device and target group. Release the old attachments and refresh bind groups after success; unwind partial or superseded allocations on failure. Retry once against a resized or replaced group, never attach the retired views.
 
 CHECK_MIRROR=1 exercises simulated fault responses on real temporary WebGL 2 and WebGPU browser graphs. It never deliberately exhausts device memory. The same option checks real persistence through Settings in a separate ordinary-time profile. Full viewport changes and backend replacements continue to rebuild complete groups.
+
+### Worn votive stone
+
+One extra closed 32-point course, about six millimetres of varying camber, follows the existing chip field. Blend normals around the rubbed lip using adjacent profiles and retain flatter normals on fracture cheeks. Project UVs along the original flat face to avoid a mineral-grain axis switch. Water height and the silhouette of the base are unchanged. Keep the whole garden in one geometry batch; rerun tools/bake-skylight.cjs after occluder edits.
+
+INTRO_ONLY=1 with CHECK_SURFACE=1 captures the first dolly at two positions, a reflection-off control, a normal-only control on supported tiers, the gate, valley and title. The clock is sampled at fixed times, not benchmarked during capture.

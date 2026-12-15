@@ -123,3 +123,9 @@ Independent Balanced RAF without memory instrumentation: lobby 31.24 FPS, battle
 Candidate HOLD → localized repair. On a genuine 375×667 browser resize, a deliberately delayed rejection attached to the superseded wide allocation originally cancelled the player’s latest ON. The old active group was safe; this was a missing retry, not a leak. The corrected path presents a 435×774 mirror on Ultra after that delayed response. A failure against the current size still rolls back instead of retrying forever. In a normal RAF session the OFF and ON preferences each survived a fresh page load.
 
 All 12 matched direct PNGs and all seven phone raw and UI captures match exactly. Of 73 full-duel stills, 70 raw files match exactly and seven pixels across three files differ by one 8-bit level; all combat, camera and lens histories match with the same 1,523-tick victory. Balanced uninstrumented lobby 31.32 FPS, combat 32.02, p95 33.4/33.4 ms. The cross-backend live overlap still reaches 303.67 logical MiB; the 60 FPS gate remains open.
+
+### Basin · hands have polished the shoulder, not the fracture
+
+At 2.25 seconds the near rim used to light up in a row of broad pale rectangles. With the same camera and sun, that band now rolls over a slightly uneven crown. The dark inside edge and rough broken cheek remain. At 4.50 seconds the changed shading also reaches its reflection. The 7.25s wide frame sees the bowl only at the edge; the final valley and title do not change. The geometry, not exposure, accounts for the revision. The flat little grass silhouettes next to the bowl still deserve attention.
+
+Six-shot inspection: 1001 portrait, valley, grazing wet stone, live chain, earned R and mobile HUD preserved. At 1280×720 Balanced the requested battle resources are 128.52 MiB. Real-time lobby 31.08 FPS, battle 31.76 FPS; p95 33.4/33.4 ms. These are not device-wide memory or mobile speed results.

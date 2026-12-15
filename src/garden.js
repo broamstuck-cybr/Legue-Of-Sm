@@ -1,7 +1,7 @@
 // Low, hand-placed ecologies for the drowned sanctuary. All shapes and marks are original.
 // Worn artifacts and live plants share one static batch; no new shader features or textures.
 import {V,PI,TAU,sin,cos,rng,abs,max,min,sqrt,lerp,clamp,mul,frame} from './math.js';
-import {Mesh,UP,STONE,CLIFF,IRON,CLOTH,LEAF,WOOD,cap,curve,stroke,edges} from './mesh.js';
+import {Mesh,UP,STONE,CLIFF,IRON,CLOTH,LEAF,WOOD,cap,curve,stroke,edges,project} from './mesh.js';
 
 const rockBlue=[.167,.190,.198],darkFace=[.051,.076,.075],paleRim=[.21,.231,.218];
 const bronze=[.284,.169,.077],patina=[.077,.143,.124],ink=[.057,.061,.046];
@@ -145,16 +145,54 @@ function basin(g,r,x,z,y=0){
     });
     const profile=[[.025,.44],[.075,.53],[.11,.49],[.17,.39],[.216,.29],[.26,.27],[.30,.38],[.365,.56],[.47,.70],[.537,.743],[.564,.718],[.557,.599]];
     const outer=profile.map(p=>ring(p));
+    // Years of hands polish the stone's shoulder unevenly. Keep the cut inner
+    // edge and existing chips, but turn the broad upper facet into a shallow
+    // worn crown. Outside silhouette, waterline, footing and other props stay.
+    const crest=outer[10].map((a,j)=>{
+      const angle=j/cuts*TAU,chip=split(angle);
+      const p=between(a,outer[11][j],.41+.055*sin(angle*3.0-.46));
+      p.y+=.006*(1-min(.83,chip*.48))+.0013*sin(angle*5.0+.23);
+      return p;
+    });
+    const insideLip=ring([.493,.527,.84],true);
+    const crown=[outer[7],outer[8],outer[9],outer[10],crest,outer[11],insideLip];
+    const normal=(row,j)=>{
+      const prev=(j+cuts-1)%cuts,next=(j+1)%cuts;
+      const around=crown[row][next].clone().sub(crown[row][prev]);
+      const across=crown[row+1][j].clone().sub(crown[row-1][j]);
+      return V().crossVectors(around,across).normalize();
+    };
+    function rubbed(row,next,j,k,flat,col,shade){
+      const points=[crown[row][j],crown[row][k],crown[next][k],crown[next][j]];
+      const start=g.n, ids=[[row,j],[row,k],[next,k],[next,j]];
+      for(let i=0;i<4;i++){
+        const [v,l]=ids[i],a=l/cuts*TAU,pos=points[i];
+        // The non-round chip cheeks still catch a hard side light.
+        const soft=(v===1?.40:v===5?.64:.83)-.55*min(1,split(a));
+        const n=flat.clone().lerp(normal(v,l),max(.06,soft)).normalize();
+        // Preserve the original face projection so mineral streaks do not
+        // flow onto a different UV axis when the normal is softened.
+        const [u,t]=project(flat,pos,1.17);
+        g.vertex(pos,n,col,STONE,u,t,shade);
+      }
+      g.i.push(start,start+1,start+2,start,start+2,start+3);
+    }
     for(let i=0;i<outer.length-1;i++){
       const a=outer[i],b=outer[i+1];
       for(let j=0;j<cuts;j++){
         const k=(j+1)%cuts,pat=sin(j*1.43-.21)*.27+sin(j*.85)*.21;
         const top=i>=8;
         const col=mul(top?paleRim:rockBlue,(top?1:.86)+pat*.21+r(-.07,.06)-.19*(i===2||i===4));
-        g.quad(a[j],a[k],b[k],b[j],col,top?STONE:CLIFF,.78+.17*i/(outer.length-1),null,1.17);
+        const shade=.78+.17*i/(outer.length-1);
+        if(top){
+          const n=V().crossVectors(a[k].clone().sub(a[j]),b[j].clone().sub(a[j])).normalize();
+          const row=i-7;
+          rubbed(row,row+1,j,k,n,col,shade);
+          if(i===10)rubbed(4,5,j,k,n,col,shade);
+        }else g.quad(a[j],a[k],b[k],b[j],col,CLIFF,shade,null,1.17);
       }
     }
-    const wall=[outer.at(-1),ring([.493,.527,.84],true),ring([.438,.483,.44],true),ring([.398,.428,.18],true)];
+    const wall=[outer.at(-1),insideLip,ring([.438,.483,.44],true),ring([.398,.428,.18],true)];
     for(let i=0;i<wall.length-1;i++){
       const a=wall[i],b=wall[i+1];
       for(let j=0;j<cuts;j++){

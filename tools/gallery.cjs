@@ -12,6 +12,7 @@ const interrupt=!!process.env.CHECK_MODAL;
 const holdMouse=!!process.env.MOUSE_ATTACK;
 const auditLayout=!!process.env.CHECK_LAYOUT;
 const surfacePairs=!!process.env.CHECK_SURFACE;
+const scenic=!!process.env.INTRO_ONLY;
 const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
 const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
 const wetViews=new Set(['basin','lobby','grazing','wide-hud','combo','finisher','ultimate-contact','oni-contact','oni-finale','phone-hud']);
@@ -93,7 +94,7 @@ async function inspect(browser,portrait=false){
     }
     fs.writeFileSync(path.join(dir,'partial.json'),JSON.stringify(report));
     console.log(name,mode,combat.wave,combat.hero.move,combat.combo,renderer.draws);
-    if(surfacePairs&&(wetViews.has(name)||/^edge-\d+$/.test(name))){
+    if(surfacePairs&&(wetViews.has(name)||name==='phone-basin'||/^edge-\d+$/.test(name))){
       // Reuse the same settings action as the in-game switch; the clock stays
       // fixed even in the opening, when the settings sheet is unavailable.
       const mirror=value=>page.evaluate(value=>Legue.action('pref',{key:'reflections',value}),value);
@@ -143,6 +144,22 @@ async function inspect(browser,portrait=false){
   };
   const initial=await step(1,0);valid(initial);
   report.renderer=initial.renderer;
+  if(scenic){
+    // Maintain the release sampler's clock. A second cut can otherwise hide
+    // a badly joined seam that only catches light during the first dolly.
+    let at=0;
+    for(const [name,time,shot] of [
+      ['basin',2.25,'rain basin'],['basin-lift',4.5,'rain basin'],
+      ['gate',7.25,'moon gate'],['valley',16.25,'valley'],['title',18.5,'valley']
+    ]){
+      await step(Math.round((time-at)*4),.25);at=time;
+      const frame=await record((portrait?'phone-':'')+name,true);
+      assert.equal(frame.mode,'intro');
+      assert.equal(frame.camera.shot,shot);
+      assert.ok(Math.abs(frame.clock-time)<1e-6);
+    }
+    await page.close();return;
+  }
   if(portrait&&!duelTouch){
     await button('film','skip');await step(28);
     const inputInfo=()=>page.evaluate(()=>({focus:document.activeElement.dataset.act||document.activeElement.id,
@@ -376,5 +393,5 @@ async function inspect(browser,portrait=false){
     await browser.close();
     fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
   }
-  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||report.paving?.simulationHash||'touch');
+  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||report.paving?.simulationHash||(scenic?'landscape':'touch'));
 })().catch(err=>{console.error(err);process.exitCode=1});

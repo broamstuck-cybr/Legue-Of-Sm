@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Legue Of Sm",
   "chapter": "Hắc Môn",
-  "snapshotLocalDate": "2026-12-15",
+  "snapshotLocalDate": "2026-12-16",
   "statusVocabulary": ["QUEUED", "BUILDING", "CRITIQUE", "CLEARED", "REWORK"],
   "overall": "REWORK",
   "minimumAxisScore": 90,
@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "Matched WebGL 2 public routes and HDR/WebGPU release gate. Original 12,464 triangles and all corresponding packed vertices identical. 2,440 new triangles below −0.055 m close the edge without adding a draw. At 375×667 the thumb-zone y626–627 mean absolute luma step changed from 105.83 to 1.37 raw, 64.07 to 2.12 with controls. A 320×568 mirrored R and a full 1280×720 fight kept their respective digests, 72a0c958 and bddf275d. Prior 6d382d7 full WebGPU Ultra R matched that latter digest as well.",
-      "next": "Separate granular peaks and blocked-out mirror pools. Do not sacrifice the first-contact edge, character pose or silhouette to reach a timing headline."
+      "evidence": "1280×720 High GL and Ultra plus 375×667 Balanced: same 2.25s and 4.50s lens, time and exposure. Main and reflection-off controls both show the turned shoulder. Valley and title raw hashes match exactly in all three pairs. 64 new static triangles, original 26 opening draws; 96-sample court bake changes only six bytes by one level. Re-checked the complete live duel and touch route.",
+      "next": "Keep the shot tempo and hard cheek on the broken side of the rim. Review the valley background, especially regularly spaced thin vegetation and far ridge facets, without adding a new area."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "world-05-votive-crown",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":50},
+      "scoreRationale": "One foreground shoulder is visibly less faceted, but not enough to raise the global material grade. Primary scenic and gameplay framing stayed stable; the existing six-axis rework gate remains.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Worn upper edge of the rain basin in the landscape opening",
+      "packageSha256": "df3e0b8ca11c693b6ab0fa8a2b1156d921762efaa6fe19e98dcefa827aa635bb",
+      "tests": 64,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          188000000,
+          188000000,
+          188000000,
+          188000000
+        ],
+        "lobby": {
+          "fps": 31.08,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.76,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 2
+        }
+      },
+      "evidence": "1280×720 High GL and Ultra plus 375×667 Balanced: same 2.25s and 4.50s lens, time and exposure. Main and reflection-off controls both show the turned shoulder. Valley and title raw hashes match exactly in all three pairs. 64 new static triangles, original 26 opening draws; 96-sample court bake changes only six bytes by one level. Re-checked the complete live duel and touch route.",
+      "next": "Keep the shot tempo and hard cheek on the broken side of the rim. Review the valley background, especially regularly spaced thin vegetation and far ridge facets, without adding a new area."
+    },
     {
       "id": "render-02-reflection-transaction",
       "date": "2026-12-15",
