@@ -332,12 +332,20 @@ function nape(g,female,head){
   }
   stitch(g,j,N,widths.length-1);
 }
-export function sculptFace(g,kind){
+export function sculptFace(g,kind,transfer=null){
+  const start=g.n;
   const head=g.bone,female=kind==='ronin';
   nape(g,female,head);
   headShell(g,female);
   for(const sign of [-1,1])ear(g,sign,female);
   expression(g,female,head);
+  // Alpha is spare on opaque skin. Always restore real visibility in
+  // the vertex stage, before it is interpolated over the cheek.
+  if(!female&&transfer)for(const [j,code] of transfer){
+    const i=(start+j)*16;
+    if(g.v[i+7]!==SKIN)throw Error('Stale 1001 brow transfer');
+    g.v[i+11]=1+code;
+  }
   g.bone=head;
 }
 // Mild vestibulo-ocular correction plus an authored eye line. The head leads

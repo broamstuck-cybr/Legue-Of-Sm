@@ -235,7 +235,9 @@ const SURFACE=`
       float daylight=0.22+0.58*plane+0.20*sat(dot(portraitKey,n)+0.28);
       float ring=smoothstep(0.31,0.55,radius)*(1.0-smoothstep(0.77,1.0,radius));
       float pooling=ring*(1.0-smoothstep(-0.55,0.41,irisPoint.y));
-      vec3 glass=vec3(0.016,0.034,0.045)+ribs*(vec3(0.025,0.093,0.126)*ring+vec3(0.028,0.172,0.211)*pooling);
+      // The lower iris collects blue daylight rather than another cyan
+      // source. Keep the moving limbal rim and key reflection distinct.
+      vec3 glass=vec3(0.016,0.030,0.044)+ribs*(vec3(0.029,0.076,0.114)*ring+vec3(0.034,0.132,0.184)*pooling);
       vec3 pupil=mix(vec3(0.003,0.006,0.010),glass,smoothstep(0.39-width,0.39+width,radius));
       float fringe=smoothstep(0.985-width,0.985+width,radius);
       vec3 eyes=mix(pupil,white,fringe)*vec3(0.82,0.87,0.94)*edgeShade*mix(0.39,0.97,daylight);
@@ -271,15 +273,30 @@ const SURFACE=`
       // Let the nose, cupid's bow and the jaw keep their modeled relief. A
       // pure threshold over the central plane would erase the projecting tip.
       float central=max(nose,(1.0-smoothstep(0.022,0.036,xFace))*exp(-abs(tex.y+0.068)*86.0));
-      float direct=0.46*plane+0.13*ramp+0.41*sat(facing+0.025);
+      float direct=0.48*plane+0.11*ramp+0.41*sat(facing+0.025);
       direct=mix(direct,0.11*plane+0.16*ramp+0.73*sat(facing),0.92*central);
-      vec3 cool=vec3(0.153,0.155,0.182)+vec3(0.049,0.062,0.075)*top;
-      vec3 key=vec3(0.590,0.468,0.344)*direct;
-      vec3 flush=vec3(0.060,0.017,0.009)*zygoma+vec3(0.026,0.009,0.003)*nose;
-      float socket=1.0-0.14*eyeSocket-0.25*alar-0.13*chin;
-      vec3 shaped=baseSkin*(cool+key+flush)*socket*(1.0-veil);
-      shaped=shaped+vec3(0.038,0.058,0.085)*profile*(0.22+0.78*foil)*u.fx.z;
-      shaped=shaped+vec3(0.29,0.21,0.16)*moist*(0.43+0.57*plane);
+      // Reserve the cool return for the contour. Under the brow it is
+      // filtered through the upper socket; the cheek catches a warmer
+      // diffuse edge instead of a green veil across the face.
+      vec3 cool=vec3(0.153,0.148,0.177)+vec3(0.043,0.054,0.074)*top;
+      vec3 key=vec3(0.552,0.438,0.341)*direct;
+      vec3 flush=vec3(0.026,0.012,0.008)*zygoma+vec3(0.026,0.009,0.003)*nose;
+      float socket=1.0-0.19*eyeSocket-0.25*alar-0.12*chin;
+      // The cheekbone catches the key; under the ledge, preserve the
+      // painted mass instead of adding colour to the entire cheek.
+      float returnEdge=xFace-0.056-0.69*(tex.y+0.043);
+      vec2 hollow=vec2(returnEdge/0.017,(tex.y+0.043)/0.029);
+      float pocket=1.0-smoothstep(0.024,1.8,dot(hollow,hollow));
+      float slope=smoothstep(0.04,0.85,facing+0.07);
+      float lockShade=(1.0-tint.a)*smoothstep(-0.015,0.002,tex.y);
+      key=key*(1.0-0.17*pocket+0.17*zygoma*slope);
+      cool=cool*(1.0-0.08*pocket)+vec3(0.027,0.018,0.014)*top*zygoma;
+      vec3 shaped=baseSkin*(cool+key*(1.0-0.54*lockShade)+flush)*socket;
+      shaped=shaped*(1.0-0.50*veil)*(1.0-0.22*lockShade);
+      shaped=shaped+vec3(0.041,0.050,0.074)*profile*(0.22+0.78*foil)*u.fx.z;
+      // A short damp accent belongs on the bridge and vermilion. The
+      // broad plane below the eye should read as matte, even in fill.
+      shaped=shaped+vec3(0.243,0.175,0.132)*moist*(0.19+0.48*plane+0.25*nose);
       skinTint=mix(skinTint,shaped,area);
     }
     if(kind==14.0){
@@ -900,6 +917,16 @@ const VERTEX=`
       if(norm.w==33.0){
         vec3 browOrigin=(skull*vec4(0.0,1.760,0.021,1.0)).xyz;
         faceMask=dot(world-browOrigin,browAxis)*unitY;
+      }
+      // Three precomputed penumbrae in the true local frame of the
+      // rigid locks. Decode before interpolation, never in a pixel.
+      if(norm.w==13.0&&color.a>1.0){
+        float code=color.a-1.0;
+        float right=floor(code/1024.0);
+        float mid=floor((code-right*1024.0)/32.0);
+        float left=code-right*1024.0-mid*32.0;
+        float aim=clamp(lightLocal.x*1.48,-1.0,1.0);
+        dye.a=1.0-(mid+max(aim,0.0)*(right-mid)+max(-aim,0.0)*(left-mid))/24.0;
       }
       comb=vec4(lightLocal,faceMask);
     }

@@ -4,6 +4,7 @@ import {outfit,azure,deepBlue,crimson} from './wardrobe.js';
 import {pose} from './pose.js';
 import {dress,heroPalette} from './atelier.js';
 import {sculptFace,poseFace} from './face.js';
+import {browTransfer} from './brow-transfer.js';
 
 // 32-matrix slices, indexed by the simulation's stable actor slot, shared across both graphics backends.
 const place=(mat,x,y,z)=>V(x,y,z).applyMatrix4(mat);
@@ -34,7 +35,7 @@ function brushSilk(g){
 function model(kind,id){
   const offset=id*32,g=new Mesh(kind+':'+id);
   outfit(g,kind,offset);brushSilk(g);
-  if(kind==='hero'||kind==='ronin'){g.bone=offset+3;sculptFace(g,kind)}
+  if(kind==='hero'||kind==='ronin'){g.bone=offset+3;sculptFace(g,kind,browTransfer)}
   if(kind==='hero')dress(g,offset);
   return g.seal();
 }

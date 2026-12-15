@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "136 High and 27 Ultra motion samples paired from the native recorded camera, identical lens, positions, timing and cue history. At 60 Hz, 745 matrix and moving-tail snapshots unchanged. The new rigid forelocks do not obscure the eyes in 1,590 line-of-sight checks. No extra draw calls. The full measured duel still ends on step 1,523; 375 two-thumb input route passes.",
-      "next": "Face and hair still need more natural material breakup in bright front fill; retest the same silhouette and corneal line of sight. No broad bloom or extra global exposure."
+      "evidence": "Compared with 45d366de: 63 High GL and 28 Ultra GPU actual study frame pairs, identical clock, lens, head target and pose; 15 diagnostic views per backend including byte-matched Scarlet control. Narrow local gain in the brow and eye, not a new facial model. High 75 shot records and 1,523 real duel steps / 106 HP / 2 R / bddf275d, 375 trusted touch kept. No extra draw. Limited unrelated raster residuals including 24 gate pixels up to 4/255.",
+      "next": "Keep 1001’s eye/iris and temporal checks when touching the head. The low angle still has a broad smooth ear and cheek. Resolve actual frame spikes returning from a loss before a larger presentation change."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-forelock-transfer",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Calmer eyes and fitted fringe contact in matched views; no new axis score from one local treatment. Retry still spikes, and prior frame pacing limits remain.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "A fitted penumbra under 1001’s rigid fringe, quieter iris pooling and matte transitions into the cheek hollow; unchanged sculpt and gaze",
+      "packageSha256": "7b6091a29bf004fb09b24e41e39c20a597a19d58413ef77854f05bd1e72d7045",
+      "tests": 75,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          148000000,
+          148000000,
+          148000000,
+          148000000
+        ],
+        "lobby": {
+          "fps": 33.9,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.57,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 49.9,
+          "stallsOver100": 0
+        }
+      },
+      "evidence": "Compared with 45d366de: 63 High GL and 28 Ultra GPU actual study frame pairs, identical clock, lens, head target and pose; 15 diagnostic views per backend including byte-matched Scarlet control. Narrow local gain in the brow and eye, not a new facial model. High 75 shot records and 1,523 real duel steps / 106 HP / 2 R / bddf275d, 375 trusted touch kept. No extra draw. Limited unrelated raster residuals including 24 gate pixels up to 4/255.",
+      "next": "Keep 1001’s eye/iris and temporal checks when touching the head. The low angle still has a broad smooth ear and cheek. Resolve actual frame spikes returning from a loss before a larger presentation change."
+    },
     {
       "id": "world-07-lantern-cap",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
