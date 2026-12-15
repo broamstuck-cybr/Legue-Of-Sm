@@ -1,17 +1,19 @@
 // Legue Of Sm · live interface. The host alone owns gameplay state and preferences.
+import {DIRECTOR} from './director.js';
+
 const iconPaths={
-  crest:'M16 1 30 16 16 31 2 16Z M16 5 21 16 16 27 11 16Z M5 16 16 12 27 16 16 20Z M16 5v22 M5 16h22',
+  crest:'M5 22A12 12 0 1 1 27 22 M6 25l10 5 10-5 M4 12q12 3 24 0 M7 16h18 M10 13v9l-2 3 M22 13v9l2 3 M13 21l6-5-2 5-4 5Z',
   skip:'M5 7 17 16 5 25Z M18 7 29 16 18 25Z',
   close:'M8 8 24 24 M8 24 24 8',
-  replay:'M6 13a11 11 0 1 1 1 9 M5 6v8h8 M14 11l7 5-7 5Z',
-  showcase:'M8 9q8-9 16 0l-2 11-6 5-6-5Z M4 27l6-3m12 0 6 3 M10 13l4 2m8-2-4 2 M16 6v5',
-  preview:'M3 16 16 3 29 16 16 29Z M16 8l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',
+  replay:'M5 11a12 12 0 1 1 1 13 M4 5l1 7 7-1 M15 8v16m4-13v10 M9 16h2m12 0h2',
+  showcase:'M4 14q5-1 7-7l5-2 5 2q2 6 7 7l-8 0-4-3-4 3Z M7 15l2 7 5 3 2 1 2-1 5-3 2-7 M11 17l3 2m7-2-3 2 M13 22h6 M16 5V2',
+  preview:'M9 19Q19 8 28 4l-6 9-9 9 M8 16l8 8m-4-4-8 8M4 9l3 1m4-6 1 3m10 15 5 4',
   blade:'M4 28l8-8 M7 16l9 9 M11 18 28 3l-2 6-12 12Z M4 25l3 3',
   pause:'M9 6h4v20H9z M19 6h4v20h-4z',
   audio:'M4 13h5l7-7v20l-7-7H4Z M21 11q5 5 0 10 M25 7q9 9 0 18',
   muted:'M4 13h5l7-7v20l-7-7H4Z M21 12l8 8m0-8-8 8',
   photo:'M4 10h6l2-4h8l2 4h6v16H4Z M21 17.5a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
-  settings:'M4 8h5m5 0h14M4 16h14m5 0h5 M4 24h7m5 0h12 M9 8l2.5-3L14 8l-2.5 3Z M18 16l2.5-3 2.5 3-2.5 3Z M11 24l2.5-3 2.5 3-2.5 3Z',
+  settings:'M5 8h22 M8 15h16 M5 22h22 M11 5v6 M21 12v6 M14 19v6 M5 27h22',
   hidden:'M3 16Q16-1 29 16 16 33 3 16Z M11 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M5 27 27 5',
   full:'M4 12V5h8 M20 5h8v7 M28 20v7h-8 M12 27H4v-7',
   orbit:'M4 15c1-8 23-8 24 1 0 7-14 8-21 4 M11 18l-5 2 4 4 M16 4v3m0 18v3',
@@ -45,27 +47,43 @@ const tools=`<nav id="toolbar" class="glass" aria-label="Công cụ">
 const discs=type=>skills.map(k=>`<button class="art art-${k}" data-act="${type}" data-val="${k}" aria-label="${arts[k][0]}" title="${arts[k][0]}">
   ${svg(k)}<span class="sweep"></span><span class="cooldown"></span><kbd data-key="${k}"></kbd></button>`).join('');
 const mark=`<div class="mon">${svg('crest')}</div>`;
+const seal=`<svg class="seal" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor">
+  <circle cx="48" cy="48" r="38.5" stroke-width=".68"/>
+  <path d="M8 48A40 40 0 0 1 88 48 M13 62a37 37 0 0 0 12 14m46 0a37 37 0 0 0 12-14 M48 4v11m0 66v11M4 48h10m68 0h10 M18 18l6 6m54-6-6 6 M18 78l6-6m54 6-6-6"
+    stroke-width="1.2"/>
+  <path d="M24 35q12 7 24 4 12 3 24-4M27 44h42 M30 39l-1 19-4 4m41-23 1 19 4 4M40 56l20-15-11 14 4 1-17 12 7-11Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 74l10 4 10-4m-14 5 4 4 4-4M44 20l4-5 4 5-4 5Z" fill="currentColor" stroke="none"/>
+</svg>`;
+const title=`<h1 aria-label="Legue Of Sm"><span>Legue</span> <span><i>Of</i> Sm</span></h1>`;
+const menu=(act,glyph,label,extra='')=>`<button class="menu-line ${extra}" type="button" data-act="${act}">
+  ${svg(glyph)}<span>${label}</span><svg class="inlay" aria-hidden="true" viewBox="0 0 26 20" fill="none" stroke="currentColor">
+  <path d="M2 10h21 M17 4l6 6-6 6" stroke-width="1.2"/></svg></button>`;
 const film=`<div id="film">
-    <div class="film-title"><span>Hắc Môn</span><h1>Legue Of Sm</h1></div>
+    <div class="film-title">${seal}<div>${title}<span class="chapter">Hắc Môn</span></div></div>
     ${word('skip','skip','Bỏ qua','skip')}
     <div class="film-progress"></div>
   </div>`;
 const lobby=`<div id="lobby">
-  <div class="signature"><div class="sup">${svg('crest')}<span>Chương thứ nhất</span></div>
-    <h1>Legue Of Sm</h1><span class="location">Hắc Môn</span></div>
-  <div class="actions"><div class="glass">
-    ${btn('showcase','showcase','Ngắm nhân vật')}
-    ${btn('preview','preview','Thử kỹ năng')}
-    ${btn('help','help','Điều khiển')}
-  </div>
-    ${word('battle','blade','Vào trận','prime')}
+  <div class="invitation">
+    <div class="signature">
+      <div class="seal-lockup">${seal}<span class="chapter">Chương I · Hắc Môn</span></div>
+      ${title}
+    </div>
+    <nav class="actions" aria-label="Sảnh chính">
+      ${menu('battle','blade','Vào trận','gate-action')}
+      <div class="lobby-nav">
+        ${menu('showcase','showcase','Nhân vật')}
+        ${menu('preview','preview','Kiếm thuật')}
+        ${menu('help','help','Điều khiển','help-action')}
+      </div>
+    </nav>
   </div>
   <div class="orbit-hint">${svg('orbit')}<span>Kéo để xoay · Cuộn để phóng to</span></div>
 </div>`;
 const preview=`<div id="preview">
     ${word('lobby','back','Về sảnh','return')}
     <div class="selection">
-      <div class="sup">Kiếm thuật</div>
+      <div class="sup">${svg('crest')}Kiếm thuật</div>
       <h2 id="art-name"></h2>
       <p id="art-description"></p>
       <div class="discs">${discs('skill')}</div>
@@ -117,7 +135,7 @@ const settings=`<section id="settings" class="overlay" hidden role="dialog" aria
 </section>`;
 const stop=`<section id="stop" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="stop-title">
   <div class="pause-menu">
-    ${mark}<h2 id="stop-title"></h2>
+    ${seal}<h2 id="stop-title"></h2>
     ${word('resume','resume','Tiếp tục','prime')}
     ${word('retry','replay','Thử lại')}
     ${word('settings','settings','Cài đặt')}
@@ -134,7 +152,6 @@ const photo=`<div id="photo">
     <div class="photo-hint">Kéo để xoay · Cuộn để phóng to</div>
 </div>`;
 const clamp=value=>Math.max(0,Math.min(1,value||0));
-const blend=t=>{t=clamp(t);return t*t*(3-2*t)};
 const show=(el,visible)=>{if(el.hidden===visible)el.hidden=!visible};
 function text(el,v){v=String(v);if(el.textContent!==v)el.textContent=v}
 function attr(el,k,v){v=String(v);if(el.getAttribute(k)!==v)el.setAttribute(k,v)}
@@ -357,13 +374,12 @@ export class UI {
     this.updatePrefs(p,s.supportsGPU,s.backend,s.hdr);
     this.mode(s);
     if(s.mode==='intro'){
-      const t=clamp(s.intro)*12.4;
-      const dip=p.reducedMotion?0:Math.max(1-blend(t/.58),...[2.7,6.5,9.15].map(c=>.74*blend(1-Math.abs(t-c)/.21)));
-      el.film.style.setProperty('--dip',dip);
-      el.film.style.setProperty('--bars',1-blend((t-11.53)/.85));
-      el.film.style.setProperty('--intro',clamp(s.intro));
-      el.film.style.setProperty('--reveal',blend((t-9.1)/.53));
-      this.filmTitle.style.opacity=blend((t-9.38)/.85)*(1-blend((t-11.80)/.55));
+      const progress=clamp(s.intro),t=progress*DIRECTOR.duration,alpha=DIRECTOR.title(t);
+      el.film.style.setProperty('--dip',p.reducedMotion?0:DIRECTOR.dip(t));
+      el.film.style.setProperty('--bars',DIRECTOR.letterbox(t));
+      el.film.style.setProperty('--intro',progress);
+      el.film.style.setProperty('--reveal',alpha);
+      this.filmTitle.style.opacity=alpha;
     }
     if(s.mode==='preview'){
       const selected=arts[s.selected]?s.selected:'q';

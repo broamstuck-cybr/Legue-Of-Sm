@@ -8,6 +8,7 @@ import {Soundtrack} from './audio.js';
 import {Camera,entrance,YAW,FILM} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
 import {UI} from './ui.js';
+import {DIRECTOR} from './director.js';
 
 const query=new URLSearchParams(location.search);
 const measuring=query.get('diagnostics')==='1';
@@ -251,10 +252,13 @@ class Game {
       const previous=this.film;this.film+=dt;
       if(!p.reducedMotion){
         entrance(b.hero,this.film);
-        for(const t of [.24,.69,1.13,1.58])if(previous<t&&this.film>=t)this.play({type:'step',x:b.hero.x});
+        for(const t of DIRECTOR.steps)if(previous<t&&this.film>=t)this.play({type:'step',x:b.hero.x});
         for(const t of [.46,2.74,6.53,9.22])if(previous<t&&this.film>=t)this.play('cinematic');
       }
-      if(this.film>=FILM){this.film=FILM;this.change('lobby');this.play('confirm')}
+      if(this.film>=FILM){
+        this.film=FILM;this.change('lobby');this.play('confirm');
+        delete b.hero.cinematicTime;delete b.hero.lookYaw;delete b.hero.lookPitch;
+      }
     }else if(this.mode==='battle'){
       this.impactClock+=dt;
       if(this.entry>0)this.entry=max(0,this.entry-dt);
@@ -281,7 +285,7 @@ class Game {
     }
     if(playing)fx.hit.energy*=.71*(1-smooth(.023,.117,this.impactClock-this.impactAt));
     const land=[...w.land,...meshes];
-    r.draw(cam,{casters:[w.ruins,w.grove,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
+    r.draw(cam,{casters:[w.ruins,w.grove,...w.garden,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
       mist:[w.fog,fx.mist],fx:[w.glow,w.rain,fx.fx]},actors,this.clock,fx.hit,{battle:playing?1-lobby:0});
     this.audio.update(dt,this.mode);this.ui.update(this.view());
   }

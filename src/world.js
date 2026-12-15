@@ -1,3 +1,4 @@
+import {garden} from './garden.js';
 import {V,M,PI,TAU,cos,sin,rng,abs,max,min,lerp,clamp,smooth,sqrt,mul,axis,frame,loc} from './math.js';
 import {Mesh,UP,FRONT,STONE,CLIFF,IRON,CLOTH,FLOOR,LEAF,LIGHT,WOOD,WATERFALL,FAR,BANNER,
  GLOW,MIST,EMBER,CINDER,DROP,RIPPLE,loft,cap,edges,oct,oval,stroke,circle,block,curve,billboard,plate} from './mesh.js';
@@ -344,7 +345,7 @@ function grove(g,r,p,height,dir,autumn,detail=1){
 const roundN=(n)=>Math.max(1,Math.round(n));
 function trees(r){
   const g=new Mesh('maples and pine silhouettes');
-  for(const [x,y,z,h,dir,red,budget] of [[-5.88,-.12,-4.34,6.74,1,1,1.32],[5.6,-.16,-5.03,6.85,-1,0,1.06],[12.32,-.34,-5.11,5.07,-1,1,.99],[-12.76,-.21,-4.51,6.1,1,0,.88],[16.38,-.33,2.14,4.61,-1,0,.72],[-16.54,-.23,2.21,4.42,1,1,.8],[4,-1,8.85,6.85,-1,1,1],[9.5,-.3,7,6.12,1,0,.61],[-7,-1.1,8.9,7,1,0,.78]]){
+  for(const [x,y,z,h,dir,red,budget] of [[-5.88,-.12,-4.34,6.74,1,1,1.32],[5.6,-.16,-5.03,6.85,-1,0,1.06],[12.32,-.34,-5.11,5.07,-1,1,.99],[-12.76,-.21,-4.51,6.1,1,0,.88],[16.38,-.33,2.14,4.61,-1,0,.72],[-16.54,-.23,2.21,4.42,1,1,.8],[4,-1,15.35,6.85,-1,1,1],[9.5,-.3,15.25,6.12,1,0,.61],[-7,-1.1,15.9,7,1,0,.78]]){
     grove(g,r,V(x,y,z),h,dir,red,budget);
   }
   return g.seal();
@@ -432,7 +433,7 @@ export class Sanctuary {
     this.fog=new Mesh('valley fog, wind and leaves',true);
     this.rain=new Mesh('drifting rain and wet ripples',true);
     this.seeds=Array.from({length:490},()=>[r(),r(),r(),r(),r(),r()]);
-    this.land=[this.far,this.mid,this.grove,this.ruins,this.grass];
+    this.garden=garden();this.land=[this.far,this.mid,this.grove,this.ruins,this.grass,...this.garden];
   }
   update(t,cam,budget){
     const f=this.fog,e=this.glow,rain=this.rain;f.reset();e.reset();rain.reset();

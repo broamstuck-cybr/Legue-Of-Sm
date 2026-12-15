@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pose } from '../src/pose.js';
+import { pose, introTravel, INTRO_FOOTFALLS } from '../src/pose.js';
 import { V } from '../src/math.js';
 import { Combat } from '../src/combat.js';
 
@@ -161,4 +161,47 @@ test('an airborne pose reaches the floor before recovering its full height',()=>
   for(let i=1;i<=30;i++)pose(a,c.time+i/60,1/60);
   const settled=pose(a,c.time+.5,0);
   assert.ok(Math.abs(origin(settled[1]).y-origin(rest[1]).y)<.015);
+});
+
+test('entrance footsteps are pinned, land heel-first, and roll at the actual contact point',()=>{
+  const yaw=-.125, hz=120, mark=INTRO_FOOTFALLS;
+  const a=actor();
+  const trace=[];
+  for(let i=0;i<=3*hz;i++){
+    const t=i/hz,d=introTravel(t);
+    Object.assign(a,{x:Math.sin(yaw)*d,z:Math.cos(yaw)*d,cinematicTime:t,state:t<1.89?'run':'idle'});
+    const m=pose(a,t,1/hz,1,yaw);
+    checkRig(m,1);
+    trace.push(m);
+  }
+  const frame=t=>trace[Math.round(t*hz)];
+  for(let i=0;i<4;i++){
+    const boot=i%2===0?12:15,t=mark[i];
+    const heel=m=>V(0,-.104,-.069).applyMatrix4(m[boot]);
+    const toe=m=>V(0,-.104,.174).applyMatrix4(m[boot]);
+    assert.ok(heel(frame(t+.025)).y<.005,'heel failed to find stone');
+    assert.ok(toe(frame(t+.025)).y-heel(frame(t+.025)).y>.015,'heel-first contact missing');
+    assert.ok(heel(frame(t+.025)).distanceTo(heel(frame(t+.11)))<.0001,'heel slides while foot rolls flat');
+    assert.ok(origin(frame(t+.12)[boot]).distanceTo(origin(frame(t+.20)[boot]))<.0001,'planted foot slides');
+  }
+  for(const i of soles){
+    assert.ok(origin(frame(2.4)[i]).distanceTo(origin(frame(2.96)[i]))<1e-7);
+  }
+});
+
+test('entrance shoulder anchors are tailored and the free hand reaches the scarf once',()=>{
+  const a=actor();
+  const frames=[];
+  for(let i=0;i<=360;i++){
+    const t=i/30,d=introTravel(t);
+    Object.assign(a,{z:d,cinematicTime:t,lookYaw:t<6.6?-.22:.21,lookPitch:t<6.6?.15:-.045,state:t<1.89?'run':'idle'});
+    frames.push(pose(a,t,1/30,1,0));
+  }
+  const at=t=>frames[Math.round(t*30)];
+  assert.ok(Math.abs(origin(at(3)[4]).distanceTo(origin(at(3)[7]))-.356)<1e-7);
+  assert.ok(origin(at(4.6)[9]).y-origin(at(3)[9]).y>.18,'left glove never reaches scarf');
+  assert.ok(Math.abs(origin(at(6.7)[9]).y-origin(at(3)[9]).y)<.015,'left glove fails to lower');
+  const direction=m=>V(0,0,1).transformDirection(m[3]);
+  assert.ok(direction(at(6.58)).x<-.14&&direction(at(7.45)).x>.16);
+  assert.ok(direction(at(6.67)).distanceTo(direction(at(6.63)))<.2,'head snaps in a single frame');
 });
