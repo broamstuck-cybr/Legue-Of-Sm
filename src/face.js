@@ -1,9 +1,9 @@
 // The sculpt uses millimetres in the head's local frame; only write() converts to metres.
 // Sections: height from eye line, half-width, front, side seam, rear. The jaw
 // travels forward as it narrows, leaving room for the nape behind the chin.
-import {V,M,PI,sin,cos,sqrt,exp,abs,min,max,lerp,clamp,smooth,mul,atan2,pow} from './math.js';
+import {V,M,PI,TAU,sin,cos,sqrt,exp,abs,min,max,lerp,clamp,smooth,mul,atan2,pow} from './math.js';
 
-const SKIN=13, EYE=14;
+const SKIN=13, EYE=14, CORNEA=33;
 const sections=[
   [-110,  .1, 79,  78, 77],[-108, 12, 85, 74, 66],[-104, 20, 89, 68, 54],
   [-96,  31.8, 91, 60, 36],[-85, 47.2, 89, 48, 13],[-72, 60, 92, 35, -14],
@@ -33,7 +33,7 @@ function section(y,female){
 function mouthY(x,female){
   const u=x/(female?27.2:28.9);
   return female?-68.4+.95*bell(x,5.9)-.83*u*u
-    :-69.5+.37*bell(x,7.6)+u*u*(2.08+1.67*u)-.32*bell(abs(x)-10,6.8);
+    :-69.5+.37*bell(x,7.6)+u*u*(1.52+1.47*u)-.32*bell(abs(x)-10,6.8);
 }
 function relief(x,y,female){
   const d=abs(x),a=female?.787:1,edge=1-smooth(57,74,d);
@@ -138,29 +138,28 @@ function headShell(g,female){
 function patch(g,female,cols,rows,fn,m=EYE){
   const j=g.n;
   for(let k=0;k<=rows;k++)for(let i=0;i<=cols;i++){
-    const [x,y,z,c,wet=0]=fn(i/cols,k/rows);
+    const [x,y,z,c,wet=0,seam=0]=fn(i/cols,k/rows);
     const p=V(x,y,surface(x,y,female)+z);
     const n=surfaceNormal(x,y,female);
     if(m===EYE)n.lerp(V(x*.011,y*.017,1).normalize(),.55).normalize();
-    write(g,p,n,c,m,wet);
+    write(g,p,n,c,m,wet,seam);
   }
   stitch(g,j,cols,rows);
 }
 // A continuous corneal shell spans the almond opening; iris, pupil and sclera
 // share the same curved geometry and anatomy. This avoids floating stickers at
 // steep camera angles, as well as coplanar iris/white depth intersections.
-const eyeFit=female=>female?[15,59.3,-5.65,7.5]:[14.8,59.9,-6.45,8.25];
+const eyeFit=female=>female?[15,59.3,-5.65,7.5]:[14.7,60.5,-6.78,8.51];
 function eye(g,female,sign,head){
   const center=(female?35.7:36.1)+sign*(female?.48:.72);
-  const radius=female?11.2:10.93;
-  const irisY=female?.8:1.2;
+  const radius=11.2,irisY=.8; // Scarlet Ronin retains the painted shell.
   const [x0,x1,base,rise]=eyeFit(female);
   const lid=x=>{
     const t=clamp((x-x0)/(x1-x0)),w=sin(PI*t);
     const foot=base+rise*t+(female?.5:-.31)*w;
     const soft=max(0,w)**(female?.77:.67);
     const lop=sin(PI*(.2+.8*t));
-    const hood=female?11.3+1.12*lop:6.96+1.05*lop+.65*sin(PI*(1.28*t+.08))+.17*sign;
+    const hood=female?11.3+1.12*lop:7.65+1.23*lop+.52*sin(PI*(1.18*t+.15))+.19*sign;
     return [foot-(female?1.45:(1.65+.13*sign))*soft,foot+soft*hood];
   };
   const dome=(x,y)=>{
@@ -169,7 +168,26 @@ function eye(g,female,sign,head){
     return 1.43+(1.3+.9*bell(x-center,11))*fall*bell(y-1,14);
   };
   g.bone=head+(sign<0?17:18);
-  patch(g,female,59,24,(u,v)=>{
+  if(!female){
+    // The full, curved almond stays attached to the lid bones. Pigment is
+    // evaluated in the head frame: moving the iris never moves the sclera,
+    // eyelids or brows. UV.zw stores the open-shell margin coordinates.
+    const start=g.n;
+    for(let j=0;j<=16;j++)for(let i=0;i<=40;i++){
+      const u=i/40,v=j/16,x=lerp(x0,x1,u),[lo,hi]=lid(x);
+      const y=lerp(lo,hi,v),sx=sign*x,z=surface(sx,y,false)+dome(x,y);
+      const n=surfaceNormal(sx,y,false).lerp(V(.012*sx,.019*y,1).normalize(),.57).normalize();
+      g.vertex(V(.001*sx,.001*y,.001*z),n,[.45,.45,.45],CORNEA,.001*sx,.001*y,1,u,v);
+    }
+    // At either canthus the two lids meet at one position. Emit a fan
+    // there rather than collapsed quads. Mirror winding with the eye.
+    const face=(a,b,c)=>sign>0?g.i.push(a,b,c):g.i.push(a,c,b);
+    for(let j=0;j<16;j++)for(let i=0;i<40;i++){
+      const a=start+41*j+i,b=a+41;
+      if(i>0)face(a,a+1,b);
+      if(i<39)face(b,a+1,b+1);
+    }
+  }else patch(g,female,59,24,(u,v)=>{
     const x=lerp(x0,x1,u),[lo,hi]=lid(x),y=lerp(lo,hi,v);
     const r=Math.hypot((x-center)/radius,(y-irisY)/(radius*1.11));
     const top=smooth(.30,1,v),fold=smooth(.68,1,v);
@@ -179,23 +197,23 @@ function eye(g,female,sign,head){
     const radial=atan2((y-irisY)/(radius*1.11),(x-center)/radius);
     const fibril=.94+.075*cos(22*radial+.64*sin(11*r))+.035*sin(31*radial-4*r);
     const arc=smooth(4.8,-4.2,y)*smooth(.38,.63,r)*smooth(1,.72,r);
-    const iris=mix(female?[.123,.043,.023]:[.011,.05,.072],
-      female?[.88,.279,.076]:[.062,.251,.337],arc*fibril);
-    const tinted=mix(iris,female?[.075,.037,.026]:[.016,.033,.039],smooth(.82,1.01,r)*.69);
-    const pupil=mix([.004,.009,.011],tinted,smooth(female?.35:.329,female?.493:.468,r));
+    const iris=mix([.123,.043,.023],[.88,.279,.076],arc*fibril);
+    const tinted=mix(iris,[.075,.037,.026],smooth(.82,1.01,r)*.69);
+    const pupil=mix([.004,.009,.011],tinted,smooth(.35,.493,r));
     let c=mix(pupil,sclera,smooth(.96,1.063,r));
-    const glint=bell(sign*(x-center)+2.08,female?.96:.68)*bell(y-2.32,female?.69:.48)*smooth(.68,.42,r);
+    const glint=bell(sign*(x-center)+2.08,.96)*bell(y-2.32,.69)*smooth(.68,.42,r);
     const bounce=bell(sign*(x-center)-3.45,.48)*bell(y+1.09,.32)*smooth(.81,.53,r);
-    c=mix(c,[.81,.92,.984],(female?.71:.61)*glint+.19*bounce);
-    return [sign*x,y,dome(x,y),c,lerp(female?.76:.55,.27,smooth(.82,1.04,r))];
+    c=mix(c,[.81,.92,.984],.71*glint+.19*bounce);
+    return [sign*x,y,dome(x,y),c,lerp(.76,.27,smooth(.82,1.04,r))];
   },EYE);
   // Upper lash hugs the cornea. Only the far edge briefly tapers upward.
   patch(g,female,28,4,(u,v)=>{
     const x=lerp(x0-.2,x1+(female?3.1:1.65),u);
     const vTint=pow(sin(PI*v),.88)*.74+.23;
-    const y=lid(x)[1]+.31*max(0,x-x1)+(.57-v)*sin(PI*u)**.55*((female?3.98:3.08)+u*.96);
+    const edge=(.57-v)*sin(PI*u)**.55*((female?3.98:3.74)+u*.96);
+    const y=lid(x)[1]+.31*max(0,x-x1)+edge;
     const lash=mix(paint(x,y,female),[.014,.010,.014],vTint);
-    return [sign*x,y,dome(x,y)+.34,lash,0];
+    return [sign*x,y,dome(x,y)+(female?.34:.48),lash,0,female?0:edge*.001];
   });
   g.bone=head;
   patch(g,female,24,3,(u,v)=>{
@@ -259,7 +277,7 @@ function expression(g,female,head){
     const x=width*(2*u-1),w=sin(PI*u);
     const y=mouthY(x,female)+(v-.51)*((female?1.71:1.43)+.40*cos(PI*u*4))*w**.53;
     const handoff=smooth(.65,1,abs(x)/width);
-    const crease=mix([.130,.044,.035],[.097,.041,.033],handoff);
+    const crease=female?mix([.130,.044,.035],[.097,.041,.033],handoff):mix([.120,.042,.032],[.074,.033,.028],handoff);
     const c=mix(paint(x,y,female),crease,(.33+.63*bell(v-.52,.33))*w**.31);
     return [x,y,female?2.16:1.84,c,female?.065:.021];
   },SKIN);
@@ -322,6 +340,55 @@ export function sculptFace(g,kind){
   expression(g,female,head);
   g.bone=head;
 }
+// Mild vestibulo-ocular correction plus an authored eye line. The head leads
+// the large turns; the iris acquires the target just before the skull arrives.
+// Values passed to the renderer are head-local millimetres. Both eyes target
+// one distant point; the small convergence term lives on the corneal shells.
+export function eyeLine(a,t,head){
+  const m=head.elements,heading=atan2(m[8],m[10]),pitch=atan2(-m[9],Math.hypot(m[8],m[10]));
+  const film=Number.isFinite(a.cinematicTime);
+  const s=film?a.cinematicTime:t;
+  const yawError=Number.isFinite(a.lookYaw)?a.lookYaw-heading:0;
+  const pitchError=Number.isFinite(a.lookPitch)?pitch-a.lookPitch:0;
+  let x=clamp(atan2(sin(yawError),cos(yawError))*18,-1.51,1.51);
+  let y=clamp(pitchError*14,-.74,.74);
+  const beat=(start,hold,release,end)=>smooth(start,hold,s)*(1-smooth(release,end,s));
+  if(film){
+    // Find the turned-up hem and hold the look. A short, restrained correction
+    // during the open eye shot resolves onto the distant figure, then relaxes.
+    const hem=beat(3.01,3.28,5.31,6.16);
+    const survey=beat(6.11,6.45,7.07,7.31);
+    const lock=beat(7.04,7.24,8.54,9.44);
+    const settle=beat(7.45,7.59,8.05,8.27);
+    x+=2.17*hem+1.81*survey-1.63*lock+.48*settle;
+    y-=1.48*hem+.43*survey-.94*lock+.16*settle;
+  }else if(a.state==='idle'){
+    const at=(s+2.18)%8.24;
+    const drift=smooth(.65,.84,at)*(1-smooth(1.98,2.32,at));
+    x+=.35*sin(s*.63)-1.67*drift;
+    y-=.45*drift+.08*sin(s*1.51);
+  }else if(a.state==='attack'||a.state==='skill'){
+    const drive=sin(PI*clamp(a.phase||0));
+    x+=1.08*drive*sin((a.phase||0)*TAU-.65);
+    y-=.98*drive;
+  }
+  return {x:clamp(x,-2.85,2.85),y:clamp(y,-1.65,1.32)};
+}
+// An eye lock precedes the small lift on the unarmoured corner. The
+// slide starts after the blink and is gone before the full-body handoff.
+export function cheekLift(a,t){
+  if(a.state!=='idle')return 0;
+  if(Number.isFinite(a.cinematicTime)){
+    const s=a.cinematicTime;
+    return smooth(7.18,7.78,s)*(1-smooth(8.31,9.10,s));
+  }
+  const at=(t+2.18)%8.24;
+  return .55*smooth(.88,1.38,at)*(1-smooth(1.92,2.63,at));
+}
+const cornealZ=.001*(surface(36.1,.85,false)+3.61);
+export function cornealCentre(head){
+  return V(0,.00085,cornealZ).applyMatrix4(head);
+}
 export function poseFace(a,t,head){
   const female=a.kind==='ronin',phase=(t+(female?1.1:0))%7.1;
   const pulse=d=>smooth(-.067,0,d)*smooth(.122,.023,d);
@@ -332,14 +399,11 @@ export function poseFace(a,t,head){
   const relaxed=max(close(phase-2.27),close(phase-5.72));
   const cues=film?max(close(clock-1.54),close(clock-4.51),close(clock-6.68),close(clock-9.37),close(clock-11.58)):relaxed;
   const blink=a.state==='dead'?1:female?doubleBlink:cues;
-  // Parallel sub-millimetre eye lead in the same direction on both sides.
-  // The folded lids and eye shell remain inside the painted rim at all times.
-  const hx=head.elements[8],hy=head.elements[9],hz=head.elements[10];
-  const targetYaw=Number.isFinite(a.lookYaw)?a.lookYaw:atan2(hx,hz);
-  const delta=targetYaw-atan2(hx,hz);
-  const leadX=female?0:clamp(atan2(sin(delta),cos(delta))*.00172,-.00048,.00048)*(1-blink);
-  const targetPitch=Number.isFinite(a.lookPitch)?a.lookPitch:atan2(-hy,Math.hypot(hx,hz));
-  const leadY=female?0:clamp((atan2(-hy,Math.hypot(hx,hz))-targetPitch)*.00156,-.00019,.00019)*(1-blink);
+  if(!female){
+    a.eyeLine=eyeLine(a,t,head);
+    a.eyes=cornealCentre(head);
+    a.cheek=cheekLift(a,t);
+  }
   // Collapse on the sloped lash line instead of flattening around the origin.
   function lid(sign){
     const [x0,x1,yBase,rise]=eyeFit(female);
@@ -347,12 +411,12 @@ export function poseFace(a,t,head){
     const tension=!female&&(a.state==='attack'||a.state==='skill')?.14*sin(PI*clamp(a.phase||0)):0;
     const s=max(blink*(female?.995:.9994),tension);
     const seal=female?0:-.00052*blink;
-    return head.clone().multiply(M().set(1,0,0,leadX, sign*slope*s,1-s,0,y0*s*.001+seal+leadY, 0,0,1,0, 0,0,0,1));
+    return head.clone().multiply(M().set(1,0,0,0, sign*slope*s,1-s,0,y0*s*.001+seal, 0,0,1,0, 0,0,0,1));
   }
   const idle=a.state==='idle',lift=idle?.5+.5*sin(1.15*t+.25):0;
-  const tilt=female?0:(.010+.014*lift+.007*(film?smooth(6.79,7.64,clock):0))*(1-.6*blink);
+  const tilt=female?0:(.010+.014*lift+.013*a.cheek)*(1-.6*blink);
   const brow=head.clone().multiply(M().set(1,0,0,0, tilt,1,0,.00128*lift-.00106*blink, 0,0,1,.00019, 0,0,0,1));
-  const smile=female?0:.048*(lift-.42),crook=female?0:.018*lift;
+  const smile=female?0:.048*(lift-.42),crook=female?0:.012*lift;
   const lips=head.clone().multiply(M().set(1,0,0,0, crook,1+smile,0,.0695*smile, 0,0,1,0, 0,0,0,1));
   return [lid(-1),lid(1),brow,lips];
 }

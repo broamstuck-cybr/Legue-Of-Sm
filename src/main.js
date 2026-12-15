@@ -5,7 +5,7 @@ import {Fighters} from './character.js';
 import {Combat,artTiming} from './combat.js';
 import {Effects} from './effects.js';
 import {Soundtrack} from './audio.js';
-import {Camera,entrance,YAW} from './camera.js';
+import {Camera,entrance,YAW,focusPortrait} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
 import {UI} from './ui.js';
 import {DIRECTOR,CHARACTER_DIRECTOR} from './director.js';
@@ -244,6 +244,8 @@ class Game {
     });
     return{...v,prefs:{...v.prefs},clock:this.clock,entry:this.entry,renderer:r.stats(),
       camera:{eye:c.eye.toArray(),aim:c.aim.toArray(),fov:c.fov,shot:c.shot||this.mode},
+      lens:{focus:r.u[73],aperture:r.u[75],exposure:r.u[63],
+        gaze:[r.u[150],r.u[151]],cheek:r.u[81],eyes:b.hero.eyes?.toArray()},
       combat:{hero:actor(b.hero),enemies:b.enemies.map(actor),time:b.time,status:b.status,combo:b.combo,wave:b.wave,waves:b.waves,
         rage:b.rage,cooldowns:{...b.cooldowns},hitstop:b.hitstop}};
   }
@@ -284,6 +286,7 @@ class Game {
     const lobby=playing?smooth(0,.8,this.entry):1;
     const yaw=scene==='preview'?(b.hero.facing<0?-1.24:1.03):YAW;
     const meshes=this.figures.update(actors,r.pose,this.clock,sim,lobby,yaw);
+    if(actors.length)focusPortrait(cam,b.hero.eyes);
     w.update(this.clock,cam,budget);fx.update(sim,cam,actors,budget);
     // Flash fades in screen time, independent of hitstop; pausing/photo mode freezes both.
     for(const a of actors){

@@ -72,6 +72,29 @@ orientation in the joint bind frame. The shader resolves the grooves from panel
 UV, varies the finish inside, and fades them as their projected width shrinks.
 No extra mesh, texture, light or pass is needed for the inlay itself.
 
+### Eye acting and portrait light
+
+The silhouette of each eye is a skinned curved shell. Its two corner fans
+meet the lids without degenerate quads. The iris lives in head coordinates in
+millimetres, not on a second moving patch. A blink changes aperture without
+squashing the pupil. The lash strip retains its physical thickness while
+closing. Directional light controls a single specular point on each iris.
+The iris looks away and back, before a separate lip and cheek lift. Aim and
+expression channels only affect 1001; the scarlet character keeps her design.
+
+The four columns of `src/face-field.js` are original contour abscissae in
+millimetres, indexed by physical height. Edit them in nested light order.
+The worker computes signed distances to the piecewise linear curves before
+mip generation. In the shader the light rotates into the skull basis. Blend
+distances, then threshold with a derivative-sized soft margin. The facial
+plane remains blended with the modeled nose, cheekbones and mouth; using a
+flat threshold over the whole face loses the nose in the fully lit view.
+
+Keep the same lens in quarter, fill, shadow, low, profile and closed-eye
+checks; the correct focal plane is the average of the two corneas measured
+down the view axis, not a Euclidean ray to the head. The reduced-motion
+override still disables depth-of-field blur. The public intro remains scenic.
+
 ### Hair and silk
 
 The plume exports MikkTSpace tangents. The importer reconstructs the bitangent

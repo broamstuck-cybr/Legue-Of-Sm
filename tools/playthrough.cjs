@@ -68,9 +68,44 @@ async function proof(page,name,backend='WebGL 2'){
   health(snap,backend);
   assert.ok(contrast>6&&mean>8&&mean<245,name+' is flat or blank ('+mean+', '+contrast+')');
   const png=Buffer.from(data.split(',')[1],'base64');
-  report.images[name]={hash:hash(png),backend,mean,contrast,mode:snap.mode,camera:snap.camera};
+  report.images[name]={hash:hash(png),backend,mean,contrast,mode:snap.mode,camera:snap.camera,lens:snap.lens};
   if(out)fs.writeFileSync(path.join(out,name+'.png'),png);
   return snap;
+}
+// The player-facing EV slider must change the actual mapped pixels. Use the
+// same frozen lobby camera and no synthetic renderer-side preference writes.
+async function exposurePair(page,backend,id){
+  const slider=page.locator('#exposure');
+  const move=async(key,n)=>{for(let i=0;i<n;i++)await slider.press(key)};
+  await move('ArrowLeft',4);
+  const low=await proof(page,id+'-low',backend);
+  await move('ArrowRight',8);
+  const high=await proof(page,id+'-high',backend);
+  assert.equal(high.mode,'settings');
+  assert.deepEqual(high.camera,low.camera);
+  assert.ok(Math.abs(low.lens.exposure+.4)<1e-5&&Math.abs(high.lens.exposure-.4)<1e-5);
+  const bright=report.images[id+'-high'].mean;
+  assert.ok(bright>report.images[id+'-low'].mean+3,'displayed EV did not affect scene luminance');
+  await page.keyboard.press('Escape');
+  const closed=await proof(page,id+'-closed',backend);
+  assert.equal(closed.mode,'lobby');
+  for(const key of ['eye','aim'])for(let i=0;i<3;i++){
+    assert.ok(Math.abs(high.camera[key][i]-closed.camera[key][i])<1e-8,'moved while closing');
+  }
+  assert.equal(high.camera.fov,closed.camera.fov);
+  assert.equal(high.lens.focus,closed.lens.focus);
+  assert.equal(high.lens.aperture,closed.lens.aperture);
+  assert.equal(high.lens.exposure,closed.lens.exposure);
+  assert.ok(Math.abs(report.images[id+'-closed'].mean-bright)<1.1,'EV changed when leaving settings');
+  await page.locator('#toolbar [data-act="settings"]:visible').click();
+  await move('ArrowLeft',4);
+  assert.equal(await page.evaluate(()=>Legue.snapshot().prefs.exposure),0);
+}
+function portraitFocus(s){
+  const {eye,aim}=s.camera;
+  const view=aim.map((v,i)=>v-eye[i]);
+  const depth=s.lens.eyes.reduce((sum,v,i)=>sum+(v-eye[i])*view[i],0)/Math.hypot(...view);
+  assert.ok(s.lens.aperture>0&&Math.abs(depth-s.lens.focus)<1e-5,'portrait missed the corneal plane');
 }
 async function sampleHDR(page){
   // Read only: intercept the moment the live beauty FBO is unbound. Check
@@ -135,7 +170,8 @@ async function play(b){
   await key('Escape');assert.equal((await step()).mode,'lobby');
   await step(10);await sampleHDR(page);
   await button('showcase','#lobby');await step(21);
-  assert.equal((await proof(page,'portrait')).showcase,true);
+  const portrait=await proof(page,'portrait');
+  assert.equal(portrait.showcase,true);portraitFocus(portrait);
   await key('Escape');await step(20);
   await button('preview','#lobby');await step(22);
   assert.equal((await snapshot()).mode,'preview');
@@ -145,6 +181,7 @@ async function play(b){
   }
   await key('Escape');await step(22);
   await button('settings','#toolbar');
+  await exposurePair(page,'WebGL 2','ev-gl');
   await page.locator('[data-quality="Smooth"]').click();
   assert.equal((await step()).renderer.quality,'Smooth');
   await page.locator('label:has([data-option="reflections"])').click();
@@ -189,7 +226,8 @@ async function play(b){
     report.ultra=health(await step(4),'WebGPU');
     assert.equal(report.ultra.linearTarget,'RGBA16F');
     await proof(page,'ultra','WebGPU');
-    await button('settings','#toolbar');await page.locator('[data-quality="Balanced"]').click();
+    await button('settings','#toolbar');await exposurePair(page,'WebGPU','ev-gpu');
+    await page.locator('[data-quality="Balanced"]').click();
     await key('Escape');health(await step(4),'WebGL 2');
   }else if(process.env.REQUIRE_WEBGPU)assert.fail('WebGPU unavailable');
   assert.equal(await page.evaluate(()=>localStorage.getItem('LegueOfSm.settings.v1')),null,'capture changed player settings');

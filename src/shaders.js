@@ -164,11 +164,71 @@ const SURFACE=`
     vec3 hair=(locks*shoulder+steel*thread+wisps)*mix(0.21,1.0,tint.a);
     return vec4(hair+vec3(1.03,1.47,1.54)*hurt,1.0);
   }
-  if(kind==13.0||kind==14.0){
+  if(kind==13.0||kind==14.0||kind==33.0){
     // Broad warm bounce from camera-left, blue sky edge on the shaded cheek.
     vec3 portraitKey=normalize(vec3(-0.793,0.462,0.363));
     float facing=dot(n,portraitKey);
     float ramp=smoothstep(-0.22,0.53,facing);
+    bool authored=dot(flow.xyz,flow.xyz)>0.75;
+    float plane=ramp;
+    float area=0.0;
+    if(authored){
+      vec3 lightLocal=normalize(flow.xyz);
+      // A separate 1001 chart sits in a guarded half-width, half-height
+      // region of D6. Interpolate signed distances *before* thresholding.
+      float yHead=tex.y;
+      area=flow.w;
+      if(kind==33.0){yHead=flow.w;area=1.0;}
+      vec2 chart=vec2(tex.x*sign(lightLocal.x),yHead);
+      float pitch=lightLocal.y-0.462;
+      float oral=1.0-smoothstep(0.008,0.042,abs(yHead+0.051));
+      chart=chart+vec2(0.0,pitch*(0.018+0.007*oral));
+      chart=clamp(chart,vec2(-0.098,-0.118),vec2(0.098,0.118));
+      vec4 sdf=detail(vec2(0.25)+chart*vec2(2.3148148,2.0161290),6.0);
+      float yaw=atan(max(0.00001,abs(lightLocal.x)),lightLocal.z);
+      float phase=clamp(1.9098593*yaw+pitch*sin(yaw)*(0.34+oral*0.61),0.0,5.0);
+      float edge=mix(1.0,sdf.r,sat(phase));
+      edge=mix(edge,sdf.g,sat(phase-1.0));
+      edge=mix(edge,sdf.b,sat(phase-2.0));
+      edge=mix(edge,sdf.a,sat(phase-3.0));
+      edge=mix(edge,0.0,sat(phase-4.0));
+      float penumbra=clamp(0.031+0.68*fwidth(edge),0.032,0.18);
+      plane=smoothstep(0.5-penumbra,0.5+penumbra,edge);
+      // Fade the chart into the real surface on ears, the nape and the rear
+      // of the scalp. Nose and far eye keep fill even in near silhouette.
+      area=area*smoothstep(-0.119,-0.095,yHead)*(1.0-smoothstep(0.081,0.105,yHead));
+      ramp=mix(ramp,plane,area*0.47);
+    }
+    if(kind==33.0){
+      // A continuous pigmented shell clipped by the moving almond. The lash
+      // shadow travels over the iris; it never shrinks the pupil into a slit.
+      float side=sign(tex.x);
+      vec2 forward=u.actors[actor].zw;
+      vec2 gazePoint=vec2(36.1*side+0.72-0.31*side,1.16)+forward;
+      vec2 samplePos=vec2(tex.x,flow.w)*1000.0-gazePoint;
+      vec2 irisPoint=samplePos/vec2(10.89,12.06);
+      float radius=length(irisPoint);
+      float width=clamp(fwidth(radius)*0.54,0.028,0.32);
+      float topLid=smoothstep(0.22,1.0,tex.w);
+      float lash=smoothstep(0.74,1.0,tex.w);
+      float canthus=pow(abs(tex.z*2.0-1.0),5.0);
+      float edgeShade=1.0-topLid*0.38-lash*0.27-canthus*0.18;
+      vec3 white=mix(vec3(0.367,0.388,0.410),vec3(0.216,0.114,0.088),1.0-smoothstep(0.01,0.15,tex.z));
+      float polar=atan(irisPoint.y,irisPoint.x+0.00001);
+      float ribs=0.96+0.09*sin(23.0*polar+11.0*radius)+0.04*cos(39.0*polar-4.0*radius);
+      float daylight=0.22+0.58*plane+0.20*sat(dot(portraitKey,n)+0.28);
+      float ring=smoothstep(0.31,0.55,radius)*(1.0-smoothstep(0.77,1.0,radius));
+      float pooling=ring*(1.0-smoothstep(-0.55,0.41,irisPoint.y));
+      vec3 glass=vec3(0.016,0.034,0.045)+ribs*(vec3(0.025,0.093,0.126)*ring+vec3(0.028,0.172,0.211)*pooling);
+      vec3 pupil=mix(vec3(0.003,0.006,0.010),glass,smoothstep(0.39-width,0.39+width,radius));
+      float fringe=smoothstep(0.985-width,0.985+width,radius);
+      vec3 eyes=mix(pupil,white,fringe)*vec3(0.82,0.87,0.94)*edgeShade*mix(0.39,0.97,daylight);
+      vec2 stay=vec2(flow.x*3.44,0.89+flow.y*2.27);
+      vec2 reflected=(samplePos-stay)/vec2(1.39,0.97);
+      float sparkle=1.0-smoothstep(0.39,1.25+width*3.4,length(reflected));
+      eyes=eyes+sparkle*vec3(0.78,0.87,0.90)*(0.11+0.83*daylight)*(1.0-0.8*lash);
+      return vec4(mix(eyes,vec3(2.19,2.37,2.35),hurt),1.0);
+    }
     float top=sat(0.5+0.5*n.y);
     float foil=sat(dot(n,normalize(vec3(0.65,0.26,-0.52))));
     float profile=pow(1.0-sat(dot(n,v)),2.4);
@@ -185,6 +245,27 @@ const SURFACE=`
     vec3 skinTint=baseSkin*(dusk+lightSkin+rosy)*(1.0-veil);
     skinTint=skinTint+vec3(0.098,0.132,0.17)*profile*foil*u.fx.z;
     skinTint=skinTint+vec3(0.41,0.29,0.207)*moist;
+    if(authored&&kind==13.0){
+      float xFace=abs(tex.x);
+      float eyeSocket=exp(-abs(tex.y-0.002)*57.0)*smoothstep(0.006,0.03,xFace);
+      float nose=(1.0-smoothstep(0.007,0.027,xFace))*(1.0-smoothstep(0.018,0.032,abs(tex.y+0.027)));
+      float alar=(1.0-smoothstep(0.011,0.018,xFace))*exp(-abs(tex.y+0.0505)*350.0);
+      float zygoma=exp(-abs(xFace-0.045)*59.0-abs(tex.y+0.023)*68.0);
+      float chin=exp(-abs(xFace)*23.0-abs(tex.y+0.082)*138.0);
+      // Let the nose, cupid's bow and the jaw keep their modeled relief. A
+      // pure threshold over the central plane would erase the projecting tip.
+      float central=max(nose,(1.0-smoothstep(0.022,0.036,xFace))*exp(-abs(tex.y+0.068)*86.0));
+      float direct=0.46*plane+0.13*ramp+0.41*sat(facing+0.025);
+      direct=mix(direct,0.11*plane+0.16*ramp+0.73*sat(facing),0.92*central);
+      vec3 cool=vec3(0.153,0.155,0.182)+vec3(0.049,0.062,0.075)*top;
+      vec3 key=vec3(0.590,0.468,0.344)*direct;
+      vec3 flush=vec3(0.060,0.017,0.009)*zygoma+vec3(0.026,0.009,0.003)*nose;
+      float socket=1.0-0.14*eyeSocket-0.25*alar-0.13*chin;
+      vec3 shaped=baseSkin*(cool+key+flush)*socket*(1.0-veil);
+      shaped=shaped+vec3(0.038,0.058,0.085)*profile*(0.22+0.78*foil)*u.fx.z;
+      shaped=shaped+vec3(0.29,0.21,0.16)*moist*(0.43+0.57*plane);
+      skinTint=mix(skinTint,shaped,area);
+    }
     if(kind==14.0){
       float sparkle=pow(sat(dot(n,normalize(v+normalize(vec3(-0.34,0.69,0.93))))),141.0);
       skinTint=tint.rgb*(vec3(0.55,0.59,0.61)+vec3(0.19,0.12,0.065)*ramp)+iris*vec3(0.29,0.33,0.36)*sparkle;
@@ -662,7 +743,36 @@ const VERTEX=`
       normal=normal+morph.xyz*u.splash.x;
       dye=fract(color)*vec4(1.0,1.0,1.0,2.0);
     }
+    if((id==3||id==23)&&norm.w==13.0&&u.splash.y>0.0){
+      // The lip and its cheek bed travel together, even in reflection or
+      // shadow. UV.xy is the resting head chart in metres on both joints.
+      float upper=smoothstep(0.001,0.028,uv.x)*(1.0-smoothstep(0.031,0.054,uv.x));
+      float raise=u.splash.y*upper*(1.0-smoothstep(0.008,0.025,abs(uv.y+0.066)));
+      world=world+vec3(0.00082,0.00357,-0.00048)*raise;
+      normal=normalize(normal+vec3(-0.018,0.052,0.0)*raise);
+    }
     world=(joint*vec4(world,1.0)).xyz;
+    if((id==3||(id>=20&&id<=23))&&(norm.w==13.0||norm.w==14.0||norm.w==33.0)){
+      // J03 is the skull: all eye movement, lighting and deformation use its
+      // local basis, not the slope of the collapsing eyelid or a camera vector.
+      mat4 skull=skin.mat[3];
+      vec3 key=normalize(vec3(-0.793,0.462,0.363));
+      vec3 lightLocal=normalize(vec3(dot(key,skull[0].xyz),dot(key,skull[1].xyz),dot(key,skull[2].xyz)));
+      vec3 browAxis=skull[1].xyz;
+      float unitY=1.0/max(0.0001,dot(browAxis,browAxis));
+      float faceMask=smoothstep(0.015,0.065,position.z);
+      if(id==3){faceMask=smoothstep(0.036,0.086,position.z);}
+      if(norm.w==14.0&&uv.w!=0.0){
+        // The aperture closes, not the physical thickness of the lashes.
+        float closure=1.0-clamp(dot(joint[1].xyz,browAxis)*unitY,0.0,1.0);
+        world=world+browAxis*uv.w*closure;
+      }
+      if(norm.w==33.0){
+        vec3 browOrigin=(skull*vec4(0.0,1.760,0.021,1.0)).xyz;
+        faceMask=dot(world-browOrigin,browAxis)*unitY;
+      }
+      comb=vec4(lightLocal,faceMask);
+    }
     if(norm.w==19.0){
       vec4 localHair=vec4(floor(color.rgb)/255.5-vec3(1.0),0.0);
       comb=joint*localHair;

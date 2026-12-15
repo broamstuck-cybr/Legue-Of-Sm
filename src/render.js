@@ -147,8 +147,8 @@ export class Renderer {
     for(const a of actors){
       if(!a||a.id<0||a.id>=8)continue;
       const i=a.id;
-      u.set([a.lit??a.flash??0,a.dissolve||0,0,0],148+i*4);
-      if(i===0&&a.kind==='hero')u[80]=cowlPull(a.cinematicTime);
+      u.set([a.lit??a.flash??0,a.dissolve||0,a.eyeLine?.x||0,a.eyeLine?.y||0],148+i*4);
+      if(i===0&&a.kind==='hero'){u[80]=cowlPull(a.cinematicTime);u[81]=a.cheek||0}
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;
         const [heel,toe]=a.soles?.[k]||[foot,foot];

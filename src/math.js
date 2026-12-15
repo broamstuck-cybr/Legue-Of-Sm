@@ -13,6 +13,12 @@ export const frame=(x,y,z,rx=0,ry=0,rz=0,s=1)=>M().compose(V(x,y,z),rot(rx,ry,rz
 export const loc=(p=V(),q=new Quaternion(),s=V(1,1,1))=>M().compose(p,q,s);
 export const child=(a,b)=>M().multiplyMatrices(a,b);
 export const axis=(a,b,base=V(0,1,0))=>new Quaternion().setFromUnitVectors(base,b.clone().sub(a).normalize());
+// The inverse depth solve in the post pass returns axial Z, not the length
+// of an oblique ray. A lens plane is constant across a fronto-parallel face.
+export function axialDepth(eye,aim,point){
+  const axis=V().subVectors(aim,eye).normalize();
+  return max(.055,V().subVectors(point,eye).dot(axis));
+}
 export function perspective(eye,aim,fov,aspect,near=.055,far=260){
   // Reversed finite depth in [0,1] on both backends. The GL vertex stage remaps z to [-w,w].
   const view=M().lookAt(eye,aim,V(0,1,0)).setPosition(eye).invert(), s=1/Math.tan(fov*PI/360);

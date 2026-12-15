@@ -70,8 +70,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Ten sealed fingertip shells. Four integrated nail beds and one direction-masked twin inlay. Six close views on each backend and 44 package frames, 38 of them with exact prior pose/lens matches. No added draw for the ornament.",
-      "next": "Fix the thin disappearing lash, keep the iris mobile while the sclera stays fixed, and compare lit and shadowed cheek planes under the same lens."
+      "evidence": "215 High and 39 Ultra study images, with all 100 common frames against the prior release using identical view, pose and timing. Focus tracks the authored corneal reference to within 0.00012 mm. Both backends preserve pixel-identical high-EV readback after closing Settings.",
+      "next": "Check expression in the native study at playing size. Retain the 1001 benchmark while improving worn surfaces, action readability and average frame time. Bright fill is still soft and the front locks have a few narrow edges."
     },
     {
       "id": "intro-lobby-world",
@@ -103,6 +103,16 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-04-gaze",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Eye acting, blink, cheek light, focal plane and actual exposure control only. No whole-character or performance sign-off.",
+      "packageSha256": "55c2eb2ee27c9dbe0e526d83c661432ac7328bbc198a1559f0f3a99b1192a4be",
+      "tests": 42,
+      "evidence": "215 High and 39 Ultra study images, with all 100 common frames against the prior release using identical view, pose and timing. Focus tracks the authored corneal reference to within 0.00012 mm. Both backends preserve pixel-identical high-EV readback after closing Settings.",
+      "next": "Check expression in the native study at playing size. Retain the 1001 benchmark while improving worn surfaces, action readability and average frame time. Bright fill is still soft and the front locks have a few narrow edges."
+    },
     {
       "id": "1001-03-details",
       "date": "2026-12-15",

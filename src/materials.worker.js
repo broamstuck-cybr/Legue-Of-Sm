@@ -1,4 +1,5 @@
 import {inlay} from './stone.js';
+import {bakeFaceField} from './face-field.js';
 /* Seven reusable layer pairs. Dry stone combines procedural erosion with CC0 mineral relief.
    Layer 0 stone, 1 lichen cliff, 2 patinated iron, 3 woven armour, 4 atmosphere.
    Albedo.a = porosity/puddle. Detail.rg = tangent normal, b = roughness, a = weathering. */
@@ -173,6 +174,7 @@ async function prepare(N){
   await inlay(N,albedo,detail);
   transferLightmap(N,detail);
   await gorgeLight(N,detail);
+  bakeFaceField(N,detail);
   const chain=[],buffers=[];
   let A=albedo,D=detail;
   for(let size=N;size>=1;size>>=1){chain.push({size,A,D});buffers.push(A.buffer,D.buffer);if(size>1){A=down(A,size,layers);D=down(D,size,layers)}}

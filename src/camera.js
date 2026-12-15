@@ -1,7 +1,20 @@
-import {V,sin,cos,PI,clamp,lerp,smooth,damp,min,max,abs} from './math.js';
+import {V,sin,cos,PI,clamp,lerp,smooth,damp,min,max,abs,axialDepth} from './math.js';
 import {FILM,YAW,entrance,trailer,lobbyShot} from './director.js';
 export {FILM,YAW,entrance};
-const mix=(a,b,t)=>({eye:a.eye.clone().lerp(b.eye,t),aim:a.aim.clone().lerp(b.aim,t),fov:lerp(a.fov,b.fov,t)});
+const mix=(a,b,t)=>({
+  eye:a.eye.clone().lerp(b.eye,t),aim:a.aim.clone().lerp(b.aim,t),fov:lerp(a.fov,b.fov,t),
+  focus:lerp(a.focus??a.eye.distanceTo(a.aim),b.focus??b.eye.distanceTo(b.aim),t),
+  aperture:lerp(a.aperture||0,b.aperture||0,t)
+});
+// Run after posing. The target is the shared corneal plane rather than a
+// moving highlight. Blinks, catchlights and an off-centre crop cannot pump it.
+export function focusPortrait(cam,eyes){
+  if(!eyes)return;
+  if(cam.shot==='study gaze')cam.focus=axialDepth(cam.eye,cam.aim,eyes);
+  else if(cam.portrait>0){
+    cam.focus=lerp(cam.stageFocus,axialDepth(cam.eye,cam.aim,eyes),cam.portrait);
+  }
+}
 export class Camera {
   constructor(){this.reset()}
   reset(){
@@ -90,18 +103,24 @@ export class Camera {
         eye.applyAxisAngle(V(1,0,0),-this.pitch).add(aim).applyAxisAngle(yAxis,pan);
         eye.y=max(.125,eye.y);
         cam={eye,aim:aim.applyAxisAngle(yAxis,pan),fov:initial.fov,aperture:.18+.32*center};
-        cam.focus=eye.distanceTo(V(0,lerp(1.18,1.68,center),.045));
+        cam.focus=axialDepth(cam.eye,cam.aim,V(0,lerp(1.18,1.68,center),.045));
       }else{
         cam.aperture=preview?.095:.48;
-        cam.focus=cam.eye.distanceTo(V(0,showcase?1.64:1.1,.061));
+        cam.focus=axialDepth(cam.eye,cam.aim,V(0,showcase?1.64:1.1,.061));
+      }
+      if(mode==='lobby'){
+        cam.portrait=showcase?1:center;
+        cam.stageFocus=cam.focus;
       }
       if(mode==='intro'&&!reduced)cam=trailer(t,aspect,cam,hero);
     }
     this.shake*=Math.exp(-15*dt);this.punch*=Math.exp(-7*dt);
     if(this.transition){
       const tr=this.transition;tr.time+=dt;
-      cam=mix(tr.from,cam,smooth(0,tr.seconds,tr.time));
+      // Preserve the entire destination lens on the terminal frame. A modal
+      // opened here holds this exact object until it closes.
       if(tr.time>=tr.seconds)this.transition=null;
+      else cam=mix(tr.from,cam,smooth(0,tr.seconds,tr.time));
     }
     this.current=cam;return cam;
   }

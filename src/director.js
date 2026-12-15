@@ -54,7 +54,7 @@ function frame(eye,subject,fov,aspect,x,y,aperture,shot,focus=subject){
   const right=V().crossVectors(view,up).normalize();
   view.applyAxisAngle(right,-Math.atan2(y*spread,1));
   const aim=eye.clone().addScaledVector(view,eye.distanceTo(subject));
-  return {eye,aim,fov,focus:eye.distanceTo(focus),aperture,shot};
+  return {eye,aim,fov,focus:Math.max(.055,V().subVectors(focus,eye).dot(view)),aperture,shot};
 }
 const move=(a,b,u,shot)=>({
   ...a,shot,
