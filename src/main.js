@@ -3,7 +3,7 @@ import {Renderer,makeMaps,presets} from './render.js';
 import {Sanctuary} from './world.js';
 import {Fighters} from './character.js';
 import {Combat,artTiming} from './combat.js';
-import {Effects} from './effects.js';
+import {Effects,impactProfile} from './effects.js';
 import {Soundtrack} from './audio.js';
 import {Camera,entrance,YAW,focusPortrait} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
@@ -102,7 +102,7 @@ class Game {
   event(e){
     this.play(e);this.effects.emit(e);
     if(e.type==='hit'||e.type==='hurt'){
-      this.camera.impact(e);this.flashTimes.set(e.actorId,{time:this.impactClock,strength:e.guarded?.38:1});
+      this.camera.impact(e);this.flashTimes.set(e.actorId,impactProfile(e,this.impactClock));
       if(e.type==='hit')this.impactAt=this.impactClock;
     }
     if(e.type==='wave')this.damage.clear();
@@ -300,7 +300,9 @@ class Game {
     // Flash fades in screen time, independent of hitstop; pausing/photo mode freezes both.
     for(const a of actors){
       const flash=playing&&this.flashTimes.get(a.id);
-      a.lit=flash?flash.strength*(1-clamp((this.impactClock-flash.time)/.079))**2:0;
+      const age=flash?this.impactClock-flash.time:Infinity;
+      a.lit=flash?flash.strength*(1-clamp(age/.079))**2:0;
+      a.lightHit=flash?.light&&age<.117;
     }
     if(playing)fx.hit.energy*=.71*(1-smooth(.023,.117,this.impactClock-this.impactAt));
     const land=[...w.land,...meshes];

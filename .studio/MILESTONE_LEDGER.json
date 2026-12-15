@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Native 1280×720 High full 1,523-step route: 106 HP, two earned R, unchanged simulation digest. The High run showed 74 at frame 41 and 92, not 106, at the overkill on frame 59. All 154 High and 73 first reduced-motion 320×568 R ticks were label-free. Prior 740×360 sample checked the readout layout before motion-independent suppression. Enabled 375×667 confirmed immediate clear at frame 41 on pause, photo or HUD hide; separately verified native default-off two-finger controls. Ordinary settings OFF/ON/OFF survived reload with audio muted and motion reduced.",
-      "next": "Narrow the white wash across ordinary contact, preserve frozen timing, compare the silhouette in the same pose, and retain optional UI clearance."
+      "evidence": "Matched 1280×720 WebGL 2 High and WebGPU Ultra frame 33–51 series, each with moving reflections on and off. High frame 41 bright low-chroma shoulder pixels 432→7, outer arc strong cyan pixels unchanged at 1,702. The full High and reduced-motion 375×667 Balanced routes each end on step 1,523 with 106 HP and two R casts, with the same combat digest as before. Reduced guard at frame 1007 remains clear even as a separate enemy takes a light hit.",
+      "next": "A/B the opaque world order without sacrificing image fidelity. Then assess four finer authored forelocks and accessible text scaling separately."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "combat-07-focused-contacts",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The focused light-hit correction cleared its matched visual and simulation gate. Retain prior grades pending a broader independent assessment; Balanced still misses the frame budget.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Retain the silhouette and a sharp contact through light-hit feedback",
+      "packageSha256": "867ed45ce833296add3c4cb39b3fe3f1e594ceabe2625737e7a05da50f4f08a6",
+      "tests": 70,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          44
+        ],
+        "coarseJsHeapBytes": [
+          157000000,
+          157000000,
+          157000000,
+          157000000
+        ],
+        "lobby": {
+          "fps": 31.45,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50.1,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 32.06,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        }
+      },
+      "evidence": "Matched 1280×720 WebGL 2 High and WebGPU Ultra frame 33–51 series, each with moving reflections on and off. High frame 41 bright low-chroma shoulder pixels 432→7, outer arc strong cyan pixels unchanged at 1,702. The full High and reduced-motion 375×667 Balanced routes each end on step 1,523 with 106 HP and two R casts, with the same combat digest as before. Reduced guard at frame 1007 remains clear even as a separate enemy takes a light hit.",
+      "next": "A/B the opaque world order without sacrificing image fidelity. Then assess four finer authored forelocks and accessible text scaling separately."
+    },
     {
       "id": "combat-06-resolved-damage",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

@@ -146,3 +146,11 @@ At frame 41, the 74 stamp stays outside the right shoulder rather than over eith
 | Performance | 49 | Crown at Balanced 1280×720: 31.08 lobby and 31.76 battle FPS; p95 33.4 ms. Far below the target. |
 
 New default-off check at the same Balanced resolution: 31.2/31.97 FPS and p95 33.4/33.4 ms. Requested battle storage remains 128.52 MiB. These are neither a measurement of VRAM nor a timing claim for the optional readout.
+
+### A contact on steel, not a suit of light
+
+The opening combo now shows the struck shoulder and dark wrist across frames 41–44 while the narrow cyan stroke and its reflected image still move. The 1001 character keeps a glint on the near hand instead of a cyan wash across the jacket. In the same High frame 41 shoulder crop, 432 bright low-chroma pixels became seven. The outer blade arc retained 1,702 bright cyan pixels. These are localized checks, not whole-frame color grades. Both native High and Ultra show the same read in frames 39–45 with fixed optics and matched simulation.
+
+The 375×667 reduced-motion route reproduces two simultaneous receiver states: at frame 1007 the guarded helmet crop remains byte-identical while the second receiver shows the localized pulse. The heavy, ultimate and guard-only views have no intended presentation change. A few isolated shader rounding differences remain in the full images, so this is not a claim of bit-for-bit rendering. The full High and reduced-motion duels both retain two earned R casts, the same HP, and the prior victory tick. The base HUD also passed a separate live two-touch portrait run.
+
+Balanced 1280×720 ordinary playback measured 31.45/32.06 FPS lobby/battle (p95 33.4/33.4 ms). Requested battle buffers and textures: 128.52 MiB logical, not measured VRAM. Continued performance and portrait work remain necessary.

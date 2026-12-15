@@ -117,6 +117,7 @@ const SKY=`
   sky=sky+vec3(1.0,0.82,0.57)*(1.0-0.55*strata)*(0.55*pow(disk,57.0)+2.9*pow(disk,490.0)+12.0*smoothstep(0.99945,0.99963,disk));
   return vec4(sky,1.0);
 `;
+// The ordinary-hit mask occupies splash.w only while shading the scene.
 const SURFACE=`
   vec3 pos=wp.xyz;
   float kind=nm.w;
@@ -137,9 +138,14 @@ const SURFACE=`
   bool drape=kind==30.0;
   if(drape){actor=int(tex.w+0.001);kind=16.0;}
   float hurt=0.0;
+  bool lightImpact=false;
   float dissolve=0.0;
   if(wp.w>0.5||drape){
     hurt=u.actors[actor].x;
+    if(hurt>0.0&&u.splash.w>0.5){
+      float contactBits=floor(u.splash.w/exp2(float(actor)));
+      lightImpact=mod(contactBits,2.0)>0.5;
+    }
     dissolve=u.actors[actor].y;
     if(dissolve>0.0){
       float ashNoise=albedo(pos.xy*1.6+pos.zy*0.81,4.0).g;
@@ -638,12 +644,33 @@ const SURFACE=`
       vec3 toHit=pos-u.strike.xyz;
       float core=max(0.0,1.0-1.8*dot(toHit,toHit))*sat(u.strike.w);
       float pulse=0.033+0.156*facets+0.69*contour+0.57*core*core;
+      if(lightImpact){
+        // Keep the grazing edge and focused contact, not a clone of the whole
+        // mask in white. The already-authored spark still carries the peak.
+        float d2=dot(toHit,toHit);
+        float toward=sat(dot(-toHit,n)*inversesqrt(max(0.0001,d2)));
+        float footprint=exp(-d2*7.2)*sat(u.strike.w);
+        pulse=0.008+0.052*facets+0.28*contour*(0.42+0.58*toward)
+          +0.185*footprint*(0.42+0.58*toward);
+      }
       col=col+vec3(1.19,1.43,1.55)*hurt*pulse;
     }
   }
   vec3 impact=u.strike.xyz-pos;
   float d2=dot(impact,impact);
-  col=col+vec3(0.045,0.59,0.77)*u.strike.w*(1.0-0.59*hurt)/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
+  float spill=1.0-0.59*hurt;
+  if(lightImpact){
+    float closeToHit=1.0-smoothstep(0.036,0.168,d2);
+    spill=1.0-hurt*mix(0.92,0.75,closeToHit);
+  }
+  if(u.splash.w>0.5&&actor==0&&(wp.w>0.5||drape)){
+    // Do not paint the whole swordsman cyan when the blade touches a foe.
+    // Keep a steel glint at the nearest hand and the grazing silhouette.
+    float edgeLight=pow(1.0-nv,2.3);
+    float handLight=1.0-smoothstep(0.04,0.32,d2);
+    spill=spill*mix(0.12,0.53,max(edgeLight,handLight));
+  }
+  col=col+vec3(0.045,0.59,0.77)*u.strike.w*spill/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
   float fog=1.0-exp(-max(0.0,dist-6.83)*(0.001+0.012*smoothstep(13.0,34.0,dist)+0.0025*(1.0-smoothstep(0.0,12.0,pos.y))));
   float valley=1.0-smoothstep(-2.6,3.9,pos.y+0.6*sin(pos.z*0.52+pos.x*0.27));
   fog=1.0-(1.0-fog)*(1.0-valley*smoothstep(13.7,37.0,dist)*0.51);

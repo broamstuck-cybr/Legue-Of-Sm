@@ -14,6 +14,7 @@ const auditLayout=!!process.env.CHECK_LAYOUT;
 const surfacePairs=!!process.env.CHECK_SURFACE;
 const scenic=!!process.env.INTRO_ONLY;
 const showDamage=!!process.env.CHECK_DAMAGE;
+const inspectGuard=!!process.env.CHECK_IMPACT;
 const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
 const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
 const wetViews=new Set(['basin','lobby','grazing','wide-hud','combo','finisher','ultimate-contact','oni-contact','oni-finale','phone-hud']);
@@ -289,6 +290,13 @@ async function inspect(browser,portrait=false){
     [1278,'oni-finale'],[1304,'oni-recovery']
   ]);
   if(showDamage)shots.set(59,'overkill');
+  // The same fixed input stream includes three ordinary attacks which the
+  // final guard braces. Distinguish their real outcomes from the light-hit
+  // cohort in the screenshots, not just by a chosen skill key.
+  if(inspectGuard){
+    report.contacts={};
+    for(const frame of [894,993,1007])shots.set(frame,'blocked-'+frame);
+  }
   const hold=async down=>{
     if(!holdMouse)return down?page.keyboard.down('j'):page.keyboard.up('j');
     if(down){
@@ -339,6 +347,20 @@ async function inspect(browser,portrait=false){
         report.layout[label]={frame,wave,combo,boxes,sep};
         await record('hud-'+label,true);
       }
+    }
+    if(inspectGuard&&(frame===41||frame===348||frame===693||frame===894||frame===993||frame===1007)){
+      const events=await page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='hit').slice(-4));
+      const last=events.at(-1);
+      assert.ok(last,'missing live contact');
+      if(frame===41)assert.ok(last.event.move==='attack2'&&!last.event.guarded&&!last.event.heavy);
+      if(frame===693)assert.equal(last.event.move,'r');
+      const batch=events.filter(hit=>hit.time===last.time);
+      if(frame>=894)assert.ok(batch.some(hit=>hit.event.guarded),'no guard at frame '+frame);
+      if(frame===1007){
+        // A braced foe and an unbraced foe share this attack2 window.
+        assert.deepEqual(batch.map(h=>[h.event.guarded,h.event.applied]),[[true,4],[false,20]]);
+      }
+      report.contacts[frame]=batch;
     }
     if(showDamage&&(hero.move==='r'||shots.has(frame))){
       const labels=await page.evaluate(()=>{

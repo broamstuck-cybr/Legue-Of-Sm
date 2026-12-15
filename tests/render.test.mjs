@@ -292,3 +292,23 @@ test('an obsolete wide allocation error does not veto the latest narrow ON reque
   assert.equal(r.reflection,created.at(-1));
   assert.ok(r.reflection.w<created[0].w);
 });
+
+test('a light hit on one target does not reclassify another or contaminate the next frame',()=>{
+  const {r,b}=fixture(),frames=[];
+  b.maps=[];b.begin=b.end=()=>{};
+  b.pass=(target,u)=>frames.push({target,mask:u[83],first:u[152],second:u[156]});
+  const cam={eye:V(0,1,4),aim:V(0,1,0),fov:46};
+  const draws={casters:[],echo:[],world:[],mist:[],fx:[],reflectedFx:[]};
+  const actors=[{id:1,lit:.38,lightHit:false},{id:2,lit:1,lightHit:true},{id:7,lit:.6,lightHit:true}];
+  r.draw(cam,draws,actors,12,null,{battle:1});
+  for(const target of [r.reflection,r.beauty]){
+    const frame=frames.find(v=>v.target===target);
+    assert.equal(frame.mask,(1<<7)|(1<<2));
+    assert.equal(frame.first,Math.fround(.38));
+    assert.equal(frame.second,1);
+  }
+  assert.equal(frames.find(v=>v.target===r.soft).mask,0);
+  frames.length=0;
+  r.draw(cam,draws,[actors[0]],12.2,null,{battle:1});
+  assert.equal(frames.find(v=>v.target===r.beauty).mask,0);
+});
