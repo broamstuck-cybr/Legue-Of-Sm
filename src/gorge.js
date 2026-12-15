@@ -57,6 +57,7 @@ function skyline(g,depth,j,segments){
 function outcrop(g,r,x,y,z,w,d,colour,options={}){
   const {stages=12,N=17,base=-13.8,shear=0,slide=0,capDepth=.059,rough=.076,edge=.23}=options;
   const seed=r(0,TAU),twist=r(-.43,.43),az=r(0,TAU),pool=[];
+  const summit=z<-24&&d>=4.48&&y>7;
   const profile=Array.from({length:N},(_,k)=>{
     const a=az+(k+r(-.16,.13))*TAU/N;
     return {a,k,rad:1+rough*(.63*sin(3*a)+.58*sin(a*5+seed)+.98*r(-1,1)),cut:r(-1,1)};
@@ -70,7 +71,8 @@ function outcrop(g,r,x,y,z,w,d,colour,options={}){
       const u=a+twist*.54*age+.094*sin(t*7.3+a)*age;
       const fall=age*(.089*sin(t*9+a*4)+.07*cos(t*23+a*2));
       const v=rad*(wear*brow+fall-.23*furrow*(.27+age*.73)+r(-.047,.047));
-      const yy=y-(y-base)*(age+.027*sin(a*2+seed)*min(age*5,1)+r(-.01,.01)*min(1,age*8))+cut*capDepth;
+      const crest=summit?d*smooth(.72,1,t)*(.043*sin(3*a+az)+.058*cos(6*a+seed)+.021*cut):0;
+      const yy=y+crest-(y-base)*(age+.027*sin(a*2+seed)*min(age*5,1)+r(-.01,.01)*min(1,age*8))+cut*capDepth;
       return V(x+w*(sin(u)*v+shear*age),yy,z+d*(cos(u)*v+slide*age));
     });
     pool.push(row);
@@ -121,7 +123,76 @@ function coppice(g,r,p,h,lean=1,fire=0,fine=false){
   }
 }
 
+function headwall(g,r,rim,x,y,z,d){
+  // Large ledges do not erode like paving chips: broad buttresses descend in
+  // the local bedding direction and join the underlying wall below the cap.
+  // Their split lengths and receding bases break the old repeated sawtooth.
+  const n=rim.length;
+  for(let i=0;i<n;i++){
+    const a=rim[i],b=rim[(i+1)%n];
+    if(a.z<z-d*.43||r()<.36)continue;
+    const p=a.clone().lerp(b,r(.12,.79)),out=V(p.x-x,0,p.z-z).normalize();
+    const tangent=V(-out.z,0,out.x);
+    const root=p.clone().addScaledVector(out,d*r(-.057,.023));
+    const drop=d*r(.43,1.39),span=d*r(.097,.252),h=r(-.133,.022)*d;
+    const lean=r(-.25,.22);
+    const foot=root.y+h-drop;
+    const ledge=(o,k,m,fall,wide,tint)=>{
+      const pt=root.clone().addScaledVector(tangent,o*span).addScaledVector(out,k*span);
+      outcrop(g,r,pt.x,root.y+h+m*span,pt.z,span*wide,span*wide*.84,tint,
+        {stages:6,N:9,base:foot-fall,shear:-.86*out.x+lean,slide:-.86*out.z+lean,
+          rough:.207,edge:.052,capDepth:span*.182});
+    };
+    const shade=paint(schist,storm,r(.12,.88));
+    ledge(0,0,0,0,1,shade);
+    if(r()<.68)ledge(r(-.75,.75),.49,r(-1.05,-.26),-drop*.22,.56,paint(shade,warm,.16));
+  }
+}
+// The east face is exposed above the bell, not a vertical cut. Long joints
+// follow one inclined bedding plane, with individual wet seams and split toes
+// flowing back into the parent cliff. The two ends are buried inside the ridge.
+function rainFolds(g){
+  const r=rng(971821);
+  const across=V(.451,0,.892).normalize(),normal=V(-across.z,0,across.x);
+  const origin=V(12.366,13.12,-28.18);
+  const recipe=[[-3.82,1.03,-.66],[-3.31,.77,-.21],[-2.86,.74,.14],[-2.38,.92,.237],
+    [-1.46,.469,.018],[-1.02,1.23,-.265],[-.64,.736,.274],[-.08,1.011,-.06],
+    [.27,.55,.337],[.863,.737,.272],[1.34,1.14,-.021],[2.17,1.52,-.163],[2.61,.74,-.302],
+    [3.08,1.073,-.746],[3.69,1.2,-.631],[4.07,1.47,-.93],[4.91,1.36,-1.32]];
+  const levels=[-.04,0,.047,.168,.36,.392,.528,.76,.89,1];
+  const jamb=(x,y,z)=>origin.clone().addScaledVector(across,x).addScaledVector(normal,z).add(V(0,y,0));
+  const base=g.n,cols=recipe.length,rows=levels.length;
+  const setback=[-1.137,-.041,.08,.019,-.16,.18,.158,.052,-.253,-1.64];
+  const bed=[.122,.131,.127];
+  const grid=recipe.map(([u,d,h],k)=>{
+    const mouth=(k===0||k===cols-1)?-2.58:0;
+    const flow=.088*sin(2.11*u+2.4)-.157*cos(u*4.13+.522);
+    const height=6.47+1.35*cos(u*.71+.284);
+    return levels.map((a,j)=>{
+      const slant=.195*sin(3.1*u+a*1.3)+.309*sin(a*3.1+u*.71);
+      const x=u+a*slant+.63*a*a+r(-.055,.055);
+      const y=h-height*(a+.026*sin(u*1.57+3.3*a)*a)+r(-.076,.033);
+      const z=mouth+d+setback[j]+.39*cos(4.31*a+u*.61)+flow*(1-a)+r(-.125,.112);
+      return jamb(x,y,z);
+    });
+  });
+  for(let i=0;i<cols;i++)for(let k=0;k<rows;k++){
+    const p=grid[i][k],X=grid[min(cols-1,i+1)][k].clone().sub(grid[max(0,i-1)][k]);
+    const Y=grid[i][min(rows-1,k+1)].clone().sub(grid[i][max(0,k-1)]);
+    const n=V().crossVectors(Y,X).normalize();
+    const wet=smooth(.42,1.22,recipe[i][1]);
+    const rock=paint(storm,bed,wet);
+    const tint=paint(rock,fern,.23*(k<3||k===5));
+    const shade=(.711+wet*.413)*[.83,1.09,1.04,.96,.67,.98,.95,.91,.83,.72][k];
+    g.vertex(p,n,tint,CLIFF,recipe[i][0]*.316,p.y*.267,shade,1,0);
+    if(k&&i){
+      const m=base+i*rows+k;
+      g.i.push(m-rows-1,m-rows,m,m,m-1,m-rows-1);
+    }
+  }
+}
 function brokenEdge(g,r,rim,x,y,z,d){
+  if(z<-24&&d>=4.48&&y>7)return headwall(g,r,rim,x,y,z,d);
   // Flakes in the bedding plane, not evenly sized boulders: the lighter broken
   // fronts catch sun while the undercut returns a deep cold contact line.
   const count=rim.length,highEdge=d>1.82;
@@ -344,6 +415,7 @@ export function pass(pagoda){
     [-26.6,6.8,12.21,5.8,4.53,2.5,6],[20.2,6.82,10,6.69,5.4,2.29,4],
     [1.5,3.41,23.04,8,6.6,2.24,5],[-14.3,8.3,18.93,5.88,7.08,2.9,6],[9.72,6.5,18.3,4.2,4.25,3.3,4]
   ])orchard(mid,r,x,y,z,w,d,mul(schist,r(.62,.94)),k,h,{shear:r(-.24,.22),slide:r(-.28,.26),capDepth:.21});
+  rainFolds(mid);
   lookout(mid,r,pagoda);
   for(const [x,y,z,w,h,way] of [[-10.42,5.61,-22.19,2.91,16,-1],[8.67,6.76,-21.73,3.17,16,1],[20,3.85,-13.4,2.7,14,-1],[-4.2,2,21.4,2.43,9,1]]){
     cataract(mid,rng(874713+Math.floor(x*11)),x,y,z,w,h,way);

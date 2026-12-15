@@ -352,6 +352,31 @@ function thickets(r){
   }
   return g.seal();
 }
+// Fall in world space rather than rotating a pair of screen-space diamonds.
+// A silver-maple outline has five long lobes, a shallow cup and an off-centre
+// rib. One fan per leaf in the existing atmospheric draw, no extra textures.
+const lobes=[
+  [0,-.39],[-.27,-.52],[-.25,-.36],[-.58,-.41],[-.46,-.21],[-.79,-.12],
+  [-.36,.06],[-.44,.24],[-.51,.61],[-.24,.34],[-.18,.54],[0,1],
+  [.146,.56],[.27,.32],[.53,.61],[.41,.26],[.39,.057],[.76,-.16],
+  [.48,-.194],[.56,-.428],[.26,-.352],[.29,-.51]
+];
+function mapleLeaf(g,p,size,yaw,roll,nut,shade,opacity){
+  const cy=cos(yaw),sy=sin(yaw),ct=cos(roll),st=sin(roll),cn=cos(nut),sn=sin(nut);
+  const b=V(cy*ct,st,sy*ct),a=V(-sy*cn-cy*st*sn,ct*sn,cy*cn-sy*st*sn);
+  const normal=V().crossVectors(a,b).normalize();
+  const tint=paintLeaf(shade),old=g.n;
+  const point=(s,t,h)=>p.clone().addScaledVector(a,s*size).addScaledVector(b,t*size).addScaledVector(normal,h*size);
+  const add=(s,t,h,light)=>g.vertex(point(s,t,h),normal,mul(tint,light),LEAF,s,t,opacity);
+  add(0,-.14,-.095,.65);
+  for(const [s,t] of lobes)add(s,t,.32*s*s+.13*t*t+.044*s*t,.74+.33*t+.21*s);
+  for(let k=0;k<lobes.length;k++)g.i.push(old,old+k+1,old+(k+1)%lobes.length+1);
+  const q=g.n;add(-.031,-.352,.006,.57);add(.018,-.35,.006,.73);add(.073,-.747,.081,.45);
+  g.i.push(q,q+1,q+2);
+}
+function paintLeaf(d){
+  return [.231+.161*d,.032+.086*d,.012+.011*d];
+}
 export class Sanctuary {
   constructor(){
     // Isolate streams: a revised arch must not move the tree blocking a camera or
@@ -411,11 +436,9 @@ export class Sanctuary {
       }else if(k<132*budget){
         const h=(1.0-(phase+t*(.079+.068*b))%1),x=(a-.5)*26-(h-.5)*3.3+sin(t*2.31+phase*41)*.21;
         const wave=t*(2+d*4)+phase*TAU,z=(c-.5)*9.2-.86+cos(wave)*.25;
-        const p=V(x,6.56*h+.024,z),delta=.041+d*.05;
-        const B=right.clone().multiplyScalar(cos(wave)*delta),A=up.clone().multiplyScalar(.44*delta);
-        const tone=mul([.48,.086,.017],.71+d);
-        f.tri(p.clone().sub(B),p.clone().add(A),p.clone().add(B),tone,LEAF,.88);
-        f.tri(p.clone().sub(B),p.clone().sub(A),p.clone().add(B),tone,LEAF,.88);
+        const p=V(x,6.56*h+.024,z),dist=p.distanceToSquared(cam.eye);
+        const alpha=.93*smooth(.18,1.79,dist)*smooth(0,.024,h)*smooth(1,.972,h);
+        if(alpha>.005)mapleLeaf(f,p,.047+d*.049,phase*TAU+wave*.47,.56*sin(wave*.63),wave*.98,d,alpha);
       }else if(k<175*budget){
         const u=(phase+t*(.7+d*.42))%1,w=.012+.1*u;
         billboard(rain,V((a-.5)*28,.014,(c-.5)*7.5),V(w,0,0),V(0,0,w),[.62,.78,.81],RIPPLE,.38*(1-u));
