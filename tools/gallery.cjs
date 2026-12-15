@@ -22,6 +22,19 @@ const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
 const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
 const wetViews=new Set(['basin','lobby','grazing','wide-hud','combo','finisher','ultimate-contact','oni-contact','oni-finale','phone-hud']);
 const firstOnly=turn||!!process.env.FIRST_ONLY;
+// Optional inclusive frame window in the real keyboard duel. No redraws
+// or settings changes between entry and the last requested battle tick.
+const ticks=process.env.TICK_WINDOW;
+let windowRange=null;
+if(ticks!==undefined){
+  const match=/^(\d+):(\d+)$/.exec(ticks);
+  assert.ok(match,'TICK_WINDOW needs start:end (inclusive)');
+  const from=Number(match[1]),to=Number(match[2]);
+  assert.ok(from<=to&&to<1750&&to-from<240,'Use at most 240 consecutive battle ticks');
+  assert.ok(![scenic,surfacePairs,inspectGuard,showDamage,interrupt,auditLayout,detailed,firstOnly,
+    holdMouse,process.env.PHONE_ONLY,process.env.FLOOR_ONLY,process.env.SLASH_FRAMES].some(Boolean),'Use TICK_WINDOW alone; TOUCH_DUEL and REDUCED are compatible');
+  windowRange={from,to};
+}
 const root='evidence/local';
 fs.mkdirSync(root,{recursive:true});
 const dir=fs.mkdtempSync(path.join(root,'gallery-'));
@@ -86,9 +99,9 @@ async function inspect(browser,portrait=false){
   },[count,dt]);
   const key=k=>page.keyboard.press(k);
   const button=(el,act)=>page.locator('#'+el+' [data-act="'+act+'"]:visible').click();
-  async function record(name,ui=false){
-    const sampled=await page.evaluate(async()=>{
-      Legue.step(0);
+  async function record(name,ui=false,dt=0){
+    const sampled=await page.evaluate(async delta=>{
+      Legue.step(delta);
       const state=Legue.snapshot();
       const canvas=document.querySelector('#game canvas');
       const frame=await new Promise(cb=>canvas.toBlob(cb,'image/png'));
@@ -106,7 +119,7 @@ async function inspect(browser,portrait=false){
         const f=new FileReader();f.onload=()=>resolve(f.result);f.readAsDataURL(frame);
       });
       return {state,data,signal:{mean:sum/n,peak,dark:dark/n,white:white/n}};
-    });
+    },dt);
     const {state:s,signal,data}=sampled;valid(s);
     const {mode,elapsed,clock,camera,lens,combat,renderer}=s;
     assert.ok(signal.mean>5&&signal.mean<245&&signal.peak>30,name+' is blank');
@@ -354,12 +367,13 @@ async function inspect(browser,portrait=false){
     report.stamps={};
   }
   await button('lobby','battle');
-  let current=await step(1,0);
+  let current=windowRange?await page.evaluate(()=>Legue.snapshot()):await step(1,0);
   for(let i=0;i<80&&current.entry>0;i++)current=await step(1);
   assert.equal(current.entry,0);assert.equal(current.mode,'battle');
   report.reducedMotion=current.prefs.reducedMotion;
   assert.equal(report.reducedMotion,reduced);
-  await record(duelTouch?'touch-duel':'wide-hud',true);
+  const firstFrame=current.renderer.frames,firstTime=current.elapsed;
+  if(!windowRange)await record(duelTouch?'touch-duel':'wide-hud',true);
 
   // Fixed legitimate rhythm. Q must be queued immediately before J on the
   // first tick; this both requests an actual skill and exercises buffered J.
@@ -396,10 +410,21 @@ async function inspect(browser,portrait=false){
     if(frame===0)await hold(true);
     if(turn&&frame===682)await page.keyboard.down('ArrowRight');
     if(turn&&frame===683)await page.keyboard.up('ArrowRight');
-    current=await step();
+    // For a direct take the step and canvas.toBlob() are in one evaluation.
+    // The normal gallery redraws the held pose to compare settings, which
+    // can sample the next phase of the camera's damped hit response.
+    current=windowRange&&frame>=windowRange.from?
+      await record('tick-'+String(frame).padStart(4,'0'),false,1/60):await step();
     const {hero,enemies,time,combo,rage,cooldowns,wave,hitstop}=current.combat;
     flow.push([frame,time,wave,hero.move,hero.phase,hero.hp,hero.x,hero.y,hero.z,combo,rage,
       cooldowns,hitstop,...enemies.map(e=>[e.hp,e.x,e.y,e.z])]);
+    if(windowRange){
+      const count=frame+1;
+      assert.equal(current.renderer.frames-firstFrame,count,'extra backend draw before tick '+frame);
+      assert.ok(Math.abs(current.elapsed-firstTime-count/60)<1e-8,'clock drift at tick '+frame);
+      if(frame===windowRange.to)break;
+      continue;
+    }
     if(auditLayout){
       if(!report.layout)report.layout={};
       const label=wave===3&&!report.layout.guard?'guard':combo>=10&&!report.layout.double?'double':'';
@@ -558,6 +583,15 @@ async function inspect(browser,portrait=false){
     if(firstOnly&&frame===765)break;
   }
   await hold(false);
+  if(windowRange){
+    assert.equal(flow.length,windowRange.to+1,'battle ended before requested window');
+    const captured=Object.keys(report.images).filter(k=>k.startsWith('tick-')).length;
+    assert.equal(captured,windowRange.to-windowRange.from+1);
+    report.witness={...windowRange,captured,backend:current.renderer.backend,
+      firstFrame,lastFrame:current.renderer.frames,
+      firstTime,lastTime:current.elapsed,simulationHash:digest(JSON.stringify(flow))};
+    await page.close();return;
+  }
   if(inspectPaving){
     assert.equal(current.mode,'battle');
     report.paving={frames:flow.length,simulationHash:digest(JSON.stringify(flow))};
@@ -575,7 +609,7 @@ async function inspect(browser,portrait=false){
   const browser=await launch();
   try{
     report.browser=browser.version();
-    if(duelTouch||!process.env.WIDE_ONLY)await inspect(browser,true);
+    if(duelTouch||(!windowRange&&!process.env.WIDE_ONLY))await inspect(browser,true);
     if(!duelTouch&&!process.env.PHONE_ONLY)await inspect(browser);
     assert.deepEqual(report.errors,[]);
     assert.equal(packageSHA(),report.entrySHA256);
@@ -584,5 +618,5 @@ async function inspect(browser,portrait=false){
     await browser.close();
     fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
   }
-  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||report.paving?.simulationHash||(scenic?'landscape':'touch'));
+  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||report.witness?.simulationHash||report.paving?.simulationHash||(scenic?'landscape':'touch'));
 })().catch(err=>{console.error(err);process.exitCode=1});
