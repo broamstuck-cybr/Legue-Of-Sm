@@ -3,7 +3,9 @@ const path=require('node:path'),assert=require('node:assert/strict');
 const {buildSync}=require(require.resolve('esbuild',{paths:[process.cwd(),path.resolve('../build/test')]}));
 const {readAtelier}=require('./artpack.cjs');
 const program=buildSync({stdin:{resolveDir:process.cwd(),contents:`
-  export {Triangle} from 'three'; export * from './src/pose.js'; export * from './src/math.js';
+  export {Triangle,Ray} from 'three'; export * from './src/pose.js'; export * from './src/math.js';
+  export {eyeLine,cornealCentre} from './src/face.js';
+  export {entrance,characterTrailer,YAW} from './src/director.js';
   export * from './src/cowl.js'; export * from './src/atelier.js'; export * from './src/mesh.js';
 `},write:false,bundle:true,format:'cjs',platform:'node',nodePaths:[path.resolve('../build/test/node_modules')],
 define:{ATELIER_GLB:readAtelier()}}).outputFiles[0].text;
@@ -78,6 +80,7 @@ for(let i=0;i<=744;i++){
   a.state=t<1.89?'run':'idle';measure(a,t,1);
 }
 contact.report();
+if(wardrobeSets.has('Plume'))console.log(JSON.stringify({gazeClearance:require('./check-fringe.cjs')(model,entry.exports)}));
 a=fresh();let clock=0;
 for(const move of ['attack1','attack2','attack3','air1','air2','q','w','e','r']){
   a.move=move;a.state=move.length===1?'skill':'attack';

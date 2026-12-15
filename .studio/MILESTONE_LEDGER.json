@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "215 High and 39 Ultra study images, with all 100 common frames against the prior release using identical view, pose and timing. Focus tracks the authored corneal reference to within 0.00012 mm. Both backends preserve pixel-identical high-EV readback after closing Settings.",
-      "next": "Check expression in the native study at playing size. Retain the 1001 benchmark while improving worn surfaces, action readability and average frame time. Bright fill is still soft and the front locks have a few narrow edges."
+      "evidence": "136 High and 27 Ultra motion samples paired from the native recorded camera, identical lens, positions, timing and cue history. At 60 Hz, 745 matrix and moving-tail snapshots unchanged. The new rigid forelocks do not obscure the eyes in 1,590 line-of-sight checks. No extra draw calls. The full measured duel still ends on step 1,523; 375 two-thumb input route passes.",
+      "next": "Face and hair still need more natural material breakup in bright front fill; retest the same silhouette and corneal line of sight. No broad bloom or extra global exposure."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,63 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-07-fringe",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The brow opening is clearer in motion. Retain existing conservative scores pending a wider art and performance review.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Open the hair part over the brow without changing 1001’s head rig",
+      "packageSha256": "958b014f1a14b4150e309ff49739a26c2b5955c019336f78f235a823246facbe",
+      "tests": 71,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          177000000,
+          177000000,
+          177000000,
+          177000000
+        ],
+        "lobby": {
+          "fps": 33.1,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.31,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 49.9,
+          "stallsOver100": 0
+        }
+      },
+      "materials": {
+        "plume": "975740b23e13135fad6a250949ea7c07b2918bd334aba7fac7d25e4ca48e3e5c",
+        "piecesChanged": 4,
+        "rigidBone": 3,
+        "otherGeometryUnchanged": 99,
+        "aoRebakedOn": 42,
+        "addedTriangles": 768,
+        "addedVertices": 412,
+        "liveBalancedBattleLogicalMiB": 128.56
+      },
+      "evidence": "136 High and 27 Ultra motion samples paired from the native recorded camera, identical lens, positions, timing and cue history. At 60 Hz, 745 matrix and moving-tail snapshots unchanged. The new rigid forelocks do not obscure the eyes in 1,590 line-of-sight checks. No extra draw calls. The full measured duel still ends on step 1,523; 375 two-thumb input route passes.",
+      "next": "Face and hair still need more natural material breakup in bright front fill; retest the same silhouette and corneal line of sight. No broad bloom or extra global exposure."
+    },
     {
       "id": "render-03-late-scenery",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

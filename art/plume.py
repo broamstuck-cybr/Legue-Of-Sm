@@ -98,8 +98,20 @@ def crown():
       ([(31,123,-3),(59,123,22),(97,87,47),(105,52,40),(95,31,52),(82,-16,43)],9,'char',.74),
       ([(-15,113,9),(-55,103,43),(-73,75,81),(-70,44,79),(-68,9,70),(-50,-3,73)],6.5,'char',-.21),
     ]
+    # Thin only the two principal frontal sweeps. Bend them towards the
+    # separate masses rather than piling their widest sections at the part.
+    # Keep the buried root and all temple/side furniture from the approved rig.
+    frontFringe={
+      0:([(-16,128,-58),(-31,137,19),(-34,113,65),(-24,91,89),(-16,56,104),(-15,17,106)],15.6,.385),
+      7:([(11,139,-11),(26,133,39),(32,98,82),(26,74,103),(31,47,105),(39,20,101)],10.6,.37),
+    }
     for k,(p,width,dye,turn) in enumerate(fringe):
-        comb('13 • Faceline',3,p,width,dye,depth=.46,roll=turn,seed=k*1.631,n=19,m=10)
+        revised=frontFringe.get(k)
+        if revised:
+            p,width,depth=revised
+            comb('13 • Faceline',3,p,width,dye,depth=depth,roll=turn,seed=k*1.631,n=23,m=12)
+        else:
+            comb('13 • Faceline',3,p,width,dye,depth=.46,roll=turn,seed=k*1.631,n=19,m=10)
     # Sweep irregular wisps under the parted crown and past just one eyebrow.
     veils=[
       ([(-24,125,4),(-42,106,79),(-31,84,108),(-18,58,113),(-9,32,112),(-14,7,100)],8.6,.047),
@@ -114,8 +126,20 @@ def crown():
       ([(28,126,23),(53,118,61),(67,88,72),(83,44,55),(77,17,77),(61,-23,74)],5.2,.02),
       ([(-13,123,11),(-36,99,67),(-56,72,103),(-62,52,96),(-53,25,95),(-58,-14,82)],4.4,.013)
     ]
+    # One loose offset temple-side turn and one short counter-tuck. The
+    # isolated flyaways keep their original paths, exposing a wedge of brow
+    # rather than replacing the approved character's forehead silhouette.
+    frontVeil={
+      0:([(-24,125,4),(-43,104,78),(-37,82,107),(-28,56,112),(-21,29,110),(-18,4,106)],6.6,.355),
+      2:([(-11,123,66),(-13,101,101),(-1,84,108),(7,62,113),(8,43,109),(10,27,105)],3.75,.349),
+    }
     for i,(path,width,_) in enumerate(veils):
-        comb('13 • Parting',3,path,width,'gloss' if i%4==0 else 'jet',depth=.43,n=17,m=8,roll=.92*cos(4*i),seed=4.43*i)
+        revised=frontVeil.get(i)
+        if revised:
+            tuned,w,d=revised
+            comb('13 • Parting',3,tuned,w,'gloss' if i%4==0 else 'jet',depth=d,n=22,m=11,roll=.92*cos(4*i),seed=4.43*i)
+        else:
+            comb('13 • Parting',3,path,width,'gloss' if i%4==0 else 'jet',depth=.43,n=17,m=8,roll=.92*cos(4*i),seed=4.43*i)
         if i%2==0 or i==9:
             fly=[(x+3*sin(1.51*j+3*i),y+3.81*cos(.74*j+.51*i),z+3.44*sin(.75*j)) for j,(x,y,z) in enumerate(path)]
             comb('13 • Whisper',3,fly,1.62,'char',depth=.46,n=15,m=5,roll=.37,seed=i)
