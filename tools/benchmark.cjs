@@ -1,0 +1,77 @@
+// A real-time workload, not a fixed-step capture. Test on an otherwise idle
+// GPU. The game itself records RAF deltas. No tracing or pixel readback here.
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {launch,file}=require('./browser.cjs');
+const tier=process.env.QUALITY||'Auto',entry='Legue-Of-Sm.html';
+const viewport={width:+process.env.WIDTH||1280,height:+process.env.HEIGHT||720};
+function profile(samples,mode){
+  const batch=samples.filter(f=>f[2]===mode);
+  if(!batch.length)throw Error('Scene not reached: '+mode);
+  const d=batch.map(t=>t[1]).sort((a,b)=>a-b);
+  const sum=d.reduce((s,n)=>s+n,0);
+  const quantile=u=>d[Math.max(0,Math.ceil(d.length*u)-1)];
+  const scale={};for(const [,,,w,h] of batch)scale[w+'×'+h]=(scale[w+'×'+h]||0)+1;
+  const round=n=>+n.toFixed(2);
+  return {frames:d.length,seconds:round(sum/1000),fps:round(1000*d.length/sum),
+    medianMs:round(quantile(.5)),p95Ms:round(quantile(.95)),p99Ms:round(quantile(.99)),
+    stallsOver100:d.filter(ms=>ms>100).length,internalFrames:scale};
+}
+(async()=>{
+  const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(entry)).digest('hex');
+  const package=hash();
+  const browser=await launch();
+  try{
+    const page=await browser.newPage({viewport,deviceScaleFactor:1,reducedMotion:'no-preference',offline:true});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.addInitScript(quality=>{
+      window.wasHidden=false;
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)window.wasHidden=true});
+      // A disposable context; no user files or existing preferences touched.
+      localStorage.setItem('LegueOfSm.settings.v1',JSON.stringify({quality}));
+    },tier);
+    await page.goto(file(entry)+'?diagnostics=1');
+    await page.waitForFunction(()=>window.Legue?.timings);
+    const status=await page.evaluate(()=>Legue.snapshot());
+    assert.equal(status.renderer.quality,tier,'unsupported requested tier, do not label fallback as a benchmark');
+    await page.keyboard.press('Escape');
+    const until=ms=>page.evaluate(ms=>new Promise(resolve=>{
+      const begin=performance.now();
+      function check(now){if(now-begin>=ms)resolve();else requestAnimationFrame(check)}
+      requestAnimationFrame(check);
+    }),ms);
+    const mark=()=>page.evaluate(()=>Legue.timings().length);
+    await until(7000);
+    const lobbyA=await mark();await until(12000);const lobbyB=await mark();
+    await page.locator('#lobby [data-act="battle"]').click();
+    await until(1200);await page.keyboard.down('j');await until(4800);
+    await page.keyboard.up('j');await page.keyboard.press('Escape');
+    await page.locator('#stop [data-act="retry"]').click();
+    await until(900);await page.keyboard.down('j');
+    const battleA=await mark();
+    // The guard can beat a player who only holds attack. Repeat a normal
+    // attempt as needed and retain battle frames only; do not edit combat.
+    let starts=1,battleMS=0;
+    while(battleMS<30000){
+      await until(Math.min(2500,30000-battleMS));
+      const observed=await page.evaluate(offset=>({
+        ms:Legue.timings().slice(offset).reduce((n,a)=>n+(a[2]==='battle'?a[1]:0),0),
+        mode:Legue.snapshot().mode
+      }),battleA);
+      battleMS=observed.ms;
+      if(observed.mode!=='battle'&&battleMS<30000){
+        assert.ok(['victory','defeat'].includes(observed.mode)&&starts<4,'benchmark interrupted: '+observed.mode);
+        await page.keyboard.up('j');await page.locator('#stop [data-act="retry"]').click();
+        await page.keyboard.down('j');starts++;
+      }
+    }
+    const result=await page.evaluate(()=>({frames:Legue.timings(),state:Legue.snapshot(),wasHidden:window.wasHidden}));
+    await page.keyboard.up('j');
+    assert.equal(result.wasHidden,false,'visibility changed');
+    assert.deepEqual(errors,[]);assert.deepEqual(result.state.renderer.errors,[]);
+    assert.equal(package,hash(),'rebuild during benchmark');
+    const report={package,browser:browser.version(),viewport,tier,backend:status.renderer.backend,
+      renderer:status.renderer.renderer,target:status.renderer.linearTarget,wasHidden:result.wasHidden,
+      lobby:profile(result.frames.slice(lobbyA,lobbyB),'lobby'),battle:profile(result.frames.slice(battleA),'battle'),starts};
+    console.log(JSON.stringify(report,null,2));
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
