@@ -313,7 +313,7 @@ export class UI {
     const modal=m==='settings'?el.settings:(paused||ended?el.stop:null);
     const clean=!!s.hidden&&!modal&&m!=='intro';
     show(el.screens,!clean&&!modal);
-    for(const layer of ['film','lobby','preview','battle','photo','showcase'])show(el[layer],layer==='film'?scene==='intro':layer===scene);
+    for(const layer of ['film','lobby','preview','battle','photo','showcase'])show(el[layer],layer==='film'?scene==='intro'&&!s.characterStudy:layer===scene);
     show(el.toolbar,['lobby','battle','preview','showcase'].includes(scene));
     show(this.$('#toolbar [data-act="pause"]'),m==='battle');
     show(this.$('#toolbar [data-act="replay"]'),scene==='lobby');
@@ -374,7 +374,7 @@ export class UI {
     const p=s.prefs||this.prefs,el=this.el;
     this.updatePrefs(p,s.supportsGPU,s.backend,s.hdr);
     this.mode(s);
-    if(s.mode==='intro'){
+    if(s.mode==='intro'&&!s.characterStudy){
       const progress=clamp(s.intro),t=progress*DIRECTOR.duration,alpha=DIRECTOR.title(t);
       el.film.style.setProperty('--dip',p.reducedMotion?0:DIRECTOR.dip(t));
       el.film.style.setProperty('--bars',DIRECTOR.letterbox(t));

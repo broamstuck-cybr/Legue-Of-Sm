@@ -1,22 +1,23 @@
-// Entrance coverage for Hắc Môn. This is an absolute-time shot track, not a
+// Hắc Môn environmental opening and an isolated character study. This is an absolute-time shot track, not a
 // gameplay follow camera; repeat, skip and different frame rates sample it identically.
 import {V, PI, clamp, lerp, sin, cos, smooth} from './math.js';
 import {introTravel, INTRO_FOOTFALLS} from './pose.js';
 
-export const FILM=12.4, YAW=-.125;
-const CUTS=Object.freeze([2.7,6.5,9.15]);
+export const FILM=20.4, CHARACTER_FILM=12.4, YAW=-.125;
+const CAST_CUTS=Object.freeze([2.7,6.5,9.15]);
 const TITLE_IN=9.78, BAR_OUT=11.54;
 const up=V(0,1,0);
 const settle=(a,b,t)=>{
   const u=clamp((t-a)/(b-a));
   return u*u*u*(10+u*(-15+6*u));
 };
-export const DIRECTOR=Object.freeze({
-  duration:FILM,cuts:CUTS,steps:INTRO_FOOTFALLS,titleIn:TITLE_IN,
-  title:t=>settle(TITLE_IN,10.58,t)*(1-settle(11.94,FILM,t)),
-  letterbox:t=>1-settle(BAR_OUT,FILM,t),
+export const CHARACTER_DIRECTOR=Object.freeze({
+  duration:CHARACTER_FILM,cuts:CAST_CUTS,steps:INTRO_FOOTFALLS,titleIn:TITLE_IN,
+  cues:Object.freeze([.46,2.74,6.53,9.22]),
+  title:t=>settle(TITLE_IN,10.58,t)*(1-settle(11.94,CHARACTER_FILM,t)),
+  letterbox:t=>1-settle(BAR_OUT,CHARACTER_FILM,t),
   // The footsteps motivate a cut out to the courtyard. Face/title cuts are direct.
-  dip:t=>Math.max(1-settle(.03,.53,t),.13*(1-settle(0,.135,Math.abs(t-CUTS[0]))))
+  dip:t=>Math.max(1-settle(.03,.53,t),.13*(1-settle(0,.135,Math.abs(t-CAST_CUTS[0]))))
 });
 
 function gaze(t){
@@ -26,7 +27,7 @@ function gaze(t){
     lookPitch:.084+.106*knot-.137*attention-.039*settle(9.02,11.40,t)};
 }
 
-export function entrance(hero,t){
+function characterEntrance(hero,t){
   const stop=1.89,root=introTravel(t);
   hero.x=sin(YAW)*root;
   hero.y=0;
@@ -72,13 +73,13 @@ export function lobbyShot(aspect){
   return frame(eye,V(0,1.02+.18*narrow,0),34.9+5.5*narrow,aspect,.40*(1-narrow),-.02,0,'lobby');
 }
 
-export function trailer(t,aspect,end,hero){
-  t=clamp(t,0,FILM);
+export function characterTrailer(t,aspect,end,hero){
+  t=clamp(t,0,CHARACTER_FILM);
   aspect=Number.isFinite(aspect)&&aspect>0?aspect:16/9;
   end=end??lobbyShot(aspect);
   const narrow=smooth(1.31,.62,aspect);
   let cam;
-  if(t<CUTS[0]){
+  if(t<CAST_CUTS[0]){
     const ramp=settle(.03,2.78,t);
     const h=hero??{};
     const z=Number.isFinite(h.z)?h.z:cos(YAW)*introTravel(t);
@@ -88,14 +89,14 @@ export function trailer(t,aspect,end,hero){
     const shoe=V(.41*x-.13,.15,z+.035+advance*.13);
     const mirror=V(shoe.x-.07,.035,z+.59+.09*advance);
     cam=frame(rail(LOW,ramp),mirror,34+6*narrow,aspect,.02+.10*advance,.035,.35,'reflection',shoe);
-  }else if(t<CUTS[1]){
-    const u=(t-CUTS[0])/(CUTS[1]-CUTS[0]),p=.22*u+.78*settle(2.70,5.55,t);
+  }else if(t<CAST_CUTS[1]){
+    const u=(t-CAST_CUTS[0])/(CAST_CUTS[1]-CAST_CUTS[0]),p=.22*u+.78*settle(2.70,5.55,t);
     const point=V(0,lerp(1.07,1.18,p),0);
     // Lowering the lens instead of zooming keeps the arch, trees and hero
     // moving at different rates. Keep the cuff gesture in frame on approach.
     cam=frame(rail(COURT,p),point,lerp(43,36.4,p)+7*narrow,aspect,
       lerp(-.055,.043,p)*(1-narrow),lerp(-.19,-.045,p),.12,'courtyard');
-  }else if(t<CUTS[2]){
+  }else if(t<CAST_CUTS[2]){
     // We're almost still just as the eyes meet the lens. No screen shake or
     // oscillating look-at; the life in this shot comes from actor, rain and cloth.
     const p=.94*settle(6.50,8.18,t)+.06*settle(8.05,9.15,t);
@@ -109,7 +110,68 @@ export function trailer(t,aspect,end,hero){
     const eye=V(lerp(-1.65,-.55,u),lerp(1.18,1.32,u)+.22*narrow,lerp(5.32,5.06,u)+.36*narrow);
     const anchor=V(0,1.045+.18*narrow,0);
     const plate=frame(eye,anchor,32.4+6.6*narrow,aspect,.39*(1-narrow),-.015-.035*narrow,.18,'title');
-    cam=move(plate,end,settle(10.85,FILM,t),'title');
+    cam=move(plate,end,settle(10.85,CHARACTER_FILM,t),'title');
   }
   return {...cam,...gaze(t)};
+}
+
+// The water sounds arrive before the landscape. Three scenic plates let the
+// location speak; there is no character coverage in this introduction.
+const SCENE=Object.freeze({bowlEnd:5.15,gateEnd:10.65,title:17.05});
+export const DIRECTOR=Object.freeze({
+  duration:FILM,cuts:Object.freeze([SCENE.bowlEnd,SCENE.gateEnd]),
+  cues:Object.freeze([.47,10.85]),steps:Object.freeze([]),titleIn:SCENE.title,
+  title:t=>settle(SCENE.title,18.09,t)*(1-settle(19.57,FILM,t)),
+  letterbox:t=>.64*(1-settle(19.15,FILM,t)),
+  dip:t=>1-settle(.02,.72,t)
+});
+
+export function entrance(hero,t){
+  if(hero.characterStudy){characterEntrance(hero,t);return}
+  // Keep the same planted position as the eventual lobby. No posing or walk
+  // cycle in the scenic introduction, and no residual film state after replay.
+  hero.x=hero.y=hero.z=0;
+  hero.facing=1;
+  hero.state='idle';
+  hero.phase=(.47*t)%1;
+}
+
+const BASIN=[[-4.11,.91,-1.57],[-4.15,.92,-1.66],[-4.40,1.57,-1.97],[-4.47,1.56,-2.10]];
+const THRESHOLD=[[-3.04,1.22,-.39],[-2.91,1.23,-.50],[-1.54,1.56,-.83],[-.76,1.73,-.91]];
+const VALLEY=[[-4.02,7.48,-6.33],[-3.90,7.55,-6.61],[-2.49,8.03,-7.44],[-1.94,8.04,-7.73]];
+
+export function trailer(t,aspect,end,hero){
+  if(hero?.characterStudy)return characterTrailer(t,aspect,end,hero);
+  t=clamp(t,0,FILM);
+  aspect=Number.isFinite(aspect)&&aspect>0?aspect:16/9;
+  end=end??lobbyShot(aspect);
+  const narrow=smooth(1.28,.62,aspect);
+  if(t<SCENE.bowlEnd){
+    const u=settle(.43,4.88,t),eye=rail(BASIN,u);
+    const stone=V(lerp(-3.28,-3.40,u)-.095*narrow,lerp(.12,.44,u),lerp(-3.02,-3.58,u));
+    // Wet floor and offset amber light first; the camera lifts just enough to
+    // catch water and leaves inside the cracked granite votive bowl.
+    return frame(eye,stone,42+14*narrow,aspect,
+      .13*(1-narrow),lerp(-.16,-.10,u),.37,'rain basin',V(-3.45,.426,-3.57));
+  }
+  if(t<SCENE.gateEnd){
+    const u=settle(5.36,10.39,t),eye=rail(THRESHOLD,u);
+    const anchor=V(.30,lerp(1.98,2.17,u),-7.17);
+    // An inch of apparent lift in the arch, a much larger slide in the near
+    // pillars, and a still farther waterfall barely moving behind the opening.
+    return frame(eye,anchor,46+27*narrow,aspect,.10*(1-narrow),
+      lerp(.036,.081,u),.14,'moon gate',V(.18,1.84,-6.77));
+  }
+  if(t<FILM){
+    const u=settle(10.95,15.50,t),eye=rail(VALLEY,u);
+    const anchor=V(lerp(-.32,.94,u)+7.25*narrow,lerp(4.35,4.86,u),-22.9);
+    // Hold this view after the dolly settles so the first title belongs to the
+    // valley, not to a zoom. On narrow screens, reframe the right cataract
+    // and the mid-depth tower rather than simply cropping the landscape.
+    return frame(eye,anchor,51.2+9*narrow,aspect,.10*(1-narrow),
+      -.045-.05*narrow,.058,'valley',V(.15,3.25,-21.1));
+  }
+  // The shot holds on the land. At the scene boundary the actual lobby camera
+  // takes over; the playable actor is never the subject of the opening.
+  return end;
 }

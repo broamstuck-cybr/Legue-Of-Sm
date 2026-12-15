@@ -5,14 +5,18 @@ import {Fighters} from './character.js';
 import {Combat,artTiming} from './combat.js';
 import {Effects} from './effects.js';
 import {Soundtrack} from './audio.js';
-import {Camera,entrance,YAW,FILM} from './camera.js';
+import {Camera,entrance,YAW} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
 import {UI} from './ui.js';
-import {DIRECTOR} from './director.js';
+import {DIRECTOR,CHARACTER_DIRECTOR} from './director.js';
 
 const query=new URLSearchParams(location.search);
 const measuring=query.get('diagnostics')==='1';
 const capture=query.get('capture')==='1';
+// The actor cut is available only to controlled, offline review. A normal player
+// always starts in the rain court, with no hero plate or combat input behind it.
+const study=capture&&query.get('study')==='character';
+const track=study?CHARACTER_DIRECTOR:DIRECTOR,FILM=track.duration;
 const host=document.querySelector('#game');
 const loader=document.querySelector('#loadText');
 const interactive=['lobby','battle','preview','photo'];
@@ -31,7 +35,7 @@ class Game {
     this.impactClock=0;this.flashTimes=new Map();this.impactAt=-1;
     this.selected='q';this.cast=null;this.cues=[];this.stack=[];this.history=[];
     this.camera=new Camera();this.effects=new Effects();
-    this.audio=new Soundtrack({scene:this.mode,muted:!this.prefs.audio});
+    this.audio=new Soundtrack({scene:this.mode,muted:!this.prefs.audio,worldFirst:!study});
     this.combat=new Combat(e=>this.event(e));
     this.ui=new UI(this.prefs,(name,value)=>this.action(name,value));
     this.controls=new Controls(host,this);
@@ -177,7 +181,7 @@ class Game {
     if(n==='skip'&&mode==='intro'){this.lobby(true);this.play('confirm');return}
     if(n==='replay'&&mode==='lobby'){
       this.change('intro');this.showcase=false;this.film=0;this.camera.reset();
-      this.combat.reset();this.effects.clear();this.play('cinematic');return;
+      this.combat.reset();this.effects.clear();if(study)this.play('cinematic');return;
     }
     if(n==='settings'&&[...interactive,'pause'].includes(mode)){this.change('settings',true);this.play('tap');return}
     if(n==='photo'&&['lobby','preview','battle'].includes(mode)){
@@ -229,7 +233,7 @@ class Game {
   }
   view(){
     const r=this.renderer,p=this.prefs;
-    return{ready:this.ready,mode:this.mode,showcase:this.showcase,hidden:this.hidden,intro:clamp(this.film/FILM),
+    return{ready:this.ready,mode:this.mode,showcase:this.showcase,hidden:this.hidden,characterStudy:study,intro:clamp(this.film/FILM),
       prefs:p,supportsGPU:r.capability,backend:r.b?.type,hdr:r.b?.hdr,fps:this.fps,width:r.w,height:r.h,
       loading:this.loading,combat:this.combat,selected:this.selected,activeSkill:this.cast?clamp(this.cast.atTime/this.cast.duration):0,elapsed:this.elapsed};
   }
@@ -239,7 +243,7 @@ class Game {
       id,kind,state,move,phase,x,y,z,hp,maxHp,facing,dissolve,flash,feet:feet?.map(p=>p.toArray()),tip:blade?.tip.toArray()
     });
     return{...v,prefs:{...v.prefs},clock:this.clock,entry:this.entry,renderer:r.stats(),
-      camera:{eye:c.eye.toArray(),aim:c.aim.toArray(),fov:c.fov},
+      camera:{eye:c.eye.toArray(),aim:c.aim.toArray(),fov:c.fov,shot:c.shot||this.mode},
       combat:{hero:actor(b.hero),enemies:b.enemies.map(actor),time:b.time,status:b.status,combo:b.combo,wave:b.wave,waves:b.waves,
         rage:b.rage,cooldowns:{...b.cooldowns},hitstop:b.hitstop}};
   }
@@ -251,13 +255,16 @@ class Game {
     if(this.mode==='intro'){
       const previous=this.film;this.film+=dt;
       if(!p.reducedMotion){
+        b.hero.characterStudy=study;
         entrance(b.hero,this.film);
-        for(const t of DIRECTOR.steps)if(previous<t&&this.film>=t)this.play({type:'step',x:b.hero.x});
-        for(const t of [.46,2.74,6.53,9.22])if(previous<t&&this.film>=t)this.play('cinematic');
+        for(const t of track.steps)if(previous<t&&this.film>=t)this.play({type:'step',x:b.hero.x});
+        for(const t of track.cues)if(previous<t&&this.film>=t){
+          this.play(study?'cinematic':{type:'memory',move:t===track.cues[0]?'open':'echo'});
+        }
       }
       if(this.film>=FILM){
         this.film=FILM;this.change('lobby');this.play('confirm');
-        delete b.hero.cinematicTime;delete b.hero.lookYaw;delete b.hero.lookPitch;
+        delete b.hero.characterStudy;delete b.hero.cinematicTime;delete b.hero.lookYaw;delete b.hero.lookPitch;
       }
     }else if(this.mode==='battle'){
       this.impactClock+=dt;
@@ -271,7 +278,7 @@ class Game {
     else if(this.mode!=='lobby')sim=0;
     this.clock+=sim;
     const scene=this.stack[0]||this.mode,playing=['battle','victory','defeat'].includes(scene);
-    const actors=playing?[b.hero,...b.enemies]:[b.hero],budget=presets[p.quality].budget;
+    const actors=scene==='intro'&&!study?[]:playing?[b.hero,...b.enemies]:[b.hero],budget=presets[p.quality].budget;
     const cam=this.lastCam=this.camera.sample(dt,{mode:this.mode,showcase:this.showcase,reduced:p.reducedMotion,
       t:this.film,aspect:host.clientWidth/max(1,host.clientHeight),hero:b.hero,actors,wave:b.wave,clock:this.elapsed});
     const lobby=playing?smooth(0,.8,this.entry):1;

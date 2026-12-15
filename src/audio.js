@@ -1,10 +1,10 @@
 // Legue Of Sm | a small, entirely synthesized soundstage. No files, timers or autoplay.
 // Call unlock() in pointerdown/keydown. output is the post-volume node for game captures.
 const limit = (v, lo=0, hi=1) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
-const scenes = { // wind, rain, distant temple
-  intro: [1.1, .8, 1.4], lobby: [1, 1, 1], battle: [.72, .48, .38],
-  preview: [.72, .7, .61], photo: [.6, .65, .65], pause: [.17, .19, .1],
-  settings: [.37, .4, .35], victory: [.76, .65, 1], defeat: [.71, .52, .42]
+const scenes = { // wind, rain, distant temple, nearby tile drops
+  intro: [.69, .76, .21, .85], lobby: [1, 1, 1, .51], battle: [.72, .48, .38, .28],
+  preview: [.72, .7, .61, .35], photo: [.6, .65, .65, .47], pause: [.17, .19, .1, .13],
+  settings: [.37, .4, .35, .21], victory: [.76, .65, 1, .38], defeat: [.71, .52, .42, .32]
 };
 // Sparse 16-beat phrase in D minor pentatonic; rests let the space breathe.
 const motif=[293.66, 0, 440, 523.25, 0, 392, 0, 0, 293.66, 220, 0, 261.63, 0, 0, 0, 0];
@@ -24,9 +24,10 @@ function ramp(param, value, now, duration) {
 }
 
 export class Soundtrack {
-  constructor({volume=.85, muted=false, scene='lobby'}={}) {
+  constructor({volume=.85, muted=false, worldFirst=true, scene='lobby'}={}) {
     this.volume = limit(volume);
     this.muted = !!muted;
+    this.worldFirst = !!worldFirst;
     this.scene = Object.hasOwn(scenes, scene) ? scene : 'lobby';
     this.ctx = this.output = null;
     this.live = new Set();
@@ -103,6 +104,9 @@ export class Soundtrack {
       const wind=ctx.createBufferSource(); wind.buffer=this.noise; wind.loop=true;
       wind.playbackRate.value=side<0 ? .791:1.047; wind.connect(band); wind.start(0,side<0 ? .17:.84);
     }
+    // A separate, sparse close layer plays little drops from one side of the stone arch,
+    // not a rhythmic thunder loop. Each damped tile resonance is hand-spaced in time.
+    this.makeTileDrips(ctx,rate,[-.37, .48]);
     // Low, slowly beating fifths. A separate bed bus ducks these under strong combat cues.
     for (const [hz,amp] of [[73.42,.015],[110,.012],[146.83,.009],[147.15,.008],[220.23,.004]]) {
       const tone=ctx.createOscillator(); tone.frequency.value=hz;
@@ -110,6 +114,26 @@ export class Soundtrack {
     }
     this.mix(); this.setScene(this.scene);
   }
+  makeTileDrips(ctx,rate,sides) {
+    for (let side=0;side<sides.length;side++) {
+      const seconds=side ? 8.91 : 7.83, count=Math.round(seconds*rate);
+      const drops=ctx.createBuffer(1,count,rate), wave=drops.getChannelData(0);
+      const fall=side ? [.33,2.01,3.01,5.47,6.94,7.21] : [.78,1.05,3.17,4.92,5.52,7.14];
+      for (const when of fall) {
+        const i0=Math.round(when*rate), duration=rate*(.14+this.rand()*.07);
+        const pitch=630+this.rand()*380, bright=1790+this.rand()*720, amp=.05+this.rand()*.018;
+        for (let i=0;i<duration;i++) {
+          const t=i/rate, a=2*Math.PI*t;
+          const stone=Math.sin(a*pitch)*Math.exp(-t*38);
+          const transient=(.37*Math.sin(a*(bright-185*t))+.52*(this.rand()*2-1))*Math.exp(-t*163);
+          wave[(i+i0)%count]+=amp*Math.min(1,i/10)*(stone+transient);
+        }
+      }
+      const p=ctx.createStereoPanner(); p.pan.value=sides[side]; p.connect(this.layers[3]);
+      const src=ctx.createBufferSource(); src.buffer=drops; src.loop=true; src.connect(p); src.start();
+    }
+  }
+  setWorldFirst(on) { this.worldFirst=!!on; this.setScene(this.scene); }
   mix() {
     if (this.output) ramp(this.output.gain,this.muted?0:this.volume**2,this.ctx.currentTime,.018);
   }
@@ -120,14 +144,15 @@ export class Soundtrack {
     this.beat=0;
     this.nextNote=(this.ctx?.currentTime||0)+.69;
     this.scene=scene;
-    if (this.ctx) this.layers.forEach((l,i)=>ramp(l.gain,scenes[scene][i],this.ctx.currentTime,
-      scene==='pause' ? .1 : .65));
+    const levels=scene==='intro'&&!this.worldFirst ? [1.1,.8,1.4,.24] : scenes[scene];
+    if (this.ctx) this.layers.forEach((l,i)=>ramp(l.gain,levels[i],this.ctx.currentTime,
+      scene==='pause' ? .1 : scene==='intro'&&this.worldFirst ? 1.4 : .65));
   }
   update(dt, mode) {
     if (mode!==this.scene) this.setScene(mode);
     const c=this.ctx;
     if (!c || (c.state!=='running' && typeof c.startRendering!=='function') || dt<=0 || this.muted || !this.volume) return;
-    if (mode!=='intro' && mode!=='lobby' && mode!=='victory') return;
+    if (mode==='intro'&&this.worldFirst || mode!=='intro'&&mode!=='lobby'&&mode!=='victory') return;
     const now=c.currentTime;
     if (now < this.nextNote-.09) return;
     // A restored, previously hidden page must never flush an entire phrase at once.
@@ -152,7 +177,8 @@ export class Soundtrack {
     const {type,move,x=0,heavy=false}=typeof event==='string'?{type:event}:event||{};
     const stage=move==='attack3'?2:move==='attack2'||move==='air2'?1:0;
     const pan=limit(x/17,-.8,.8);
-    if (type==='hit') this.sound(heavy?'heavy':'hit',stage,pan);
+    if (type==='memory') this.sound('memory',move==='echo'?1:0,pan);
+    else if (type==='hit') this.sound(heavy?'heavy':'hit',stage,pan);
     else if (type==='skill') this.sound(move==='r'?'ult':'skill',move==='w'?1:move==='e'?2:0,pan);
     else if (Object.hasOwn(cues,type)) this.sound(cues[type],stage,pan);
   }
@@ -164,7 +190,7 @@ export class Soundtrack {
     if (t-(this.last.get(cue)??-1)<cool || this.live.size>=64) return;
     this.last.set(cue,t);
     const p=c.createStereoPanner(); p.pan.value=limit(pan,-1,1); p.connect(this.fx);
-    const pitch=.97+this.rand()*.06, level=.92+this.rand()*.12;
+    const pitch=cue==='memory'?1:.97+this.rand()*.06, level=.92+this.rand()*.12;
     // Filter sweeps for air and grit; modal oscillators for metal, body and temple resonance.
     const voice=(kind,from,to,vol,len,attack=.004,delay=0,q=.8)=>{
       if (this.live.size>=64) return;
@@ -246,6 +272,21 @@ export class Soundtrack {
       case 'telegraph': voice('triangle',152,261,.091,.44,.115); air(610,1200,.16,.46,.15); break;
       case 'death': air(2200,480,.43,1,.018); tone(127,47,.17,.52); break;
       case 'transition': air(220,2000,.32,.8,.22); tone(140,58,.19,.79,.073,.18); break;
+      case 'memory': {
+        // Opening: water on an old tile, then a very distant low bell. The echo is an
+        // answer from deeper in the ruins, not a hit or a score sting.
+        const echo=n===1;
+        p.pan.value=echo ? .21 : -.22;
+        air(2840,1530,echo ? .039:.067,.19,.004,.02,2.2);
+        tone(echo?590:732,echo?480:610,.035,.18,.003,.028);
+        const onset=echo ? .74:.51, base=echo?110:146.83;
+        tone(base,base*.997,echo ? .078:.063,echo?4.4:3.8,.25,onset);
+        tone(base*2.009,base*2,.022,2.73,.12,onset+.045);
+        tone(base*2.71,base*2.707,.008,1.34,.075,onset+.061);
+        // A second faint arrival, quiet enough to give the picture a stretch of open air.
+        tone(base,base*.998,.017,2.23,.26,onset+.37);
+        break;
+      }
       case 'reveal':
         air(460,1300,.18,1.37,.31); tone(79,53,.196,2.19,.078,.32);
         bell(293.66,.13,.327,3.2); bell(440,.061,.5,2.9);
