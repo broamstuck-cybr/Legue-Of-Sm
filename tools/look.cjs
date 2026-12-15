@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path');
 const resolve=name=>require.resolve(name,{paths:[process.cwd(),path.resolve('../build/test')]});
 const {chromium}=require(resolve('playwright-core')),esbuild=require(resolve('esbuild'));
 const opts={bundle:true,write:false,format:'iife',nodePaths:[path.resolve('../build/test/node_modules')]};
-const worker=esbuild.buildSync({...opts,entryPoints:['src/materials.worker.js'],define:{STONE_PACK:require('./stonepack.cjs').readStone(),COURT_SKY:require('./bake-skylight.cjs').readSky()}}).outputFiles[0].text;
+const worker=esbuild.buildSync({...opts,entryPoints:['src/materials.worker.js'],define:{STONE_PACK:require('./stonepack.cjs').readStone(),COURT_SKY:require('./bake-skylight.cjs').readSky(),GORGE_LIGHT:require('./bake-gorge.cjs').readGorge()}}).outputFiles[0].text;
 const char=fs.existsSync('src/character.js')&&process.env.NO_HERO!=='1';
 const source=`
 import {Renderer,makeMaps,presets} from './src/render.js';
@@ -32,7 +32,7 @@ window.begin=async(settings)=>{
 `;
 const js=esbuild.buildSync({...opts,stdin:{contents:source,resolveDir:process.cwd()},define:{MATERIAL_WORKER:JSON.stringify(worker),ATELIER_GLB:require('./artpack.cjs').readAtelier()}}).outputFiles[0].text;
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.BROWSER||'/opt/brave-bin/brave',headless:true,args:['--enable-gpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']});
+ const b=await chromium.launch({executablePath:process.env.BROWSER||'/opt/brave-bin/brave',headless:true,chromiumSandbox:true,args:['--enable-gpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']});
  try{
   const p=await b.newPage({viewport:{width:+process.env.WIDTH||1280,height:+process.env.HEIGHT||720}});await p.goto('file://'+process.cwd()+'/package.json');
   p.on('console',m=>{if(!m.text().includes('ReadPixels'))console.log(m.type(),m.text().slice(0,480))});p.on('pageerror',e=>console.log(e));

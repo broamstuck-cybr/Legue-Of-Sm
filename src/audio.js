@@ -29,7 +29,7 @@ export class Soundtrack {
     this.muted = !!muted;
     this.worldFirst = !!worldFirst;
     this.scene = Object.hasOwn(scenes, scene) ? scene : 'lobby';
-    this.ctx = this.output = null;
+    this.ctx = this.output = this.film = null;
     this.live = new Set();
     this.last = new Map();
     this.seed = 0x3291bc9d;
@@ -64,16 +64,10 @@ export class Soundtrack {
     const ceiling=ctx.createWaveShaper();
     ceiling.curve=Float32Array.from({length:2049}, (_,i)=>.8*Math.tanh((i/1024-1)*1.35));
     ceiling.connect(this.output);
-    this.fx=gain(ctx,ceiling);
+    this.sum=ceiling;
+    this.fx=this.room(ceiling);
     this.bed=gain(ctx,ceiling);
     this.layers=scenes.lobby.map(()=>gain(ctx,this.bed,0));
-    const early=ctx.createDelay(.25), late=ctx.createDelay(.25);
-    early.delayTime.value=.061; late.delayTime.value=.109;
-    const wall=ctx.createBiquadFilter();
-    wall.type='lowpass'; wall.frequency.value=2200;
-    // Two finite reflections leave the transient clear, with no feedback to keep old voices alive.
-    this.fx.connect(wall); wall.connect(early); wall.connect(late);
-    early.connect(gain(ctx,ceiling,.13)); late.connect(gain(ctx,ceiling,.075));
 
     const rate=24000;
     this.noise=ctx.createBuffer(1,rate*2,rate);
@@ -114,6 +108,40 @@ export class Soundtrack {
     }
     this.mix(); this.setScene(this.scene);
   }
+  room(target, record=null) {
+    const c=this.ctx, direct=gain(c,target);
+    const early=c.createDelay(.25), late=c.createDelay(.25);
+    early.delayTime.value=.061; late.delayTime.value=.109;
+    const wall=c.createBiquadFilter();
+    wall.type='lowpass'; wall.frequency.value=2200;
+    // Finite reflections, not feedback. Isolate film reflections from shared gameplay FX.
+    direct.connect(wall); wall.connect(early); wall.connect(late);
+    const taps=[gain(c,target,.13),gain(c,target,.075)];
+    early.connect(taps[0]); late.connect(taps[1]);
+    if(record)record.push(direct,wall,early,late,...taps);
+    return direct;
+  }
+  filmRoom() {
+    if(this.film)return this.film;
+    const out=gain(this.ctx,this.sum), nodes=[out];
+    return this.film={out,nodes,in:this.room(out,nodes),voices:new Set(),cut:false};
+  }
+  cutFilm() {
+    const room=this.film;
+    if(!room)return;
+    this.film=null; room.cut=true;
+    const now=this.ctx.currentTime;
+    // Both direct and echoed film audio fade on leaving intro; lobby routing stays untouched.
+    ramp(room.out.gain,0,now,.085);
+    if(!room.voices.size)this.releaseFilm(room);
+    for(const src of room.voices){
+      try{src.stop(now+.09)}catch{/* Already ended before the DOM dispatched its cleanup. */}
+    }
+  }
+  releaseFilm(room) {
+    for(const n of room.nodes)n.disconnect();
+    room.nodes.length=0;
+  }
   makeTileDrips(ctx,rate,sides) {
     for (let side=0;side<sides.length;side++) {
       const seconds=side ? 8.91 : 7.83, count=Math.round(seconds*rate);
@@ -141,6 +169,7 @@ export class Soundtrack {
   setVolume(volume) { this.volume=limit(volume); this.mix(); }
   setScene(scene) {
     if (!Object.hasOwn(scenes,scene)) return;
+    if(this.scene==='intro'&&scene!=='intro'&&this.ctx)this.cutFilm();
     this.beat=0;
     this.nextNote=(this.ctx?.currentTime||0)+.69;
     this.scene=scene;
@@ -189,7 +218,9 @@ export class Soundtrack {
     const cool=cue==='step' ? .105:cue==='hit' ? .033:cue==='ui' ? .055:.025;
     if (t-(this.last.get(cue)??-1)<cool || this.live.size>=64) return;
     this.last.set(cue,t);
-    const p=c.createStereoPanner(); p.pan.value=limit(pan,-1,1); p.connect(this.fx);
+    const film=this.scene==='intro' && (cue==='memory' || cue==='reveal') ? this.filmRoom() : null;
+    const p=c.createStereoPanner(); p.pan.value=limit(pan,-1,1); p.connect(film?.in||this.fx);
+    let eventVoices=0;
     const pitch=cue==='memory'?1:.97+this.rand()*.06, level=.92+this.rand()*.12;
     // Filter sweeps for air and grit; modal oscillators for metal, body and temple resonance.
     const voice=(kind,from,to,vol,len,attack=.004,delay=0,q=.8)=>{
@@ -201,15 +232,19 @@ export class Soundtrack {
       env.linearRampToValueAtTime(0,end);
       const noise=kind==='noise';
       const src=noise?c.createBufferSource():c.createOscillator();
-      let freq;
+      let freq, filter;
       if (noise) {
-        const f=c.createBiquadFilter(); f.type='bandpass'; f.Q.value=q; freq=f.frequency;
+        const f=filter=c.createBiquadFilter(); f.type='bandpass'; f.Q.value=q; freq=f.frequency;
         src.buffer=this.noise; src.loop=true; src.connect(f); f.connect(g);
       } else { src.type=kind; freq=src.frequency; src.connect(g); }
       freq.setValueAtTime(from*pitch,at);
       freq.exponentialRampToValueAtTime(to*pitch, at+Math.min(len*.74,attack+.19));
-      this.live.add(src);
-      src.onended=()=>{ this.live.delete(src); src.disconnect(); g.disconnect(); };
+      this.live.add(src); film?.voices.add(src); eventVoices++;
+      src.onended=()=>{
+        this.live.delete(src); src.disconnect(); filter?.disconnect(); g.disconnect();
+        if(!--eventVoices)p.disconnect();
+        if(film){film.voices.delete(src);if(film.cut&&!film.voices.size)this.releaseFilm(film);}
+      };
       if (noise) src.start(at,this.rand()*1.9); else src.start(at);
       src.stop(end+.001);
     };
@@ -305,6 +340,6 @@ export class Soundtrack {
     this.output?.disconnect();
     this.ctx?.close?.().catch(()=>{});
     this.live.clear(); this.last.clear();
-    this.ctx=this.output=this.fx=this.bed=this.layers=this.noise=null;
+    this.ctx=this.output=this.sum=this.film=this.fx=this.bed=this.layers=this.noise=null;
   }
 }

@@ -1,3 +1,4 @@
+import {pass} from './gorge.js';
 import {moonGate} from './moongate.js';
 import {garden} from './garden.js';
 import {V,M,PI,TAU,cos,sin,rng,abs,max,min,lerp,clamp,smooth,sqrt,mul,axis,frame,loc} from './math.js';
@@ -237,57 +238,6 @@ function crag(g,r,x,y,z,w,height,d,kind=CLIFF,tint=shale,n=9){
   }
   cap(g,rings.at(-1),kind===FAR?tint:mul(moss,.92),kind,true);
 }
-function waterfall(g,r,x,y,z,width,length){
-  for(let i=0;i<19;i++){
-    let root=x+r(-.56,.56)*width,w=r(.011,.112)*width,bias=r(-.034,.09),speed=r(.84,1.31),q=r(-.12,.18);
-    for(let j=0;j<7;j++){
-      const pos=(t,k)=>V(root+length*t*bias*.087+w*(.7+t*.7)*k,y-length*t,z+q+.76*(1-Math.exp(-t*9))+t*.5);
-      const base=g.n;
-      for(const [t,k] of [[j/7,-1],[j/7,1],[(j+1)/7,1],[(j+1)/7,-1]]){
-        g.vertex(pos(t,k),FRONT,[.58,.83,.87],WATERFALL,root*.6+k*.017,t*3*speed,r(.82,1.03));
-      }
-      g.i.push(base,base+1,base+2,base,base+2,base+3);
-    }
-  }
-}
-function hills(r){
-  const back=new Mesh('karst / far ridges'),mid=new Mesh('flooded corridor');
-  for(let layer=0;layer<3;layer++){
-    const count=layer===0?58:layer===1?42:33;
-    for(let k=0;k<count;k++){
-      let a=k*TAU/count+r(-.04,.04),d=[96,61,39][layer]*r(.9,1.14);
-      let h=r(8,31)*(1.0-.16*layer),w=r(4.1,14)*(1.0-.21*layer);
-      if(Math.abs(sin(a))<.28&&cos(a)>0)h*=.48;
-      crag(back,r,d*sin(a),-11,-d*cos(a),w,h+11,w*r(.61,1.08),FAR,mul([.093,.167,.179],r(.6,1.11)));
-    }
-  }
-  for(let [x,y,z,w,h] of [[-17,-12,-24,6.8,25],[-11,-14,-26,5,22],[-5,-15,-33,3.8,21],[4,-14,-30,4.6,20],[11,-11,-27,5.1,23],[18,-10,-29,6,19],[-22,-13,12,5,21],[20,-12,10,7,20],[2,-13,27,5,20],[-11,-13,19,7,25],[7,-12,17,6,18]]){
-    for(let i=0;i<4;i++)crag(mid,r,x+r(-w*.41,w*.41),y,z+r(-2.25,2.25),w*r(.42,.84),h*r(.70,1.06),w*.54,CLIFF,mul(shale,r(.61,.97)),9);
-  }
-  for(const [x,y,z,w,h] of [[-12,6.27,-22.2,2.7,17],[8.67,6.76,-21.73,1.84,16],[20,3.85,-14,2.1,14],[0,2.2,12,3,9]]){
-    waterfall(mid,r,x,y,z,w,h);
-    crag(mid,r,x,-14,z-1.26,w*1.28,y+14,w*.68,CLIFF,ash,11);
-    block(mid,shale,STONE,x,y-.24,z-.72,w*1.44,.52,1.41);
-  }
-  for(const [x,y,z,w,k] of [[-15.6,8,-22.8,2.74,3],[9.3,7.2,-24.2,2.89,4],[17.4,4.21,-17.4,2.36,3],[-2,4.42,-33,2.96,5],[-14.5,7.6,20.4,2.29,4],[2.32,3.5,16.9,2.83,3],[24,3.24,-2,3.1,4]]){
-    crag(mid,r,x,-12,z,w*1.59,12+y+.44,w*1.78,CLIFF,slate);
-    block(mid,shale,STONE,x,y-.46,z,w*1.8,1.1,w*1.83,.23,.18);
-    pagoda(mid,r,x,y,z,w,k);
-  }
-  for(const [a,b,y,z] of [[-15.2,9.4,6.49,-25.4],[10.3,19.2,2.6,-19.7],[-19,7.3,2.14,18.2]]){
-    const f=t=>V(lerp(a,b,t),y-1.12*sin(t*PI),z+2.86*t);
-    for(let side of [-1,1]){
-      stroke(mid,curve(21,t=>at(f(t),0,0,.61*side)),.117,wood,WOOD,5);
-      stroke(mid,curve(21,t=>at(f(t),0,.93,.61*side)),.036,rust,IRON,4);
-    }
-    for(let j=0;j<=54;j++){
-      const p=f(j/54);
-      mid.quad(at(p,-.184,.037,-.67),at(p,.184,.037,-.67),at(p,.184,.037,.67),at(p,-.184,.037,.67),wood,WOOD);
-      if(j%3===0)for(let s of [-1,1])stroke(mid,[at(p,0,0,.61*s),at(p,0,1,.61*s)],.039,wood,WOOD,4);
-    }
-  }
-  return[back.seal(),mid.seal()];
-}
 function grove(g,r,p,height,dir,autumn,detail=1){
   // A windswept black pine or fire maple, arranged in horizontal fans against the fog.
   const bark=mul(wood,r(.42,.82)),h=height;
@@ -409,7 +359,7 @@ export class Sanctuary {
     const r=rng(332114177);this.lights=[];
     this.floor=deck(rng(743987));this.ruins=ruins(rng(3482631092),this.lights);
     this.grove=trees(rng(3784370984));this.grass=thickets(rng(1361197717));
-    [this.far,this.mid]=hills(rng(2023527864));
+    [this.far,this.mid]=pass(pagoda);
     this.glow=new Mesh('lantern halos and atmospheric dust',true);
     this.fog=new Mesh('valley fog, wind and leaves',true);
     this.rain=new Mesh('drifting rain and wet ripples',true);
@@ -425,9 +375,32 @@ export class Sanctuary {
       billboard(e,P,right.clone().multiplyScalar(radius*1.58),up.clone().multiplyScalar(radius*1.5),[.97,.34,.069],GLOW,.31);
       billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57);
     }
-    for(let k=0;k<17;k++){
-      const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-1,z=-12.2-b*14;
-      billboard(f,V(x,y,z),right.clone().multiplyScalar(6.1+4.19*d),V(0,1.08+b*.87,0),[.235,.355,.365],MIST,.072,b,d);
+    for(let k=0;k<34;k++){
+      const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-4.6,z=-12.2-b*23;
+      billboard(f,V(x,y,z),right.clone().multiplyScalar(6.1+4.19*d),V(0,1.18+b*1.37,0),[.37,.459,.443],MIST,.096,b,d);
+    }
+    // Every spray pocket sits at the impact ledge of an actual fall.
+    for(const [x,y,z] of [[8.79,1.59,-20.34],[-10.51,.41,-20.77],[20.16,-.69,-12.14]]){
+      for(let i=0;i<8;i++){
+        const [a,b,c,d]=this.seeds[61+i],u=(d+t*.284)%1,ease=sin(u*PI);
+        const at=V(x+2.09*(a-.5)*(1.18+u),y+.03+.89*u,z+.06+u*.33);
+        billboard(f,at,right.clone().multiplyScalar(.59+c*.996+u*.55),V(0,.39+b*.66,0),[.45,.59,.57],MIST,.356*ease,c,b);
+      }
+    }
+    if(cam.eye.distanceToSquared(V(-3.46,.456,-3.7))<42){
+      for(let i=0;i<14;i++){
+        const [a,b,c,d,s]=this.seeds[201+i],u=(s+t*(.81+b*.423))%1;
+        const px=-3.46+(.033+.257*a)*sin(d*TAU),pz=-3.70+(.032+.17*a)*cos(d*TAU);
+        let w=.009+u*.19;
+        if(u<.153){
+          const h=2.1*(.153-u)/.153;
+          billboard(rain,V(px+.235*h,.46+h,pz),rightN,V(-.014,.058,.005),[.49,.594,.57],DROP,.77);
+        }else{
+          w=.013+(u-.153)*.175;
+          billboard(rain,V(px,.458,pz),V(w,0,0),V(0,0,w),[.458,.589,.589],RIPPLE,.204*(1-u));
+          if(u<.281)billboard(rain,V(px,.46+.032*sin((u-.153)*24.5),pz),right.clone().multiplyScalar(.006),V(0,.008,0),[.69,.58,.41],EMBER,.73);
+        }
+      }
     }
     for(let k=0;k<Math.floor(490*budget);k++){
       const [a,b,c,d,phase,dust]=this.seeds[k];

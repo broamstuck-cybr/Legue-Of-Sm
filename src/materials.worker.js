@@ -113,6 +113,20 @@ function transferLightmap(N,detail){
     }
   }
 }
+async function gorgeLight(N,detail){
+  if(typeof GORGE_LIGHT==='undefined'||typeof DecompressionStream==='undefined')return;
+  const zip=Uint8Array.from(atob(GORGE_LIGHT),c=>c.charCodeAt(0));
+  const stream=new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const data=new Uint8Array(await new Response(stream).arrayBuffer());
+  if(data.length!==512*512*4)throw Error('Invalid mountain chart');
+  const start=N*N*4*5;
+  if(N===512){detail.set(data,start);return}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const dst=start+4*(x+y*N);
+    const src=4*(Math.floor((x+.5)*512/N)+Math.floor((y+.5)*512/N)*512);
+    for(let c=0;c<4;c++)detail[dst+c]=data[src+c];
+  }
+}
 async function prepare(N){
   if(!Number.isInteger(N)||N<1||N>2048||(N&(N-1))!==0)throw new RangeError('Material resolution must be a power of two ≤ 2048.');
   const area=N*N,layers=7,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
@@ -158,6 +172,7 @@ async function prepare(N){
   }
   await inlay(N,albedo,detail);
   transferLightmap(N,detail);
+  await gorgeLight(N,detail);
   const chain=[],buffers=[];
   let A=albedo,D=detail;
   for(let size=N;size>=1;size>>=1){chain.push({size,A,D});buffers.push(A.buffer,D.buffer);if(size>1){A=down(A,size,layers);D=down(D,size,layers)}}

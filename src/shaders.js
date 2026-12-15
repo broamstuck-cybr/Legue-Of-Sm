@@ -151,17 +151,61 @@ const SURFACE=`
     return vec4(mix(skinTint,vec3(2.19,2.37,2.35),hurt),1.0);
   }
   if(kind==10.0){
-    float fog=1.0-exp(-0.015*max(dist-21.0,0.0));
-    float sky=0.59+0.32*sat(n.y)+0.29*sat(dot(n,l));
-    float altitude=smoothstep(-2.0,11.0,pos.y);
-    vec3 escarpment=tint.rgb*mix(vec3(1.27,0.99,0.76),vec3(0.69,1.06,1.07),altitude);
-    float trough=1.0-smoothstep(-2.0,5.8,pos.y+1.17*sin(pos.x*0.41));
-    return vec4(mix(escarpment*tint.a*sky,fogColor*0.82,sat(fog+trough*0.19)),1.0);
+    float erode=albedo(tex.xy*vec2(0.41,0.79),4.0).g;
+    float edge=albedo(tex.xy*vec2(5.12,2.27),1.0).r;
+    float fog=1.0-exp(-0.022*max(dist-27.0,0.0));
+    float sky=0.49+0.19*sat(n.y)+0.60*sat(dot(n,l));
+    float altitude=smoothstep(-2.0,14.0,pos.y);
+    vec3 escarpment=tint.rgb*mix(vec3(1.08,0.99,0.79),vec3(0.67,1.04,1.07),altitude);
+    float trough=1.0-smoothstep(-1.6,9.5,pos.y+2.57*sin(pos.x*0.141)+erode*2.9);
+    vec3 pale=fogColor*vec3(1.58,1.37,1.27)+vec3(0.26,0.09,0.024)*pow(sat(dot(-v,l)),3.0);
+    vec3 cliff=escarpment*tint.a*sky*(0.76+0.36*erode+0.116*edge);
+    float cloudSea=smoothstep(0.61,0.96,erode+0.57*trough);
+    return vec4(mix(cliff,pale,sat(0.89*fog+cloudSea*0.09+trough*0.37)),1.0);
   }
   if(kind==9.0){
-    vec4 a=albedo(tex.xy+vec2(0.0,t*.21),4.0);
-    float flow=0.65+0.35*sin(tex.x*68.0+a.r*10.0+t*0.94);
-    return vec4(mix(tint.rgb*(flow*0.36+0.64)*tint.a,fogColor,1.0-exp(-dist*0.03)),1.0);
+    // The texture is continuous along each parabolic sheet, not camera-space
+    // stripes. The lip stays dark green while aeration blooms lower down.
+    float z=tex.y;
+    float u0=tex.x+0.041*sin(z*13.0+tex.z*14.0+t*1.24);
+    float advection=z*tex.w*0.101-t*(0.267+tex.z*0.036);
+    vec4 river=albedo(vec2(tex.z+u0*0.383,advection*0.36),4.0);
+    vec4 thin=albedo(vec2(u0*1.359+0.087*river.b,advection*0.86),4.0);
+    float foam=smoothstep(0.34,0.74,0.46*river.r+0.34*thin.g+0.25*thin.b+0.07*z);
+    float tears=abs(u0)+smoothstep(0.0,0.74,z)*(0.191+0.193*thin.b);
+    if(tears>1.0+0.231*(river.g-0.33)){discard;}
+    float glide=0.38+0.49*smoothstep(0.0,0.12,z)+0.23*sat(0.55-z);
+    float fleck=sat((thin.b-0.34)*1.29);
+    float churn=(0.21+thin.g*0.24)*(1.0-smoothstep(0.0,0.014,z));
+    float froth=0.32*foam+0.085*fleck+0.217*smoothstep(0.89,1.0,z)+churn;
+    vec3 water=mix(tint.rgb*vec3(0.52,0.65,0.72),vec3(0.491,0.697,0.703),froth);
+    vec3 outflow=water*glide*tint.a;
+    float waterMist=0.098+0.59*(1.0-smoothstep(-4.8,1.92,pos.y));
+    return vec4(mix(outflow,fogColor*1.19,waterMist),1.0);
+  }
+  if(kind==29.0){
+    float side=abs(tex.x);
+    float span=tex.y;
+    vec2 flow=vec2(tex.x*0.41+tex.z,span*0.34-t*0.115);
+    vec4 flecks=albedo(flow,4.0);
+    vec4 rings=albedo(flow*2.14+vec2(0.04,t*0.074),4.0);
+    float turnover=smoothstep(0.948,0.999,span);
+    float swell=exp(-12.87*abs(span-0.504+(rings.b-0.5)*0.276));
+    float crown=tex.z*swell*(0.41+0.59*smoothstep(0.24,0.61,rings.g));
+    float rimFoam=turnover*(0.27+0.56*flecks.g);
+    vec3 pool=mix(tint.rgb,vec3(0.13,0.24,0.27),flecks.g)*(1.0-0.37*side);
+    return vec4(mix(pool,vec3(0.648,0.786,0.771),sat(crown+rimFoam)),1.0);
+  }
+  if(kind==28.0){
+    vec2 well=pos.xz-vec2(-3.46,-3.70);
+    float coat=albedo(well*0.82+vec2(t*0.025,t*0.04),4.0).g;
+    float lip=length(well*vec2(1.91,2.37));
+    float ripple=sin(length(well+vec2(0.16,0.051))*77.0-t*6.28+coat*1.32);
+    float gap=0.39+0.088*ripple+0.34*coat;
+    float glint=1.0-smoothstep(0.0,0.172,abs(well.x+0.31+0.016*ripple));
+    vec3 sunlight=vec3(0.226,0.107,0.033)*glint*(0.34+0.66*gap);
+    vec3 water=tint.rgb*(0.53+gap*0.51)+sunlight+vec3(0.042,0.039,0.033)*smoothstep(0.62,1.0,gap);
+    return vec4(water*(1.0-0.72*smoothstep(0.42,1.0,lip)),1.0);
   }
   if(kind==7.0){return vec4(mix(tint.rgb*tint.a+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);}
   float tile=0.0;
@@ -247,6 +291,26 @@ const SURFACE=`
   float nh=sat(dot(n,h));
   float occlusion=tint.a*mix(0.79,1.0,sat(0.5+0.5*n.y));
   float sun=visibility(pos,n);
+  float shelter=1.0;
+  float gorge=smoothstep(12.5,15.0,-pos.z);
+  if(gorge>0.0){
+    vec2 packScale=vec2(31.875,0.12451171875);
+    vec2 sunUv=(pos.xz-l.xz*(pos.y/l.y)-vec2(2.0,-17.0))/40.0+vec2(0.5);
+    vec2 skyUv=(pos.xz-vec2(0.0,-25.0))/40.0+vec2(0.5);
+    float chartWeight=1.0-smoothstep(0.449,0.484,max(abs(sunUv.x-0.5),abs(sunUv.y-0.5)));
+    float blockA=dot(detail(sunUv+vec2(-0.00068,0.0007),5.0).rg,packScale)-16.0;
+    float blockB=dot(detail(sunUv+vec2(0.00067,-0.0007),5.0).rg,packScale)-16.0;
+    float blockC=dot(detail(sunUv+vec2(-0.00028,-0.0007),5.0).rg,packScale)-16.0;
+    float blockD=dot(detail(sunUv+vec2(0.00030,0.0007),5.0).rg,packScale)-16.0;
+    float bias=0.076+0.067*(1.0-nl);
+    float vertical=pos.y+bias;
+    float visible=0.25*(step(blockA,vertical)+step(blockB,vertical)+step(blockC,vertical)+step(blockD,vertical));
+    sun=mix(sun,0.096+0.904*visible,chartWeight*gorge);
+    float zenith=dot(detail(skyUv,5.0).ba,packScale)-16.0;
+    float skyWeight=1.0-smoothstep(0.447,0.481,max(abs(skyUv.x-0.5),abs(skyUv.y-0.5)));
+    float shadow=smoothstep(0.13,1.04,zenith-pos.y);
+    shelter=mix(1.0,0.59+0.41*(1.0-shadow),gorge*skyWeight);
+  }
   float bounce=0.53+0.47*n.y;
   vec3 irradiance=mix(vec3(0.098,0.081,0.076),vec3(0.219,0.338,0.404),bounce);
   vec3 direct=vec3(1.68,1.29,0.82)*sun*nl;
@@ -266,6 +330,12 @@ const SURFACE=`
     float fringe=albedo(shadePoint*0.16,4.0).g;
     float opening=sat(0.71*slat+0.43*small+0.47*(fringe-0.27));
     direct=direct*(0.37+1.06*opening);
+  }
+  if(gorge>0.0){
+    irradiance=irradiance*shelter;
+    vec3 bounceGlow=vec3(0.18,0.126,0.072)*sat(dot(n,normalize(vec3(-0.712,0.27,0.344))));
+    irradiance=irradiance+bounceGlow*shelter;
+    direct=direct*(1.47+0.53*smoothstep(-1.0,5.5,pos.y));
   }
   vec3 diffuse=paint*(irradiance+direct)*occlusion;
   float smoothness=1.0-rough;
@@ -316,8 +386,25 @@ const SURFACE=`
   float valley=1.0-smoothstep(-2.6,3.9,pos.y+0.6*sin(pos.z*0.52+pos.x*0.27));
   fog=1.0-(1.0-fog)*(1.0-valley*smoothstep(13.7,37.0,dist)*0.51);
   if(kind==1.0){
-    float ridge=smoothstep(0.0,9.5,pos.y);
+    float ridge=smoothstep(-0.62,9.5,pos.y);
     col=col*mix(vec3(1.12,0.991,0.84),vec3(0.81,1.04,1.13),ridge);
+    if(abs(pos.z)>12.2){
+      vec2 fault=vec2(pos.x+pos.z*0.41,pos.y-pos.x*0.218);
+      float atlas=albedo(fault*vec2(0.18,0.056),4.0).g;
+      float quartz=albedo(fault*vec2(0.111,0.418)+vec2(0.0,atlas*0.13),4.0).r;
+      float runnel=albedo(fault*vec2(0.615,0.045)+vec2(quartz*0.081,0.0),1.0).g;
+      float rift=smoothstep(0.28,0.59,quartz+0.12*atlas);
+      float moss=smoothstep(0.43,0.71,atlas*0.59+0.51*runnel+0.083*sat(n.y+0.3));
+      float granite=0.73+0.22*rift+0.34*atlas;
+      vec3 yellow=vec3(1.26,1.18,0.93);
+      float value=dot(col,vec3(0.24,0.62,0.14));
+      vec3 silicate=mix(col,vec3(value)*vec3(0.87,0.975,1.03),0.69);
+      vec3 stone=mix(silicate*(0.49+0.72*runnel),silicate*yellow+vec3(0.025,0.020,0.009),rift);
+      col=mix(stone,stone*vec3(0.84,1.13,0.83),moss)*granite;
+      float belt=1.0-smoothstep(-3.9,2.29,pos.y+2.18*atlas-1.16);
+      fog=1.0-(1.0-fog)*(1.0-belt*0.66);
+      fogColor=fogColor*vec3(1.27,1.25,1.17);
+    }
   }
   return vec4(mix(col,fogColor,fog),1.0);
 `;

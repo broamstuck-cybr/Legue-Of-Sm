@@ -3,7 +3,7 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[process.cwd()
  const {shader}=await import('../src/shaders.js');
  const stages=['shadow','surface','sky','particle','scatter','blur','tone'];
  const codes={};for(let s of stages)codes[s]={...shader(s,false),...shader(s,true)};
- const b=await chromium.launch({executablePath:process.env.BROWSER||'/opt/brave-bin/brave',headless:true,args:['--enable-gpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']});
+ const b=await chromium.launch({executablePath:process.env.BROWSER||'/opt/brave-bin/brave',headless:true,chromiumSandbox:true,args:['--enable-gpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']});
  try{
   const p=await b.newPage();await p.goto('file://'+process.cwd()+'/package.json');
   const results=await p.evaluate(async(codes)=>{

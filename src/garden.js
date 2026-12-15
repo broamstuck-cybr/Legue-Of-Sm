@@ -163,14 +163,7 @@ function basin(g,r,x,z,y=0){
       }
     }
     const water=ring([.445,.491,0],true);
-    cap(g,water,[.047,.111,.118],IRON,true,1,.28);
-    for(const [X,Z,radius,angle] of [[-.11,.13,.095,0],[-.144,.126,.13,.35],[.285,-.053,.085,1.8],[-.29,-.13,.078,.8]]){
-      for(let k=0;k<16;k++){
-        const a=angle+TAU*k/26,b=a+TAU/26;
-        const t=.0034*(.37+.63*sin(k*PI/16)),draw=(j,d)=>V(X+(radius+d)*sin(j),.447,Z+(radius+d)*cos(j)*.79);
-        g.quad(draw(a,0),draw(b,0),draw(b,t),draw(a,t),mul([.104,.205,.22],.85+sin(k*.63)*.14),IRON,1,UP);
-      }
-    }
+    cap(g,water,[.047,.111,.118],28,true,1,.28);
     for(let k=0;k<7;k++){
       const a=r(0,TAU),v=r(.12,.36);
       leafLitter(g,r,V(sin(a)*v,.448,cos(a)*v*.68),r(.046,.092),r(0,TAU),true);
