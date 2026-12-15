@@ -38,3 +38,11 @@ Archive shot/frame time, camera, package SHA, browser/backend, quality/effective
 
 - Position second differences in m/s² at 60 Hz: peak mid-stride hip 55.38 → 8.66, right knee 166.42 → 38.76; settling right knee 79.90 → 14.44. Peak settling left shoe rotation 152.78 → 149.54°/s. Fixed travel, contact timestamps and sound cues. Motion now checked across 30, 60, 120 and 240 Hz.
 - Independent whole-skin sweep: 80,281,786 edge samples, no strain outliers outside [0.5,1.5]; model minimum sole 3.000005–3.000006 mm. Test suite 36/36 and both packaged render paths verified. Original optical diagnostic still shows waxy fill, eyelids lose definition at grazing angles and the apparent hand-to-cowl adjustment misses by roughly 9 cm. No fresh live FPS claim from these captures.
+
+### 2026-12-15 • 1001-02 / hand-to-cowl contact
+
+**Candidate 9e9234f2 rejected, 9eb3e4ce retested.** The apparent adjustment missed the cloth by ~90 mm. In the rebuilt study the relaxed hand brushes a specific front fold. At 60 Hz the thumb-to-fabric distance stayed 1.50–1.64 mm over 10 frames, palm at least 13.2 mm away. The authored Blender warp pulls 4.54 mm then releases. Vertex-to-triangle checks are not a whole-character collision claim.
+
+A six-angle macro at 37 cm exposed a dark diamond in the blue silk. The sample at (421,200) mapped to an original bodice vertex, not a sleeve. A targeted shoulder dart moved that crossing from 1.72 mm ahead of the cowl to 5.75 mm behind. Repeated six matched lenses on both native backends after the fix. Full skin regression: 86,908,930 edge samples without outliers, combined drape and rig. The opening remains environment-only. Next: fingertips/nails are too tubular and the upper lash almost disappears on the blink; overall status REWORK.
+
+**Contact subgate passed.** Independent review of the corrected candidate checked the same 30 close rays at nine times from 4.400–4.917 s. All 270 hit the blue cowl first, with 5.532–7.303 mm clearance. The matched 57 High and 18 Ultra packaged samples retain the same lens and motion, including release. This is a brush, not a clasp.

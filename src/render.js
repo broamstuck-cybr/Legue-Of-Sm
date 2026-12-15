@@ -1,3 +1,4 @@
+import {cowlPull} from './cowl.js';
 import {M,V,PI,sin,cos,clamp,lerp,perspective,sunlight,round,min,max} from './math.js';
 import {GLBackend} from './gl.js';
 import {GPUBackend,adapter} from './gpu.js';
@@ -147,6 +148,7 @@ export class Renderer {
       if(!a||a.id<0||a.id>=8)continue;
       const i=a.id;
       u.set([a.lit??a.flash??0,a.dissolve||0,0,0],148+i*4);
+      if(i===0&&a.kind==='hero')u[80]=cowlPull(a.cinematicTime);
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;
         const [heel,toe]=a.soles?.[k]||[foot,foot];

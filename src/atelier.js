@@ -13,11 +13,30 @@ function decode(encoded){
   const data=new DataView(buf.buffer),end=20+data.getUint32(12,true);
   const doc=JSON.parse(new TextDecoder().decode(buf.subarray(20,end)));
   if(data.getUint32(end+4,true)!==0x004e4942)throw Error('Missing model buffer');
+  const read=(part,T,n,count)=>{
+    const v=doc.bufferViews[part.bufferView],stride=T.BYTES_PER_ELEMENT*n;
+    const off=part.byteOffset||0;
+    if(!v||(v.byteStride&&v.byteStride!==stride)||off+count*stride>v.byteLength){
+      throw Error('Unsupported garment layout');
+    }
+    return new T(buf.buffer,end+8+(v.byteOffset||0)+off,n*count);
+  };
   const accessor=i=>{
-    const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],T=formats[a.componentType];
-    const n=lengths[a.type];
-    if(!T||!n||(v.byteStride&&v.byteStride!==T.BYTES_PER_ELEMENT*n))throw Error('Unsupported garment layout');
-    return new T(buf.buffer,end+8+(v.byteOffset||0)+(a.byteOffset||0),n*a.count);
+    const a=doc.accessors[i],T=formats[a.componentType],n=lengths[a.type];
+    if(!T||!n)throw Error('Invalid garment channel');
+    if(!a.sparse)return read(a,T,n,a.count);
+    // Blender exports the localized pull on the upper fold and its lip as
+    // sparse glTF morph targets. The base morph is zero where not written.
+    const {indices,values,count}=a.sparse,I=formats[indices.componentType];
+    if(a.bufferView!==undefined||T!==Float32Array||n!==3||!I||I===Float32Array||count>a.count){
+      throw Error('Unsupported sparse garment channel');
+    }
+    const output=new T(a.count*3),idx=read(indices,I,1,count),val=read(values,T,3,count);
+    for(let k=0;k<count;k++){
+      if(idx[k]>=a.count||(k&&idx[k]<=idx[k-1]))throw Error('Unordered sparse garment samples');
+      output.set(val.subarray(3*k,3*k+3),3*idx[k]);
+    }
+    return output;
   };
   return{doc,accessor};
 }
@@ -57,6 +76,11 @@ export function dress(g,offset){
         const attrs=primitive.attributes;
         const P=accessor(attrs.POSITION),N=accessor(attrs.NORMAL),UV=accessor(attrs.TEXCOORD_0);
         const hair=kind===19?accessor(attrs.TANGENT):null;
+        const target=primitive.targets?.[0];
+        if(target&&(kind!==16||primitive.targets.length!==1||doc.meshes[node.mesh].extras?.targetNames?.[0]!=='CowlBrush')){
+          throw Error('Unexpected garment morph');
+        }
+        const delta=target?accessor(target.POSITION):null,bent=target?accessor(target.NORMAL):null;
         const color=accessor(attrs.COLOR_0),norm=color instanceof Uint16Array?1/65535:color instanceof Uint8Array?1/255:1;
         const joints=accessor(attrs.JOINTS_0),weights=accessor(attrs.WEIGHTS_0);
         const indices=accessor(primitive.indices),base=g.n;
@@ -77,8 +101,20 @@ export function dress(g,offset){
             G+=code(h*(N[j+2]*a-N[j]*q));
             B+=code(h*(N[j]*v-N[j+1]*a));
           }
-          g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,R,G,B,ao,
-            UV[i*2],UV[i*2+1],w?-secondary-offset:0,w);
+          if(delta){
+            // The two scarf pieces are single-bound. Their free influence
+            // pair stores XY. Integral dye bits hold normal deltas and Z;
+            // the fractional part still stores the complete material and AO.
+            if(w||primary!==2||delta.length!==P.length||bent.length!==P.length||
+                Math.abs(delta[j+2])>.001)throw Error('Cowl brush does not fit vertex format');
+            const pack=n=>Math.round(n*511)+512;
+            g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,
+              R+pack(bent[j]),G+pack(bent[j+1]),B+pack(bent[j+2]),
+              .5*ao+pack(delta[j+2]*1000),UV[i*2],UV[i*2+1],1+delta[j],delta[j+1]);
+          }else{
+            g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,R,G,B,ao,
+              UV[i*2],UV[i*2+1],w?-secondary-offset:0,w);
+          }
         }
         for(const i of indices)g.i.push(i+base);
       }

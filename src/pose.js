@@ -1,5 +1,7 @@
 import {V, rot, frame, axis, loc, child, PI, TAU, sin, cos, min, max, abs, sqrt, clamp, smooth, lerp, wrap, damp} from './math.js';
 
+import {brushWeight,cowlPull} from './cowl.js';
+
 // Visual clock only. Never write to actor physics or affect deterministic combat.
 const memory = new WeakMap();
 const down=V(0,-1,0), up=V(0,1,0);
@@ -412,8 +414,25 @@ export function pose(a,t,dt,lobby=0,baseYaw=0){
   free.y+=.105*release;free.z+=.079*release;free.x-=.038*release;
   free.lerp(left.clone().add(V(.206-.096*sin(az),-.283,-.287-.117*reach)),power);
   free.z+=.176*hit+.09*s.air;free.x+=s.air*.155;
-  chain(out,7,left,free,V((hero?.31:.66)-.31*drive+(film?.elbowEase||0)*.31-.21*release,
-    -.61-.23*drive-(film?.elbowEase||0)*.51,-1),.315,.306);
+  const freePole=V((hero?.31:.66)-.31*drive+(film?.elbowEase||0)*.31-.21*release,
+    -.61-.23*drive-(film?.elbowEase||0)*.51,-1);
+  const brush=film?brushWeight(a.cinematicTime):0;
+  if(brush>0){
+    // Track one small frontal warp in the stole. The thumb is offset from
+    // the wrist and rotates with our forearm as the shoulder falls.
+    const pull=cowlPull(a.cinematicTime);
+    const fold=point(out[2],.11772-.0018*pull,.36388-.00415*pull,.09792+.00033*pull);
+    const goal=free.clone(),stage=[];
+    for(let j=0;j<7;j++){
+      chain(stage,7,left,goal,freePole.clone(),.315,.306);
+      const tip=point(stage[9],-.029,-.037,.044);
+      const offset=fold.clone().sub(tip);
+      if(offset.lengthSq()<.00000004)break;
+      goal.addScaledVector(offset,.64);
+    }
+    free.lerp(goal,brush);
+  }
+  chain(out,7,left,free,freePole,.315,.306);
   const rest=V(-.625+.115*release,-.843+.055*walk+.058*release,.198-.56*stride-.55*evade-.079*release).normalize();
   // Interpolate over the unit sphere; linear blends can pass through zero
   // as an overhead pose is released, producing a single-frame flip.

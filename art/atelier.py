@@ -244,7 +244,11 @@ def chest(a,y,th=0):
     wave+=.0068*sin(a*7+y*8)*pulse(y-.183,.089)
     wave+=.0047*sin(a*10.8-10*y)*pulse(y-.306,.12)*side
     wave*=smooth(.065,.128,y)*smooth(.419,.375,y)
-    return radial(a,r+wave+th,d+wave+th,y,.004*sin(y*8),.006*front*pulse(y-.27,.119))
+    # Tuck this shoulder into the bias seam. At ~130 mm from the centre
+    # the raised shoulder otherwise pokes through the diagonal cowl hollow.
+    dart=.0082*pulse(x-.132,.037)*pulse(y-.399,.022)*smooth(.09,.39,cos(a))
+    return radial(a,r+wave+th-dart,d+wave+th-.74*dart,y,
+                  .004*sin(y*8),.006*front*pulse(y-.27,.119))
 def lapel(side,t,across=0,th=.003):
     x=side*(.088*(1-t)-.124*t+.023*sin(t*pi))+across
     y=.421-.304*t+across*.56*side
@@ -372,6 +376,33 @@ def sleeve(s):
                 return vec(-.012+cos(a)*.0047*sin(v*pi),y+sin(a)*.0047*sin(v*pi),.046+.006*i+.004*cos(v*pi))
             patch('06 • Rivet',bare,'rivet',7,5,stud,True)
 
+def cowl_brush(obj):
+    """A normal-bearing shape key: one diagonal pull on the rolled scarf.
+
+    Use cloth-space falloff so the stitching and lining follow the same fold
+    even on the opposite side of the UV wrap. Never bend the neck or jacket.
+    """
+    if obj.get('joint')!=2 or not obj.name.startswith('04'):return
+    anchor_point=vec(.11792,.36279,.09612)
+    def brush(q):
+        x,y,z=vec(q.x,q.z,-q.y)-anchor_point
+        # The drawn fold follows the warp diagonally towards the knot. A small
+        # return ridge on either side keeps its compression visible in profile.
+        across=x*.68+z*.73
+        along=.73*x-.68*z
+        radius=(across/.033)**2+((y-.27*along)/.031)**2+(along/.046)**2
+        if radius>=3.72:return vec(0,0,0)
+        roll=(y-.27*along)/.031
+        amount=exp(-1.26*radius)*smooth(3.72,2.2,radius)
+        fold=.00167*roll*exp(-1.32*roll*roll)
+        return to_b(vec(-.0018+fold,-.00415,.00033+fold)*amount)
+    delta=[brush(v.co) for v in obj.data.vertices]
+    if max(p.length for p in delta)<.0001:return
+    obj.shape_key_add(name='Basis',from_mix=False)
+    gathered=obj.shape_key_add(name='CowlBrush',from_mix=False)
+    for pt,d in zip(gathered.data,delta):pt.co+=d
+    print('Cowl brush:',obj.name,'peak mm',max(p.length for p in delta)*1000)
+
 def finish(name):
     staged=list(bpy.context.scene.objects)
     bpy.context.view_layer.update()
@@ -411,6 +442,7 @@ def finish(name):
             tint.data[v.index].color=(light,light,light,1.)
             cursor+=1
         me.color_attributes.active_color=tint
+        if name=='1001-Atelier':cowl_brush(obj)
     rig(staged)
     OUTPUT.mkdir(parents=True,exist_ok=True)
     bpy.context.view_layer.objects.active=staged[0]
@@ -418,7 +450,8 @@ def finish(name):
         export_yup=True,export_normals=True,export_texcoords=True,export_tangents=name=='1001-Plume',export_materials='EXPORT',
         export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_extras=True,
         export_cameras=False,export_lights=False,export_animations=False,export_attributes=False,
-        export_skins=True,export_all_influences=False,export_influence_nb=4)
+        export_skins=True,export_all_influences=False,export_influence_nb=4,
+        export_morph=True,export_morph_normal=True,export_morph_tangent=False)
 def shirt():
     clear();coat();scarf()
     for s in (-1,1):sleeve(s)

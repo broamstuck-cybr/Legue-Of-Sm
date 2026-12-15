@@ -625,6 +625,13 @@ const VERTEX=`
   vec4 comb=vec4(0.0);
   if(id>0){
     mat4 joint=skin.mat[id];
+    if(norm.w==16.0&&uv.z>0.5){
+      vec4 morph=(floor(color)-vec4(512.0))/511.0;
+      vec3 shift=vec3(uv.z-1.0,uv.w,morph.w*0.001);
+      world=world+shift*u.splash.x;
+      normal=normal+morph.xyz*u.splash.x;
+      dye=fract(color)*vec4(1.0,1.0,1.0,2.0);
+    }
     world=(joint*vec4(world,1.0)).xyz;
     if(norm.w==19.0){
       vec4 localHair=vec4(floor(color.rgb)/255.5-vec3(1.0),0.0);

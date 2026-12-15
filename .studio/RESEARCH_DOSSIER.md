@@ -17,6 +17,7 @@
 
 ## Verified sourcing, legal boundaries
 
+- [Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#sparse-accessors), ``3.6.2.3 and 3.7.2.2: use a zero-initialized sparse displacement field for a local garment brush. Our loader accepts the exported subset, not arbitrary external glTF.
 - [Three.js MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE), [TSL wiki](https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language), [WebGPU spec](https://gpuweb.github.io/gpuweb/). Current game uses Three.js math and original paired GLSL/WGSL. TSL optional parity prototype, not shipped.
 - [akasaki1211/sdf_shadow_threshold_map](https://github.com/akasaki1211/sdf_shadow_threshold_map) · [MIT license](https://github.com/akasaki1211/sdf_shadow_threshold_map/blob/main/LICENSE). Tool links interpolation between authored shape masks; dependencies maintain their own notices. Use our own mask shapes; no compiled redistributable/tool or example assets imported.
 - [Teeinn0730/AnimeToonShader](https://github.com/Teeinn0730/AnimeToonShader) · [MIT license](https://github.com/Teeinn0730/AnimeToonShader/blob/main/LICENSE). Shader code study only, with pinned revision and required notice if adapted. No bundled models, gradient textures or sample assets.

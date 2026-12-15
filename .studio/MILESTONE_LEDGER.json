@@ -70,8 +70,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Actual 162 High + 34 Ultra sampled frames compared to ecabdf84 at the same timestamps, lens, exposure and root positions. Independent gait inspection passed; 60 Hz peak mid-step hip acceleration 8.66 m/s², stop knee 14.44, sole remains at 3 mm.",
-      "next": "Verify actual authored thumb brush and cowl response, then independent pupil reading, key-angle lighting and gesture/armor clarity."
+      "evidence": "Blender CowlBrush shape on two real skinned garments. Held thumb clearance 1.50–1.64 mm over 10 frames at 60 Hz; palm >13 mm. A second dart pass closes the 1.72 mm shoulder protrusion, leaving 5.75 mm minimum separation over 216 diagnostic rays.",
+      "next": "Improve the relaxed fingers and armor, strengthen lid closure, and make pupil aim independent of the aperture. Verify same-key sculpted lighting."
     },
     {
       "id": "intro-lobby-world",
@@ -103,6 +103,16 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-02-cowl",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Hand-to-cloth clearance and brush response only. Separate eye and fingertip anatomy work remains.",
+      "packageSha256": "9eb3e4cefa32cb5d98579f8844cc3f0b590d70aecbb23694e93c46669e2b1f00",
+      "tests": 36,
+      "evidence": "Blender CowlBrush shape on two real skinned garments. Held thumb clearance 1.50–1.64 mm over 10 frames at 60 Hz; palm >13 mm. A second dart pass closes the 1.72 mm shoulder protrusion, leaving 5.75 mm minimum separation over 216 diagnostic rays.",
+      "next": "Improve the relaxed fingers and armor, strengthen lid closure, and make pupil aim independent of the aperture. Verify same-key sculpted lighting."
+    },
     {
       "id": "1001-01-support",
       "date": "2026-12-15",

@@ -41,6 +41,21 @@ indices, normalized weights, one armature and the corresponding inverse bind mat
   self-intersection or visual quality. Inspect the shoulder at the launcher apex, the left
   sleeve during the scarf adjustment, and both feet at contact in real renders as well.
 
+### Cowl brush
+
+The two woven pieces on the left shoulder have one original glTF shape key,
+`CowlBrush`. Sparse position and normal deltas follow the same physical pull.
+The rest of the garment and Scarlet Ronin are unaffected. At runtime the two
+pieces have a single skin joint. Their unused second influence pair and the
+integer part of the tint store the shape without adding another vertex buffer.
+The same displacement participates in reflection, depth, shadow and beauty.
+
+`node tools/check-skin.cjs` also runs a bounded hand-contact check. It measures
+actual glove vertices against the live dyed folds and tests the bodice margin
+with a grid through the shoulder. This is a clearance test, not a general cloth
+collision solver. Recheck the 4.48–4.64 s turn in the independent 1001 study
+whenever changing the upper coat, palm, individual fingertips or wrist.
+
 ### Hair and silk
 
 The plume exports MikkTSpace tangents. The importer reconstructs the bitangent
