@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "product": "Legue Of Sm",
+  "chapter": "Hắc Môn",
+  "snapshotLocalDate": "2026-12-15",
+  "statusVocabulary": ["QUEUED", "BUILDING", "CRITIQUE", "CLEARED", "REWORK"],
+  "overall": "REWORK",
+  "minimumAxisScore": 90,
+  "policy": "Missing evidence cannot clear an axis. No commercial-parity or 60 FPS claim until independently verified. Work in stages while compute is available; no claim of infinite runtime.",
+  "baseline": {
+    "codeHead": "ad74b51",
+    "visualCheckpoint": "068b990",
+    "priorWaterCheckpoint": "19761ae",
+    "packageSha256": "ecabdf84d49c2c9140fd46bd6f6b9770e275eb2e857f0c6bddfec3610ecf0646",
+    "priorCharacterStudy": "ed60122",
+    "unitTestsPassedAtVisualBaseline": 35,
+    "landscapeRuntimeSeconds": 20.4,
+    "deterministicCaptureFrames": 612,
+    "fixedCaptureIsHardwareBenchmark": false
+  },
+  "telemetry": {
+    "realFrameLoop": {
+      "adapter": "Intel",
+      "renderer": "WebGL 2",
+      "preset": "Auto",
+      "viewport": [1280, 720],
+      "lobbyMeanFps": 49.73,
+      "battleMeanFps": 54.78,
+      "p95FrameMsApproximate": 33,
+      "p99FrameMs": null,
+      "drawsPerFrame": null,
+      "gpuMemoryMiB": null,
+      "balancedResult": null,
+      "targetFps": 60,
+      "targetFrameMs": 16.67,
+      "throughputCleared": false
+    },
+    "staticRendererSmoke": {
+      "source": "evidence/local/review-gfLaIy/report.json",
+      "browser": "148.0.7778.179",
+      "webgl2High": {"format": "RGBA16F", "depth": "DEPTH_COMPONENT24", "compare": "GEQUAL", "clear": 0, "peakLinear": 3.98828125, "samplesAboveOne": 3570, "drawCounter": 26},
+      "webgpuUltra": {"format": "RGBA16F", "depth": "depth32float", "compare": "greater-equal", "clear": 0, "drawCounter": 34, "internalResolution": [1728, 972]},
+      "presentationBound": "Canvas readback, not physical display or performance."
+    }
+  },
+  "latestScores": {
+    "silhouetteProportions": 76,
+    "microSurfaceFiligree": 70,
+    "lightingReflections": 76,
+    "combatVfx": 68,
+    "uiCraft": null,
+    "fpsStability": 50
+  },
+  "workstreams": [
+    {
+      "id": "governance",
+      "phase": 0,
+      "status": "CLEARED",
+      "evidence": "The five living documents are versioned. Vision and controls adopt the shipped title, landscape opening, and conflict-free bindings.",
+      "next": "Keep milestone evidence distinct from measured gameplay performance and artistic approval."
+    },
+    {
+      "id": "research-materials",
+      "phase": 1,
+      "status": "BUILDING",
+      "evidence": "Primary/official reference observations and verified source writeup. Existing paired shaders/material worker/bakes, no new shader import.",
+      "next": "Baked facial SDF + original packed controls and POM duel A/B on bust and dry stone within benchmark budget."
+    },
+    {
+      "id": "hero-1001",
+      "phase": 2,
+      "status": "BUILDING",
+      "evidence": "Weighted model, art references, older real ed60122 character study; current fixed hero proof and original gait test. Refinements in scratch / live branch not yet promoted.",
+      "next": "Validate C2 contact/hip/settle, visible thumb-scarf touch and independent pupil reading. Keep approved character identity. Test 30/60/120/240Hz."
+    },
+    {
+      "id": "intro-lobby-world",
+      "phase": 3,
+      "status": "CRITIQUE",
+      "evidence": "Default 20.4s landscape with 612 rendered frames and actual in-world rain/architecture, 19761ae waterfall work and 068b990 framing. Not an explorable open horizon or dynamic weather/time-of-day.",
+      "next": "Basin wet/dry separation, brighter roughness read without losing mood, valley layers A/B and verified complete-current cinematic package."
+    },
+    {
+      "id": "combat-audio-ui",
+      "phase": 4,
+      "status": "CRITIQUE",
+      "evidence": "Playable three waves, split layouts, gestures/audio and combat effects. Static slash sample still obscures hand; no fresh complete ultimate/readability audit.",
+      "next": "Surgical trail/bloom tune, record R timing/camera return and ensure visible UI at narrow/wide. Do not add claimed live controls before tests."
+    },
+    {
+      "id": "visual-performance",
+      "phase": 5,
+      "status": "REWORK",
+      "evidence": "All six axes not qualified, real Auto baseline below 60; Android/desktop standalone/multi-GPU not proven.",
+      "next": "Run six-angle matrix with true RAF Auto and Balanced; isolate mirror/shadow/CPU submission costs, compare with held baselines."
+    },
+    {
+      "id": "new-content-expansion",
+      "phase": 6,
+      "status": "QUEUED",
+      "evidence": null,
+      "next": "Maintain best-version polish cycles; no new roster, biome or native export claims until visual/performance gates and design scope permit."
+    }
+  ],
+  "latestRisks": [
+    "Wet highlights and CPU/GPU frame budget under evaluation; adding a pass without paired cost and visual proof risks regressions.",
+    "User's exact default is a slow landscape film, not the separate 1001 actor study.",
+    "Only approved licenses and original work; benchmark references, sample game assets, Mixamo and unclear code never copied into this project.",
+    "Compute duration cannot be promised; all verified milestones and unresolved gates should survive a restart."
+  ]
+}

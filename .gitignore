@@ -5,5 +5,10 @@ evidence/local/
 *.log
 *.tmp
 .env*
-.studio/
+.studio/*
+!.studio/RESEARCH_DOSSIER.md
+!.studio/VISION_AND_BIBLE.md
+!.studio/TECH_ARCHITECTURE.md
+!.studio/MILESTONE_LEDGER.json
+!.studio/VISUAL_CRITIC_LOG.md
 tools/probe.cjs

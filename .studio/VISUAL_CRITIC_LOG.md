@@ -1,0 +1,33 @@
+# Legue Of Sm — Visual critic log
+
+## 2026-12-15 / initial overnight intake — REWORK
+
+Baseline visual 068b990, active checkpoint ad74b51 (documentation/RAF harness). Actually inspected packaged canvas proofs at evidence/local/review-gfLaIy/{portrait,basin,depth,narrow,slash}.png; paired manifest SHA-256 ecabdf84d49c2c9140fd46bd6f6b9770e275eb2e857f0c6bddfec3610ecf0646 matches frozen ad74b51 package. Audit supplied baseline 35 tests, 612 frames sampled by the authored 20.4 s landscape clock. 1001 v2 MP4 is from earlier ed60122 and is a separate character study, not landscape proof and not real-time performance. Capture mode ≠ gameplay RAF.
+
+| Axis | 0–100 | Actual finding | Next falsifier |
+|---|---:|---|---|
+| Silhouette & proportions | 76 | 1001's tied hair/scarf and layered shoulder read; sharp little hair edges and near shoulder crowd face/neckline, sampled head lighting can feel molded. Still doesn't approve side, back or motion. | Five fixed key-angle tests plus side and front 3/4 + rear. Inspect eye clarity and wardrobe separation at live pace, test grounded foot contact. Change one variable at a time. |
+| Micro-surface & filigree | 70 | Basin has tangible chipped lip, water rings and seams but lip looks planar/too uniform at grazing angle; floor glare displaces grain detail. Torso seams read inconsistently. | Same-lens height/normal/roughness A/B; gritty dry high points, damp edge and pooled low points. Keep true silhouette/relief and isolate reflection. |
+| Lighting & reflections | 76 | Valley layers, bridge/bell hierarchy and waterfall continuity read from available still; green/grey values bunch beyond ledge, stark near-black mirror edges and some bright spots flatten material. | Same FOV/exposure wet/shaft toggles, matched basin and valley; stabilize highlight source and fog separation without bloom as camouflage. Record actual RGBA16F and fallback separately. |
+| Combat feel & VFX | 68 | Slash shape reads and follows sword angle, but luminous cyan masks hands/torso at impact. One pose photo doesn't prove cue timing, response or R. | Frame strips from anticipation/contact/recovery and special R sequence. Tune smaller bright core and bounded shake while preserving feedback; show wet-floor trail reflection without fake light leaks. |
+| UI craft | Unscored | Narrow still actually shows environment, not visible HUD readiness. No fresh all-six matched evidence. | Capture 1280×720 and 375×667 with readable Vietnamese UI, contrast, action hints, actual modal focus/keyboard/touch and no overlap. Unscored vetoes. |
+| 60 FPS stability | 50 | Real Intel Auto/WebGL2 1280×720 normal loop: 49.73 FPS lobby, 54.78 battle, p95 ≈33 ms. Failed 60/16.67 ms target; Balanced and multi-device not measured here. | Two repeatable same-machine tests, time pass budgets and hitches. Score floor(min(100, 100*lower FPS/60, 100*16.67/worst p95)). Fixed captures don't qualify. |
+
+These are provisional critical scores attached to the observed package, not universal game ratings. Any axis below 90 or missing evidence = rework. Never promote a missing shot, browser compatibility, frame metric or capture to a pass.
+
+### More evidence and limits
+
+- Browser 148.0.7778.179: WebGL2 High Intel ANGLE Vulkan, 1280×720 internal and output, RGBA16F/depth24 GEQUAL/clear 0; linear frame peak 3.98828125 and 3,570 samples >1. Native Ultra canvas fixture Intel Gen12LP, 1728×972 internal→1280×720 output, RGBA16F/depth32float greater-equal/clear 0. 26 High/34 Ultra draw-counter samples are not true frame-loop budgets. Native present on physical display, dynamic UHD and other devices need separate proof. A fallback smoke reported Cinema; no HDR display output claim.
+- Motion scout found hard hip-height clamp at ~1.054 s. Initial scratch gait variant showed hip 55.4→25.6 and stop knee 79.9→19.7 m/s²; high-rate scratch experiment at 240 Hz showed hip 251→29.1 and settle knee 186→22.3 m/s², not same protocol or integrated. Gate at 30/60/120/240 Hz: hip ≤30.5, mid-gait right knee ≤55, stop knee ≤25 m/s², preserve sole contact and footfall/audio time marks .415/.915/1.385/1.872/2.282 s. Thumb-to-scarf ~9 cm miss belongs to next main 1001 pass and should remain visual/positional gate, not a fixed claim.
+- Audio: isolated 20.4 s world-first graph measured -34.7 LUFS/-19.9 dBTP; two memory cues, browser silence pre-gesture, mute gain 0 and isolated tail after skip. Do not attribute those exact measurements to final full-video mix until verified.
+
+### Required next evidence matrix
+
+1. Lobby hero macro and body frame (eyes, cloth, contact), front 3/4 and rear companion.
+2. Wide valley (near-mid-far layers, bridge, crest, water landing).
+3. Grazing floor (fixed exposure and lens, dry/satin/puddle, reflection and shafts A/B).
+4. Mid-combo and three poses (windup, exact hit, settle), motion not inference from one still.
+5. Actual R ultimate cinematic, exact timings/help and recovery/input return.
+6. Wide + mobile-size **HUD visible** including settings and paused focus. No physical mobile claims without device testing.
+
+Archive shot/frame time, camera, package SHA, browser/backend, quality/effective features, viewport and output sizes, proof fidelity and hashes. Recheck all six plus actual frame loop before release milestone review. Rework highest-risk art flaw and missing performance stability first; no speculative new zones/hero roster in place of creative polish.
