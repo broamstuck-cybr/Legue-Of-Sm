@@ -358,6 +358,7 @@ export function outfit(g,kind,offset){
   const joint=i=>g.bone=offset+i;
   const tailored=hero&&wardrobeSets.has('Atelier');
   const travelling=hero&&wardrobeSets.has('Travel');
+  const braced=hero&&wardrobeSets.has('Bracers');
   joint(1);if(travelling)sheath(g,false);else belts(g,red||monster);
   joint(2);if(!tailored)torso(g,red||monster);
   if(monster){
@@ -373,9 +374,9 @@ export function outfit(g,kind,offset){
   if(monster)beast(g,kind==='oni');else{coiffure(g,red);joint(17);plume(g,red)}
   for(const s of [-1,1]){
     const j=s<0?4:7;
-    joint(j);upperArm(g,s,red,monster,tailored);
+    joint(j);if(!braced)upperArm(g,s,red,monster,tailored);
     joint(j+1);if(!tailored)forearm(g,s,red,monster);
-    joint(j+2);hand(g,s,red,monster);
+    joint(j+2);if(!braced)hand(g,s,red,monster);
     if(!travelling)for(let part=0;part<3;part++){joint(j+6+part);legs(g,s,red,monster,part)}
   }
   joint(16);blade(g,red,monster);

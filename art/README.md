@@ -13,6 +13,8 @@ blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
   --python "$PWD/art/atelier.py" -- --bake
 blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
   --python "$PWD/art/travel.py" -- --bake
+blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
+  --python "$PWD/art/bracers.py" -- --bake
 node tools/check-skin.cjs
 npm run build
 ```
@@ -46,6 +48,13 @@ plus steady lantern spill. It is not a path-traced lighting solution; it does no
 resolve moving characters or local reflections. The worker maps the result into
 the unused normal/roughness data of the atmospheric layer. Shadows, sloped sunlight,
 surface roughness, sky, depth-of-field and planar reflection remain live in both backends.
+
+The distant cliff pass has a second receiver: `node tools/bake-gorge.cjs` projects
+the shelf, tower, tree and bridge geometry twice, towards fixed sunlight and straight
+up. The material worker unpacks these two height fields into a spare texture-array
+layer; pixels compare them against world height for direct shade and skylight shelter.
+Run both lighting bakes after moving any static mountain structures. They do not
+replace hero/contact shadowing or reflection cameras.
 
 The 128 × 128 mineral skin uses cropped interiors from the CC0 *Rock Tile Floor*
 by Charlotte Baglioni at Poly Haven. Original and working-copy hashes, licence and
