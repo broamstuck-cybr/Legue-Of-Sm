@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "Native GL pause, victory and defeat backgrounds were identical before and after a hold and an explicit fresh presentation. One additional submission on demand, zero while stable. Tested resized, reconfigured and restored targets. 75 High and 7 coarse-pointer raw scene hashes exact vs 7b6091a2, 1,523 steps / 106 HP / 2 R / bddf275d. Six composed frames differed by 1/255 on the vitals strip. Separate native WebGPU smoke, no retained-surface claim on Ultra.",
-      "next": "Measure the remaining 66.6 ms interval near the first Oni arrival. Protect startup and active time rather than transferring work to the next input."
+      "evidence": "75 High and 7 each at 375×667 Balanced and Smooth raw image hashes matched 33f25a56. Same cameras, gameplay and two earned R; 1,523 steps / 106 HP / bddf275d. Small composed-only raster changes. 82 tests, WebGL 2 and WebGPU spot checks.",
+      "next": "Recover the 213 ms startup proxy regression without changing the worker’s color or detail data, delaying first encounters or dropping material or character quality."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,64 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-05-first-encounters",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Less waiting at first combat contact, not a higher steady rate: p95 is unchanged and the first stored callback was 213 ms later on median. No art change or axis promotion.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Prepare the static opponent meshes during 1024 atlas loading. Keep GPU uploads lazy and compact atlas behaviour intact.",
+      "packageSha256": "3beb336840d7c440eef64361473084cce30b19973f9b8f2db0af7e05567c1c4e",
+      "tests": 82,
+      "ordinaryRuns": 3,
+      "control": "33f25a56",
+      "timing": {
+        "route": "1280×720 Balanced WebGL 2, three launches per variant",
+        "medianOfMaxMs": {
+          "opening": [
+            133.3,
+            50.1
+          ],
+          "reinforcements": [
+            300,
+            33.5
+          ],
+          "expectedBoss": [
+            66.6,
+            33.4
+          ]
+        },
+        "firstRecordedRafMedianMs": [
+          5656.3,
+          5869.3
+        ],
+        "steadyLobbyMedianFps": [
+          33.65,
+          32.98
+        ],
+        "steadyBattleMedianFps": [
+          36.57,
+          36.55
+        ],
+        "p95Ms": [
+          33.4,
+          33.4
+        ],
+        "coarseHeapRangeMB": [
+          [
+            167,
+            177
+          ],
+          [
+            177,
+            199
+          ]
+        ],
+        "earlierPackedMeshBytes": 11227464
+      },
+      "next": "Recover the 213 ms startup proxy regression without changing the worker’s color or detail data, delaying first encounters or dropping material or character quality.",
+      "evidence": "75 High and 7 each at 375×667 Balanced and Smooth raw image hashes matched 33f25a56. Same cameras, gameplay and two earned R; 1,523 steps / 106 HP / bddf275d. Small composed-only raster changes. 82 tests, WebGL 2 and WebGPU spot checks."
+    },
     {
       "id": "render-04-stop-panels",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

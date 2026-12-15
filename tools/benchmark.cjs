@@ -102,6 +102,32 @@ function profile(samples,mode){
           panelCallbacks:i-start});
       }
     }
+    // Record what steady-state windows omit. Use existing samples only,
+    // anchored to Warm-up Battle and the J-held replay respectively.
+    // No in-game markers; encounter windows are approximate, not event IDs.
+    const warm=result.frames.slice(lobbyB,battleA);
+    const start=warm.findIndex(t=>t[2]==='battle');
+    const first=[];
+    for(let i=start;i>=0&&i<warm.length&&warm[i][2]==='battle';i++)first.push(warm[i]);
+    const interval=(data,lo,hi)=>{
+      let worst=null,count=0,stallsOver50=0;
+      for(const [t,dt,scene] of data){
+        const offset=t-data[0][0];
+        if(scene!=='battle'||offset<lo||offset>=hi)continue;
+        ++count;
+        if(dt>50)++stallsOver50;
+        if(!worst||dt>worst.dt)worst={dt,offset};
+      }
+      return {windowMs:[lo,hi],count,stallsOver50,
+        maximumMs:worst?+worst.dt.toFixed(2):null,
+        atMs:worst?+worst.offset.toFixed(2):null};
+    };
+    report.encounters={
+      firstRecordedRafMs:+result.frames[0][0].toFixed(2),
+      warmBattleMs:first.length?+(first.at(-1)[0]-first[0][0]).toFixed(2):null,
+      opening:interval(first,0,1200),reinforcements:interval(first,4700,6500),
+      boss:interval(rows,9800,10600)
+    };
     console.log(JSON.stringify(report,null,2));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

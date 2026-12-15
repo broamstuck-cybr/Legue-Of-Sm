@@ -216,3 +216,21 @@ Median per-run rates were 33.35→33.35 lobby, 36.17→36.63 battle. Every p95 s
 Seven pause variants and the legitimate win and loss each retained identical PNGs through a settled interval and one forced fresh presentation. Rotating to 421×729 and back, actual GL context restoration, changing EV/reflections and returning from native Ultra all produced the right new frame. A trusted browser focus change into a local child frame paused a moving character; after resume and natural deceleration there was no continued stick motion. Headless tab changes emitted no trusted visibility events. The additional hidden→visible handler check and pageshow re-presentation signal were explicitly synthetic.
 
 On the packaged game, all 75 High and seven 375×667 raw scene hashes matched the preceding build. Six composed Oni images differed in 51 pixels total by 1/255, limited to the vitals strip. Clock, lens, pose and full duel were unchanged (1,523 steps, 106 HP, two earned casts, bddf275d). The deterministic path renders on demand; it proves that the game did not change, not that the retention path works. That is why the ordinary interactive tests above are separate. All 78 tests, the five reproducible stop witnesses, WebGL and native WebGPU smoke passed. One extra run of the shipped benchmark printed 16.6, 33.4, 33.3, 33.3, 50, 33.3 ms across retry; not included in the three-by-three medians.
+
+### Pay the opponent build before the first hit (3beb3368)
+
+The standard 30-second field used to miss the worst stalls because the first two kits had already appeared during its warm-up. A separate sparse diagnostic recorded 98 ms building the first pair, 237 ms for Scarlet and a new slot, and 36 ms for the Oni; the corresponding GL upload calls each returned in at most 1.2 ms. Submission duration is not GPU completion. With early CPU preparation, all five meshes were ready well before the map transfer in that diagnostic. The actual uploads still happened at first draw.
+
+Fresh 1280×720 Balanced, native Intel headless WebGL 2, 1152×648 main, 518×292 reflection, normal RAF. No capture hooks, traces or readbacks during sampling. Three controls (33f25a56) and three candidates in A·B·B·A·A·B order. The final launch was repeated after a host disconnect left **no** report; the replacement is the sole third B observation. Values in the table are per-run maxima of the existing callback intervals, not input latency.
+
+| Window | A (ms) | B (ms) | Median A → B |
+|---|---|---|---|
+| Initial battle | 133.2 / 150.1 / 133.3 | 50.1 / 66.7 / 50.0 | 133.3 → 50.1 |
+| First reinforcements | 300.0 / 283.3 / 316.6 | 33.4 / 50.0 / 33.5 | 300.0 → 33.5 |
+| Expected boss window | 33.4 / 66.7 / 66.6 | 50.0 / 33.4 / 33.4 | 66.6 → 33.4 |
+
+The boss delta is not universal. The earlier windows are the reason to keep the change. First logged positive-delta RAF since navigation was **slower in all three**: 5673 / 5656 / 5581 vs 5772 / 5891 / 5869 ms. The median +213 ms (+3.77%) is within this pass's 5% ceiling, not free. Coarse JS heap buckets were 167–177 vs 177–199 MB; this is not an attribution or VRAM measurement. Sealed foe arrays account for about 10.7 MiB moved earlier. The 512 atlas path intentionally does not opt in.
+
+Median steady rates were 33.65 → 32.98 lobby and 36.57 → 36.55 battle. Every B lobby reading was below every A reading. All p95 values were still 33.4 ms. The loss→retry boundary stayed 16.6–16.7 ms. This is targeted relief for the first live encounters, not a general FPS improvement.
+
+75 High and 7 each at 375×667 Balanced and Smooth raw image hashes matched 33f25a56. Same cameras, gameplay and two earned R; 1,523 steps / 106 HP / bddf275d. Small composed-only raster changes. 82 tests, WebGL 2 and WebGPU spot checks. Nine High composed images had 4–75 differing pixels on a status or skill edge. One Smooth image differed at ten pixels in a one-pixel-wide control edge. All seven Balanced touch composites matched. Review was scoped to first-encounter playability. It does not clear a strict no-startup-regression criterion; the extra startup cost is the next task.

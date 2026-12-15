@@ -11,6 +11,13 @@ const waves = [
   [['ronin', 4.6, .18], ['fiend', -5.2, .88], ['fiend', 6.6, -.88]],
   [['oni', 4.9, -.16], ['fiend', -6.8, .78]]
 ];
+// Static geometry is keyed by model and the same bone-palette slot used
+// by _spawn. Keep the authored order, including repeats across waves.
+export function* opponentSlots() {
+  for (const wave of waves)
+    for (const [index, [kind]] of wave.entries())
+      yield [kind, index + 1];
+}
 const foes = {
   // lock telegraph facing, lunge in a straight line, then expose an opening
   fiend: { hp: 92, speed: 2.56, size: 1, wind: .59, rest: 1.12, damage: 11, reach: 1.84 },

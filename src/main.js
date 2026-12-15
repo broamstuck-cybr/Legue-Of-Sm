@@ -3,6 +3,7 @@ import {Renderer,makeMaps,presets} from './render.js';
 import {Sanctuary} from './world.js';
 import {Fighters} from './character.js';
 import {Combat,artTiming} from './combat.js';
+import {primeOpponents} from './prime.js';
 import {Effects,impactProfile} from './effects.js';
 import {Soundtrack} from './audio.js';
 import {Camera,entrance,YAW,focusPortrait} from './camera.js';
@@ -50,7 +51,8 @@ class Game {
     const maps=makeMaps(size);
     this.world=new Sanctuary();this.figures=new Fighters();
     loader.textContent='Đang khắc vân đá…';
-    const r=this.renderer=new Renderer(host,await maps,p);
+    const materialMaps=size===1024?await primeOpponents(maps,this.figures):await maps;
+    const r=this.renderer=new Renderer(host,materialMaps,p);
     r.onStatus=message=>{if(message)this.ui.toast(message)};
     loader.textContent='Đang thắp đèn…';
     await r.init();
