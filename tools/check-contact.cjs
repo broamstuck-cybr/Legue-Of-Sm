@@ -76,8 +76,63 @@ function sealedDigit(name,points,triangles) {
   assert.equal(welded.size-edges.size+triangles.length/3,2,'split shell: '+name);
 }
 
-function contactGate(collection,model,points,V,Triangle) {
-  const groups={jacket:[],cowl:[],thumb:[],palm:[],fingers:[],hide:[]};
+// The camera can look into the upper sleeve through the open shoulder layers.
+// Check the exported, posed surface, not just the seam in Blender's bind pose.
+function shoulderFitting(model,points,groups,V,Ray){
+  const faces=(indices,local=false)=>{
+    const ids=new Set(indices),result=[],key=local?'p':'world';
+    for(let j=0;j<model.i.length;j+=3){
+      if(ids.has(model.i[j]))result.push(model.i.slice(j,j+3).map(i=>points[i][key]));
+    }
+    return result;
+  };
+  const sleeve=faces(groups.sleeve);
+  const wing=faces(groups.wing),facing=faces(groups.facing);
+  const ray=new Ray(),hit=V(),ab=V();
+  // Cast down the axis of the old open ring. A cap that stops at the wrist
+  // must not be able to satisfy the check for a closed shoulder.
+  ray.set(V(-.164,1.65,-.007),V(0,-1,0));
+  assert.ok(faces(groups.sleeve,true).some(([a,b,c])=>
+    ray.intersectTriangle(a,b,c,false,hit)&&hit.y>1.607),'open right sleeve');
+
+  // Match vertices on the two sides of the rolled tape by their shared UV.
+  const grid=new Map();
+  for(const id of groups.tape){
+    const u=model.v[id*16+12],v=model.v[id*16+13];
+    if(!grid.has(u))grid.set(u,new Map());
+    const line=grid.get(u);
+    if(!line.has(v))line.set(v,{point:V(),sides:[]});
+    line.get(v).sides.push(points[id].world);
+  }
+  const strips=[...grid.values()].map(line=>[...line.entries()].sort((a,b)=>a[0]-b[0]).map(e=>e[1]));
+  assert.ok(strips.length>=3&&strips.every(s=>s.length>=6&&s.every(p=>p.sides.length===2)),'missing tape underside');
+  function crossings(strip,triangles){
+    const result=[];let arc=0;
+    for(let k=1;k<strip.length;k++){
+      const a=strip[k-1].point,d=ab.subVectors(strip[k].point,a),length=d.length();
+      ray.set(a,d.normalize());
+      for(const [x,y,z] of triangles){
+        if(!ray.intersectTriangle(x,y,z,false,hit))continue;
+        const t=a.distanceTo(hit);
+        if(t<=length+1e-8&&!result.some(n=>Math.abs(n-(arc+t))<1e-6))result.push(arc+t);
+      }
+      arc+=length;
+    }
+    return result;
+  }
+  return function check(label){
+    for(const line of strips){
+      for(const {point,sides:[a,b]} of line)point.copy(a).lerp(b,.5);
+      const top=crossings(line,facing),end=crossings(line,sleeve);
+      assert.ok(top.length===1&&top[0]<.005,label+': detached cloth facing');
+      assert.ok(end.length===1&&end[0]>.08,label+': unseated sleeve band');
+      assert.equal(crossings(line,wing).length,0,label+': band pierced second layer');
+    }
+  };
+}
+
+function contactGate(collection,model,points,V,Triangle,Ray) {
+  const groups={jacket:[],cowl:[],thumb:[],palm:[],fingers:[],hide:[],sleeve:[],tape:[],facing:[],wing:[]};
   let start=0,index=0,sealed=0;
   // Read only node names and ranges to group the exact live vertices.
   for(const encoded of Object.values(collection)){
@@ -87,6 +142,10 @@ function contactGate(collection,model,points,V,Triangle) {
       if(node.mesh===undefined)continue;
       const firstIndex=index;
       let part;
+      if(node.name.includes('Gathered upper sleeve')&&node.extras.joint===4)part='sleeve';
+      if(node.extras.dye==='collar_tape')part='tape';
+      if(node.extras.dye==='collar_suede')part='facing';
+      if(node.extras.dye==='lamella_mid')part='wing';
       if(node.name.includes('Crossed silk bodice'))part='jacket';
       if(node.name.includes('Dyed rain scarf'))part='cowl';
       if(node.name.includes('Relaxed hand')){
@@ -183,6 +242,8 @@ function contactGate(collection,model,points,V,Triangle) {
     return {minimum:Math.sqrt(minimum),signed};
   };
   return {
+    shoulderPoints:[...groups.sleeve,...groups.facing,...groups.wing,...groups.tape].map(i=>points[i]),
+    shoulder:shoulderFitting(model,points,groups,V,Ray),
     sample(t){
       if(t<4.2||t>5.03)return;
       refit(tree);

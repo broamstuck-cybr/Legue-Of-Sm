@@ -15,6 +15,9 @@ import atelier as studio
 from atelier import TAU, cos, sin, pi, lerp, pulse, smooth, profile, radial, vec, patch, line, curve
 
 studio.swatches.update({
+    'collar_suede': (18, (.054, .055, .058)),
+    'collar_tape':  (18, (.036, .032, .031)),
+    'pressed_edge': (18, (.097, .082, .066)),
     'lamella':      (17, (.036, .056, .071)),
     'lamella_mid':  (17, (.034, .048, .061)),
     'lamella_low':  (17, (.031, .043, .053)),
@@ -78,6 +81,61 @@ def brooch(label, joint, panel, u, v, small):
           surface(small*.62, .00551, .68), True, flip=True)
 
 
+def saddle(panel, joint):
+    """A worn inner facing and one turned fabric loop on the right shoulder."""
+    # Use the same grid as the crest at its return, preserving the narrow
+    # line of metal above the facing. Keep the inner layer on the same joint
+    # so it cannot peel away from the rim when the arm rises.
+    def inner(u,v,d):
+        return panel(u,v)+normal_of(panel,u,v)*d
+
+    def facing(s,t):
+        u=(16+11*s+.65*(2*t-1)**6*(1-2*s)**3)/28
+        v=(3+7*t+.52*(2*s-1)**6*(1-2*t)**3)/12
+        pillow=.0012*sin(pi*s)*sin(pi*t)
+        return inner(u,v,.00524+pillow)
+
+    patch('26 • Half lining',joint,'collar_suede',11,7,facing,
+          thick=.00290,uvscale=(.68,.39))
+
+    def selvedge(t):
+        face=facing(t,1)
+        return face+normal_of(facing,t,1)*.00062
+
+    line('26 • Turned inner seam',joint,'pressed_edge',selvedge,
+         lambda t:.00114+.00018*sin(pi*t),17,5,.77)
+    # The loop comes off the back return, rolls forward and disappears
+    # into the sleeve, rather than bridging to a free-floating ornament.
+    def bridge(u,v):
+        a=u*2-1
+        start=inner(.738+.035*a,.752-.051*a,.00560)
+        bend=vec(-.094+.014*a,.092+.002*a,-.105-.003*a)
+        fold=vec(-.028+.011*a,.034+.002*a,-.062-.007*a)
+        end=vec(-.007+.007*a,-.017,-.008-.007*a)
+        w=1-v
+        p=start*(w**3)+bend*(3*w*w*v)+fold*(3*w*v*v)+end*(v**3)
+        p.y+=sin(pi*v)*(.0027*(1-a*a)-.0011*sin(a*3+v)+.0031*pulse(v-.24,.1))
+        return p
+
+    def sewn(obj,width,rows,start=0.,end=1.):
+        # Author once on the quad grid. Solidify carries the same weight to
+        # its matching underside and we apply it equally to the narrow hems.
+        weights=obj.data.attributes.new(name='sleeve_follow',type='FLOAT',domain='POINT')
+        for i,w in enumerate(weights.data):
+            t=lerp(start,end,(i//width)/rows)
+            w.value=.265*smooth(.020,.49,t)
+
+    band=patch('26 • Folded suspension tape',joint,'collar_tape',4,12,bridge,
+          thick=.0025,flip=True,uvscale=(.24,.86))
+    sewn(band,5,12)
+    for side in (.083,.917):
+        def hem(t):
+            v=lerp(.02,.754,t)
+            return bridge(side,v)+normal_of(bridge,side,v,True)*.00044
+        edge=line('26 • Pressed edge',joint,'pressed_edge',hem,.00093,11,4,.63)
+        sewn(edge,4,11,.02,.754)
+
+
 def pauldrons():
     for i, (joint, height, reach, peak, depth) in enumerate([
         (28, .032, 1., .83, 1.),
@@ -138,6 +196,8 @@ def pauldrons():
         def pin(a,r):
             return p+x*(.0045*r*cos(TAU*a))+y*(.00425*r*sin(TAU*a))+n*(.0024-.0016*r*r)
         patch(label+' • Rear pin',joint,'copper_wash',10,3,pin,True,flip=True)
+        if i==0:
+            saddle(shield, joint)
 
 
 def gloves(s):

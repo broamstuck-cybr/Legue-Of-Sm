@@ -124,8 +124,13 @@ def rig(staged):
     bpy.ops.object.mode_set(mode='OBJECT')
     for obj in staged:
         j=obj['joint'];groups={}
+        # Cloth bands can ease into the sleeve as the clavicle rotates.
+        follow=obj.data.attributes.get('sleeve_follow')
+        if follow and j!=28:raise ValueError('Expected upper shoulder facing')
         for v in obj.data.vertices:
             q=v.co;k,w=influences(obj,(q.x,q.z,-q.y))
+            if follow:
+                k,w=4,follow.data[v.index].value
             primary=j
             if j==17 and obj.name.startswith("14"):
                 # A two-joint window travels down each lock. No vertex ever
@@ -182,14 +187,23 @@ def patch(name,joint,dye,nu,nv,fn,wrap=False,sub=0,thick=0,flip=False,uvscale=(1
         # to a pole: this keeps the shading tangent well defined. Seal their
         # boundary loops with a shared fan, wound against the adjoining ring.
         if not wrap or closed_v: raise ValueError('Expected two contour loops')
-        for row in (0,nv):
+        # The upper sleeve closes under its lining at the shoulder only.
+        # Leave the wrist open for the undersleeve, and use the existing
+        # seam vertices so both sides keep the same exported skin weights.
+        shoulder = sealed == 'shoulder'
+        for row in ((nv,) if shoulder else (0,nv)):
             start=row*w
             centre=sum(verts[start:start+w],vec(0,0,0))/w
+            if shoulder:centre.z+=.0052
             pole=len(verts); verts.append(centre)
             for i in range(w):
                 a=start+i; b=start+(i+1)%w
                 faces.append((b,a,pole) if bool(row)==flip else (a,b,pole))
                 for index in faces[-1]:
+                    if shoulder:
+                        q=verts[index]-centre
+                        uv.append((.50*uvscale[0]+2.4*q.x,1-uvscale[1]+2.4*q.y))
+                        continue
                     theta=(index-start)*TAU/w
                     radius=.0 if index==pole else .001
                     uv.append((.5*uvscale[0]+radius*cos(theta),
@@ -362,7 +376,7 @@ def sleeve(s):
         return radial(a,rx+pull+delta,rz+pull+delta,y+.006*sin(a*3+t)*cap,
                       -s*(.019*cap+.007*sin(t*4)),-.003+.007*sin(t*3.83))
     patch('05 • Gathered upper sleeve',k,'ink' if s>0 else 'velvet',28,28,lambda u,v:p(u*TAU,v),
-          True,uvscale=(1.12,.89))
+          True,uvscale=(1.12,.89),sealed='shoulder' if s<0 else False)
     for i in range(2):
         def cuff(u,v):
             a=TAU*u

@@ -3,7 +3,7 @@
 // of frames, and a *continuous boot* through each phase of the straight cut.
 const assert=require('node:assert/strict');
 
-module.exports=function checkStride(points,{Combat,V,pose,heroPalette,smooth,YAW}){
+module.exports=function checkStride(points,{Combat,V,pose,heroPalette,smooth,YAW},sampleDuel){
   assert.ok(points.length>100,'missing authored boot soles');
   const dt=1/60,tmp=V();
   const holds=[[1,12,0],[13,26,1],[28,43,0],[44,58,1]];
@@ -24,6 +24,7 @@ module.exports=function checkStride(points,{Combat,V,pose,heroPalette,smooth,YAW
       c.step(dt,{x:left&&f<39?-1:0,attack:duel||f<37});
       const d=c.time-start;t+=d;
       const palette=heroPalette(pose(h,t,d,0,YAW),h,t,d);
+      if(duel&&sampleDuel)sampleDuel(f,h,palette);
       const loaded=[false,false];
       let minY=Infinity;
       for(let j=0;j<points.length;j++){

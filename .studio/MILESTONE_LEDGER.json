@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "492 paired native High fixed-step samples incl. a diagnostic front angle, 131 additional Ultra views, no drift in hitstop. 75 High shot states and a full 1,523-tick victory (106 HP, two earned ultimates), 375 touch, 320 opposite-facing cast and 52-tick Ultra prefix. Heel roll, limb placement and pose-driven optics can differ; combat does not. Short stress hip folds compress; no visible gap in the 21-frame detail check.",
-      "next": "Retain abrupt-steering cases for stress checks. Review the complete hero after larger scene changes, without treating the basic chain as a universal foot lock."
+      "evidence": "77 body/gesture and 52 live-match views per build on both High and Ultra. On High, all 77 + 251 captured matrix palettes remained identical. Both full matches repeated 34 commands, 1,523 steps, 106 HP and two earned ultimates; a separate 766-step right-facing branch repeated the first cast. The 375px input check also passed. Reference, previous, and revised portraits checked side by side.",
+      "next": "The old opening no longer shows sky through the seam, but the silhouette remains rounder and the hair clumps heavier than the concept. Keep the individual folds legible from the moving camera; avoid extra black trim and untested silhouette changes."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,62 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-shoulder-fitting",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "One fitted shoulder connection, not a change to the established silhouette or the broader grading thresholds.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Close the visible right sleeve opening and fit the folded cloth support to the existing raised shoulder. No change to the established outer outline.",
+      "packageSha256": "c1576d5f03742ccc119cff30257bd8b14fc296e2f6b9d0e994764019300028a0",
+      "control": "3c7159c7d46c81393d3bb9e7feaa1ae68d94cacc40fc9b4ef657b669e0a36b58",
+      "tests": 99,
+      "packageBytes": [
+        8149109,
+        8225353
+      ],
+      "timing": {
+        "profile": "A/B/B/A two runs per build, Balanced 1280×720. Native Intel WebGL 2 on headless Chromium; no physical display measurement.",
+        "lobbyFPS": [
+          33.4,
+          33.34
+        ],
+        "battleFPS": [
+          36.54,
+          36.65
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          49.95,
+          41.75
+        ],
+        "approxReinforcementMaxMs": {
+          "before": [
+            33.4,
+            33.4
+          ],
+          "after": [
+            50,
+            50.1
+          ]
+        }
+      },
+      "geometry": {
+        "extraVertices": 579,
+        "extraTriangles": 1010,
+        "weightedVertices": 23957,
+        "drawDelta": 0
+      },
+      "evidence": "77 body/gesture and 52 live-match views per build on both High and Ultra. On High, all 77 + 251 captured matrix palettes remained identical. Both full matches repeated 34 commands, 1,523 steps, 106 HP and two earned ultimates; a separate 766-step right-facing branch repeated the first cast. The 375px input check also passed. Reference, previous, and revised portraits checked side by side.",
+      "next": "The old opening no longer shows sky through the seam, but the silhouette remains rounder and the hair clumps heavier than the concept. Keep the individual folds legible from the moving camera; avoid extra black trim and untested silhouette changes."
+    },
     {
       "id": "world-09-anchored-sedges",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

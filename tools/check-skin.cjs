@@ -46,11 +46,9 @@ const samples=Array.from(edges.values()),temp=V();
 let largest=0,smallest=Infinity,outliers=0,total=0,frames=0,maxAt,minAt;
 const shoePoints=points.filter(p=>[12,15,18,19].includes(p.s)&&p.p.y<.004);
 let minSole=Infinity,maxSole=-Infinity;
-const contact=require('./check-contact.cjs').contactGate(JSON.parse(readAtelier()),model,points,V,entry.exports.Triangle);
-function measure(actor,t,scene=0){
-  const mats=heroPalette(pose(actor,t,1/60,scene,-.125),actor,t,1/60);
-  const pull=cowlPull(actor.cinematicTime);
-  for(const point of points){
+const contact=require('./check-contact.cjs').contactGate(JSON.parse(readAtelier()),model,points,V,entry.exports.Triangle,entry.exports.Ray);
+function deform(vertices,mats,pull){
+  for(const point of vertices){
     const {p,s,other,w,world,delta}=point;
     if(!mats[s]||(w&&!mats[other]))throw Error('Missing driven clothed joint');
     world.copy(p);
@@ -58,7 +56,17 @@ function measure(actor,t,scene=0){
     world.applyMatrix4(mats[s]);
     if(w)world.lerp(temp.copy(p).applyMatrix4(mats[other]),w);
   }
+}
+function measure(actor,t,scene=0){
+  const mats=heroPalette(pose(actor,t,1/60,scene,-.125),actor,t,1/60);
+  const pull=cowlPull(actor.cinematicTime);
+  deform(points,mats,pull);
   if(scene===1)contact.sample(t);
+  // The strap creases hardest during the quick W turn. Also inspect the
+  // close gesture, first neutral frame and the whole earned-skill motion.
+  if((scene===1&&(t===0||Math.abs(t-4.56)<.09))||actor.move==='w'||actor.move==='r'){
+    contact.shoulder((actor.move||'entrance')+':'+t);
+  }
   if(wardrobeSets.has('Travel')&&scene===1){
     let floor=Infinity;
     for(const p of shoePoints)floor=Math.min(floor,p.world.y);
@@ -95,4 +103,17 @@ console.log(JSON.stringify({sets:[...wardrobeSets],vertices:points.length,triang
 assert.ok(brushed>1000&&peakPull>.003&&peakPull<.006,'expected short gathered fabric motion');
 if(wardrobeSets.has('Travel'))assert.ok(minSole>.001&&maxSole<.005,'support sole not held at the stone');
 assert.ok(smallest>.45&&largest<1.55&&outliers/total<.0001,'unacceptable cloth stress');
-if(wardrobeSets.has('Travel'))console.log(JSON.stringify({strike:require('./check-stride.cjs')(shoePoints,entry.exports)}));
+if(wardrobeSets.has('Travel')){
+  // Evaluate the same skinned band in a real match, including airborne W,
+  // direction changes, hit holds, and the two earned R activations.
+  const seen={w:0,airborne:0,r:0};
+  const strike=require('./check-stride.cjs')(shoePoints,entry.exports,(frame,hero,mats)=>{
+    if(hero.move!=='w'&&hero.move!=='r')return;
+    seen[hero.move]++;
+    if(hero.move==='w'&&hero.y>.005)seen.airborne++;
+    deform(contact.shoulderPoints,mats,0);
+    contact.shoulder('duel:'+hero.move+':'+frame);
+  });
+  console.log(JSON.stringify({strike,shoulderFrames:seen}));
+  assert.ok(seen.airborne>0&&seen.r>100,'missing airborne or earned skill poses');
+}
