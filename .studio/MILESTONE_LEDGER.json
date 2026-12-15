@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "75 High and 7 each at 375×667 Balanced and Smooth raw image hashes matched 33f25a56. Same cameras, gameplay and two earned R; 1,523 steps / 106 HP / bddf275d. Small composed-only raster changes. 82 tests, WebGL 2 and WebGPU spot checks.",
-      "next": "Recover the 213 ms startup proxy regression without changing the worker’s color or detail data, delaying first encounters or dropping material or character quality."
+      "evidence": "All 84 SHA-256 pairs on actual worker albedo and detail levels matched. 75 High + 7 Balanced + 7 Smooth raw and metadata pairs match 3beb3368. Full 1,523-step run, 106 HP, two earned R, bddf275d. Some High HUD-only raster differences. No 60 FPS, whole-heap saving or first-paint assertion.",
+      "next": "Measure actual Smooth and Auto on the same machine, then inspect whether lighting through cutout tree clusters improves the six views without sacrificing clarity or cadence."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,86 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-06-cold-atlas",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Scores held: startup latency relief alone does not raise 95th-percentile stability or change the art.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Reduce offline generation latency without reducing texture density or changing the previously approved pre-entry schedule.",
+      "packageSha256": "c33ec1f43d23aec3429b67ee80c46c638cb55cedf3ed56f651a5b86954f2fb5e",
+      "tests": 86,
+      "control": "3beb3368",
+      "ordinaryRuns": 3,
+      "timing": {
+        "route": "Balanced, 1280×720 WebGL 2, three fresh launches per variant. First positive stored RAF since navigation is a start proxy, not first visible paint.",
+        "medianProxyMs": [
+          5884.9,
+          5167.7
+        ],
+        "deltaMs": -717.2,
+        "percent": -12.19,
+        "vsBeforePrime": -488.6,
+        "open": [
+          50.1,
+          50.1
+        ],
+        "reinforcements": [
+          33.4,
+          33.4
+        ],
+        "boss": [
+          50,
+          49.9
+        ],
+        "lobby": [
+          33.19,
+          33.07
+        ],
+        "battle": [
+          36.66,
+          36.77
+        ],
+        "p95": [
+          33.4,
+          33.4,
+          33.4,
+          33.4
+        ],
+        "coarseHeapRangeMB": [
+          [
+            157,
+            188
+          ],
+          [
+            167,
+            212
+          ]
+        ]
+      },
+      "workArraysDeltaBytes": {
+        "512": -784264,
+        "1024": -7604104
+      },
+      "payloadProof": {
+        "pairs": 84,
+        "layers": 7,
+        "tiers": [
+          "Balanced 1024",
+          "Smooth 512"
+        ],
+        "profiles": [
+          "native",
+          "without OffscreenCanvas and DecompressionStream"
+        ],
+        "regularBytesPerSide": [
+          78293656,
+          19573400
+        ]
+      },
+      "evidence": "All 84 SHA-256 pairs on actual worker albedo and detail levels matched. 75 High + 7 Balanced + 7 Smooth raw and metadata pairs match 3beb3368. Full 1,523-step run, 106 HP, two earned R, bddf275d. Some High HUD-only raster differences. No 60 FPS, whole-heap saving or first-paint assertion.",
+      "next": "Measure actual Smooth and Auto on the same machine, then inspect whether lighting through cutout tree clusters improves the six views without sacrificing clarity or cadence."
+    },
     {
       "id": "render-05-first-encounters",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

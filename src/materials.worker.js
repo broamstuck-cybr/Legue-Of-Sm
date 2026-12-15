@@ -1,48 +1,10 @@
+import {h2,periodic,scanlines,weaveChart,down} from './atlas-kernels.js';
 import {inlay} from './stone.js';
 import {bakeFaceField} from './face-field.js';
 /* Seven reusable layer pairs. Dry stone combines procedural erosion with CC0 mineral relief.
    Layer 0 stone, 1 lichen cliff, 2 patinated iron, 3 woven armour, 4 atmosphere.
    Albedo.a = porosity/puddle. Detail.rg = tangent normal, b = roughness, a = weathering. */
-function brocade(x, y) {
-  const project = (u, v) => {
-    // Contoured diamonds with an almost-vertical grain; these are woven runs,
-    // not perfectly straight stripes, nor a crest printed on the costume.
-    const h=Math.abs(v);
-    const bent=u-.17*(v*v-.13);
-    const a=Math.abs(bent+.13*v);
-    const diamond=a*.99+h*.83;
-    const outer=Math.max(0,1-Math.abs(diamond-.385)*22.5);
-    const inner=Math.max(0,1-Math.abs(diamond-.303)*19);
-    const point=Math.max(0,1-(Math.abs(u+.013)*4.6+Math.abs(v+.046)*5.8));
-    const tie=Math.max(0,1-Math.abs(v-1.16*bent+.014)*14)
-      *Math.max(0,1-Math.max(0,h-.17)*6)
-      *Math.max(0,1-Math.max(0,a-.13)*5);
-    // Loose dark stitch separating each half of the outer border.
-    const slit=Math.max(0,1-(Math.abs(bent-.035)*18+h*2.35));
-    return Math.max(outer*(.82-.31*slit),inner*.49,point*.49,tie*.45);
-  };
-  const fract=n=>n-Math.floor(n);
-  const u=x*4;
-  const v=y*4;
-  const main=project(fract(u)-.5,fract(v)-.5);
-  const offset=project(fract(u+.5)-.5,fract(v+.5)-.5);
-  const grain=.93+.07*Math.cos((u+v)*69.11503837897544); // 44 cycles per tile along warp
-  const face=Math.max(main,offset*.82);
-  return .024+face*(.72+.17*face)*grain;
-}
-
 const sat=x=>Math.max(0,Math.min(x,1)), byte=x=>Math.round(255*sat(x));
-function h2(x,y,s=0){
-  let n=Math.imul(x,0x159a55e5)^Math.imul(y,0x1f123bb5)^s;
-  n=Math.imul(n^n>>>15,0x7feb352d);n=Math.imul(n^n>>>13,0x846ca68b);
-  return ((n^n>>>16)>>>0)/4294967296;
-}
-function periodic(x,y,n,s){
-  let ix=Math.floor(x*n),iy=Math.floor(y*n);
-  const u=x*n-ix,v=y*n-iy,tx=u*u*(3-2*u),ty=v*v*(3-2*v),m=n-1;
-  const a=h2(ix&m,iy&m,s),b=h2((ix+1)&m,iy&m,s),c=h2(ix&m,(iy+1)&m,s),d=h2((ix+1)&m,(iy+1)&m,s);
-  return (a+(b-a)*tx)*(1-ty)+(c+(d-c)*tx)*ty;
-}
 function fissure(x,y,n){
   x*=n;y*=n;let X=Math.floor(x),Y=Math.floor(y),a=9,b=9;
   for(let j=Y-1;j<=Y+1;j++) for(let i=X-1;i<=X+1;i++){
@@ -50,14 +12,6 @@ function fissure(x,y,n){
     const r=dx*dx+dy*dy;if(r<a){b=a;a=r}else if(r<b)b=r;
   }
   return Math.sqrt(b)-Math.sqrt(a);
-}
-function down(a,size,layers) {
-  const side=size/2,b=new Uint8Array(side*side*layers*4);
-  for(let y=0;y<side*layers;y++)for(let x=0;x<side;x++){
-    const k=(y*side+x)*4,j=(2*y*size+2*x)*4,q=j+size*4;
-    for(let c=0;c<4;c++)b[k+c]=(a[j+c]+a[j+4+c]+a[q+c]+a[q+4+c]+2)>>2;
-  }
-  return b;
 }
 function canopy(N,leaf,seed){
   const canvas=new OffscreenCanvas(N,N),ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -130,14 +84,25 @@ async function gorgeLight(N,detail){
 }
 async function prepare(N){
   if(!Number.isInteger(N)||N<1||N>2048||(N&(N-1))!==0)throw new RangeError('Material resolution must be a power of two ≤ 2048.');
-  const area=N*N,layers=7,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
+  const area=N*N,layers=7,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*4);
+  const {brocade,crossing}=weaveChart(N);
+  const field4=scanlines(N,4,721),
+    field8=scanlines(N,8,1539),
+    field16=scanlines(N,16,43),
+    field32=scanlines(N,32,17),
+    field64=scanlines(N,64,117),
+    field128=scanlines(N,128,231),
+    field256=scanlines(N,256,331),
+    score=scanlines(N,32,161);
   const put=(layer,i,r,g,b,wet,h,rough,age)=>{
     const k=layer*area+i,p=k*4;albedo[p]=byte(r);albedo[p+1]=byte(g);albedo[p+2]=byte(b);albedo[p+3]=byte(wet);
-    height[k]=h;detail[p+2]=byte(rough);detail[p+3]=byte(age);
+    if(layer===4)detail[p]=detail[p+1]=128; // Flat until the light map replaces it.
+    else height[k]=h;
+    detail[p+2]=byte(rough);detail[p+3]=byte(age);
   };
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const idx=j*N+i,x=i/N,y=j/N;
-    const a=periodic(x,y,4,721),b=periodic(x,y,8,1539),c=periodic(x,y,16,43),d=periodic(x,y,32,17),e=periodic(x,y,64,117),f=periodic(x,y,128,231),g=periodic(x,y,256,331),grain=h2(i,j,421);
+    const a=field4(i,y),b=field8(i,y),c=field16(i,y),d=field32(i,y),e=field64(i,y),f=field128(i,y),g=field256(i,y),grain=h2(i,j,421);
     const fb=a*.36+b*.25+c*.18+d*.11+e*.065+f*.035,grainy=(f-.5)*.16+(g-.5)*.12+(grain-.5)*.15;
     const crack=fissure(x+.047*c+.015*d+.006*e+.002*f,y+.046*d+.017*e+.003*f,8);
     const pit=sat((.18-grain)*9)*sat((.3-d)*9),line=sat((.015-crack)*110)*sat((.76-fb)*8),edge=sat((.048-crack)*29);
@@ -150,18 +115,28 @@ async function prepare(N){
     const rock=.5+.44*d+.13*e+grainy*.85-.5*edge-.2*pit;
     put(1,idx,rock*(.88-.24*moss),rock*(.92+.14*moss),rock*(.95-.42*moss),moss,fb*.92+Math.abs(d-.5)*.38+Math.abs(c-.5)*.85+e*.105+grainy*.45-edge*.16,.83+grainy-.18*patina,moss);
     const oxide=sat((.45*fb+.12*b+.08*e+.18*d+.1*f+.07*grain-.525)*9);
-    const scratches=sat((periodic(x,y*16,32,161)-.85)*7)*sat((.42-c)*6);
+    const scratches=sat((score(i,y*16)-.85)*7)*sat((.42-c)*6);
     const steel=.69+.31*c+grainy*.61-.18*pit+.14*scratches;
     put(2,idx,steel+oxide*.03,steel*(1-oxide*.43),steel*(1-oxide*.65),oxide,grainy*.14+oxide*.068+scratches*.031-pit*.09,.28+.42*oxide+.1*f-.18*scratches,oxide);
-    const weave=Math.sin(6.2831853*128*x)*Math.sin(6.2831853*128*y);
+    const weave=crossing[i]*crossing[j];
     const silk=.85+.09*weave+grainy*.68+.2*(d-.5);
-    put(3,idx,silk,silk*.99,silk*.97,brocade(x,y),weave*.008+grainy*.086+d*.03,.59+.18*b+weave*.04,patina);
+    put(3,idx,silk,silk*.99,silk*.97,brocade(i,j),weave*.008+grainy*.086+d*.03,.59+.18*b+weave*.04,patina);
     put(4,idx,fb,a*.15+b*.28+c*.27+d*.16+e*.1+f*.04,c*.24+d*.27+e*.24+f*.15+grain*.1,grain,0,c,veins);
   }
-  for(let layer=0;layer<5;layer++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){
-    const m=N-1,o=layer*area,k=(o+j*N+i)*4,scale=[2.9,2.3,2.35,2,0][layer]*(N/512);
-    const dx=(height[o+j*N+((i-1)&m)]-height[o+j*N+((i+1)&m)])*scale,dy=(height[o+((j-1)&m)*N+i]-height[o+((j+1)&m)*N+i])*scale;
-    const s=.5/Math.sqrt(1+dx*dx+dy*dy);detail[k]=byte(.5+dx*s);detail[k+1]=byte(.5+dy*s);
+  const slopes=[2.9,2.3,2.35,2],m=N-1;
+  for(let layer=0;layer<4;layer++){
+    const o=layer*area,scale=slopes[layer]*(N/512);
+    for(let j=0;j<N;j++){
+      const row=o+j*N,above=o+((j-1)&m)*N,below=o+((j+1)&m)*N;
+      for(let i=0;i<N;i++){
+        const k=(row+i)*4;
+        const dx=(height[row+((i-1)&m)]-height[row+((i+1)&m)])*scale;
+        const dy=(height[above+i]-height[below+i])*scale;
+        const s=.5/Math.sqrt(1+dx*dx+dy*dy);
+        detail[k]=byte(.5+dx*s);
+        detail[k+1]=byte(.5+dy*s);
+      }
+    }
   }
   for(const [layer,leaf,seed] of [[5,true,991],[6,false,11398]]){
     if(typeof OffscreenCanvas!=='undefined')albedo.set(canopy(N,leaf,seed),layer*area*4);
