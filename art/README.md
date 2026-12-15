@@ -56,6 +56,22 @@ with a grid through the shoulder. This is a clearance test, not a general cloth
 collision solver. Recheck the 4.48–4.64 s turn in the independent 1001 study
 whenever changing the upper coat, palm, individual fingertips or wrist.
 
+### Glove tips and the upper shoulder plate
+
+The four relaxed fingers turn independently away from the palm. Their pads,
+creases and nail beds are a continuous surface. The cap at either end uses an
+oriented triangle fan, including on the thumb. In the exported GLB the nail
+material and UV seams split vertex indices; `tools/check-contact.cjs` welds
+*exactly identical* rest-space coordinates, then checks edge use, winding and
+Euler characteristic on all ten distal shells. It also rechecks the thumb brush
+and clearance of the other pads. This says nothing about whole-body collisions.
+
+Only the outer face of the `lamella` swatch on joint 28 gets the two hairline
+inlays, a small echo of the two loose scarf ends. The importer computes outward
+orientation in the joint bind frame. The shader resolves the grooves from panel
+UV, varies the finish inside, and fades them as their projected width shrinks.
+No extra mesh, texture, light or pass is needed for the inlay itself.
+
 ### Hair and silk
 
 The plume exports MikkTSpace tangents. The importer reconstructs the bitangent

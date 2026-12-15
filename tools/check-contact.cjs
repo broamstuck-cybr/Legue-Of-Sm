@@ -48,15 +48,44 @@ function seamCoverage(groups,points,indices){
   assert.ok(margin>.002,'bodice pierces scarf or seam clearance is too small: '+margin);
   return margin;
 }
+// Blender splits positions along material/UV seams in glTF. Weld exact
+// positions first; a nail decal, missing pole or flipped closing face should
+// not pass just because its silhouette is subpixel in an arena shot.
+function sealedDigit(name,points,triangles) {
+  const welded=new Map(),edges=new Map();
+  function id(index){
+    const key=points[index].p.toArray().join(',');
+    if(!welded.has(key))welded.set(key,welded.size);
+    return welded.get(key);
+  }
+  for(let i=0;i<triangles.length;i+=3){
+    const tip=[id(triangles[i]),id(triangles[i+1]),id(triangles[i+2])];
+    assert.equal(new Set(tip).size,3,'collapsed tip: '+name);
+    for(let j=0;j<3;j++){
+      const a=tip[j],b=tip[(j+1)%3],key=a<b?a+':'+b:b+':'+a;
+      const edge=edges.get(key)||{uses:0,winding:0};
+      edge.uses++;
+      edge.winding+=a<b?1:-1;
+      edges.set(key,edge);
+    }
+  }
+  for(const {uses,winding} of edges.values()){
+    assert.equal(uses,2,'open or doubled edge: '+name);
+    assert.equal(winding,0,'inverted seam: '+name);
+  }
+  assert.equal(welded.size-edges.size+triangles.length/3,2,'split shell: '+name);
+}
+
 function contactGate(collection,model,points,V,Triangle) {
   const groups={jacket:[],cowl:[],thumb:[],palm:[],fingers:[],hide:[]};
-  let start=0;
+  let start=0,index=0,sealed=0;
   // Read only node names and ranges to group the exact live vertices.
   for(const encoded of Object.values(collection)){
     const bin=Buffer.from(encoded,'base64');
     const d=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
     for(const node of d.nodes){
       if(node.mesh===undefined)continue;
+      const firstIndex=index;
       let part;
       if(node.name.includes('Crossed silk bodice'))part='jacket';
       if(node.name.includes('Dyed rain scarf'))part='cowl';
@@ -70,10 +99,17 @@ function contactGate(collection,model,points,V,Triangle) {
         const n=d.accessors[prim.attributes.POSITION].count;
         if(part)for(let j=start;j<start+n;j++)groups[part].push(j);
         start+=n;
+        index+=d.accessors[prim.indices].count;
+      }
+      if(node.name.includes('Bare tip')){
+        sealedDigit(node.name,points,model.i.slice(firstIndex,index));
+        sealed++;
       }
     }
   }
   assert.equal(start,points.length);
+  assert.equal(index,model.i.length);
+  assert.equal(sealed,10);
   for(const [k,v] of Object.entries(groups))assert.ok(v.length,'no '+k+' vertices');
   const seamMargin=seamCoverage(groups,points,model.i);
   const cowl=new Set(groups.cowl),faces=[];
@@ -157,7 +193,7 @@ function contactGate(collection,model,points,V,Triangle) {
     report(){
       const min=(group,key='minimum',set=samples)=>Math.min(...set.map(s=>s[group][key]));
       const hold=samples.filter(s=>s.t>=4.48&&s.t<=4.64);
-      const summary={seamMargin,samples:samples.length,triangles:faces.length,hold:hold.length,
+      const summary={sealed,seamMargin,samples:samples.length,triangles:faces.length,hold:hold.length,
         closestThumb:min('thumb'),widestHeldThumb:Math.max(...hold.map(s=>s.thumb.minimum)),
         closestPalm:min('palm'),closestFingers:min('fingers'),closestHide:min('hide'),
         inwardDistance:Math.min(...['thumb','palm','fingers','hide'].map(k=>min(k,'signed')))};

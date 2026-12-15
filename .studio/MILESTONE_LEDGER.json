@@ -70,8 +70,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Blender CowlBrush shape on two real skinned garments. Held thumb clearance 1.50–1.64 mm over 10 frames at 60 Hz; palm >13 mm. A second dart pass closes the 1.72 mm shoulder protrusion, leaving 5.75 mm minimum separation over 216 diagnostic rays.",
-      "next": "Improve the relaxed fingers and armor, strengthen lid closure, and make pupil aim independent of the aperture. Verify same-key sculpted lighting."
+      "evidence": "Ten sealed fingertip shells. Four integrated nail beds and one direction-masked twin inlay. Six close views on each backend and 44 package frames, 38 of them with exact prior pose/lens matches. No added draw for the ornament.",
+      "next": "Fix the thin disappearing lash, keep the iris mobile while the sclera stays fixed, and compare lit and shadowed cheek planes under the same lens."
     },
     {
       "id": "intro-lobby-world",
@@ -103,6 +103,16 @@
     }
   ],
   "candidates": [
+    {
+      "id": "1001-03-details",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Relaxed hand anatomy, fingertip caps and one restrained upper-plate inlay. Not a face, performance or overall art gate.",
+      "packageSha256": "b144914558594cb22ca97a290d5fcda3e23835237529d4bd4329abd48b5a3dc4",
+      "tests": 36,
+      "evidence": "Ten sealed fingertip shells. Four integrated nail beds and one direction-masked twin inlay. Six close views on each backend and 44 package frames, 38 of them with exact prior pose/lens matches. No added draw for the ornament.",
+      "next": "Fix the thin disappearing lash, keep the iris mobile while the sclera stays fixed, and compare lit and shadowed cheek planes under the same lens."
+    },
     {
       "id": "1001-02-cowl",
       "date": "2026-12-15",

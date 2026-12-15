@@ -160,7 +160,7 @@ def material(name):
     shader.inputs['Metallic'].default_value=.82 if kind in (5,17) else 0
     return m
 
-def patch(name,joint,dye,nu,nv,fn,wrap=False,sub=0,thick=0,flip=False,uvscale=(1,1),closed_v=False):
+def patch(name,joint,dye,nu,nv,fn,wrap=False,sub=0,thick=0,flip=False,uvscale=(1,1),closed_v=False,sealed=False):
     # Parametric panels, not a tube primitive: the cross-grain, hem, weave UV and plate
     # thickness survive as edit-friendly quad strips before the final crease pass.
     verts=[];faces=[];uv=[]
@@ -177,6 +177,23 @@ def patch(name,joint,dye,nu,nv,fn,wrap=False,sub=0,thick=0,flip=False,uvscale=(1
             st=[(i/nu,j/nv),((i+1)/nu,j/nv),((i+1)/nu,(j+1)/nv),(i/nu,(j+1)/nv)]
             if flip:st=st[:1]+st[:0:-1]
             uv.extend([(x*uvscale[0],1-y*uvscale[1]) for x,y in st])
+    if sealed:
+        # Tiny knuckle and fingertip contours are deliberately not collapsed
+        # to a pole: this keeps the shading tangent well defined. Seal their
+        # boundary loops with a shared fan, wound against the adjoining ring.
+        if not wrap or closed_v: raise ValueError('Expected two contour loops')
+        for row in (0,nv):
+            start=row*w
+            centre=sum(verts[start:start+w],vec(0,0,0))/w
+            pole=len(verts); verts.append(centre)
+            for i in range(w):
+                a=start+i; b=start+(i+1)%w
+                faces.append((b,a,pole) if bool(row)==flip else (a,b,pole))
+                for index in faces[-1]:
+                    theta=(index-start)*TAU/w
+                    radius=.0 if index==pole else .001
+                    uv.append((.5*uvscale[0]+radius*cos(theta),
+                               1-(row/nv)*uvscale[1]+radius*sin(theta)))
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
     uv_layer=mesh.uv_layers.new(name='woven_uv')
     uv_layer.data.foreach_set('uv',[v for pair in uv for v in pair])

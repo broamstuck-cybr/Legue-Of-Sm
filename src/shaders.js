@@ -42,6 +42,17 @@ function fun(gpu,ret,name,args,body){
 function shared(gpu){
   return fun(gpu,'float','sat','float x','return clamp(x,0.0,1.0);')
   +fun(gpu,'float','hash','vec2 p',`vec3 q=fract(vec3(p.x,p.y,p.x)*0.1031);q=q+vec3(dot(q,q.yzx+vec3(33.33)));return fract((q.x+q.y)*q.z);`)
+  +fun(gpu,'float','cutStroke','vec2 p, float lo, float hi, float v, float drift, float wide, float bow',`
+    float u=clamp((p.x-lo)/(hi-lo),0.0,1.0);
+    float down=max(0.0,sin(3.14159265*u));
+    float centre=v+drift*u+bow*down;
+    float width=wide*pow(down,0.84)*mix(0.64,1.28,u);
+    return max(abs(p.y-centre)-width,max(lo-p.x,p.x-hi)*1.8);
+  `)
+  +fun(gpu,'float','crestCut','vec2 p',`
+    return min(cutStroke(p,0.123,0.414,0.433,0.073,0.0275,0.041),
+               cutStroke(p,0.168,0.337,0.377,0.056,0.0123,0.024));
+  `)
   +fun(gpu,'vec3','rayAt','vec2 st',`vec4 p=u.ivp*vec4(st*2.0-vec2(1.0),0.0,1.0);return normalize(p.xyz/p.w-u.eyeT.xyz);`)
   +fun(gpu,'vec3','haze','vec3 dir',`
     float forward=sat(dot(dir,u.sun.xyz));
@@ -265,7 +276,7 @@ const SURFACE=`
   if(kind==7.0){return vec4(mix(tint.rgb*tint.a+vec3(hurt),fogColor,1.0-exp(-dist*0.018)),1.0);}
   float tile=0.0;
   if(kind==1.0||kind==8.0){tile=1.0;}
-  if(kind==2.0||kind==5.0||kind==17.0){tile=2.0;}
+  if(kind==2.0||kind==5.0||kind==17.0||kind==32.0){tile=2.0;}
   if(kind==3.0||kind==11.0||kind==12.0||kind==15.0||kind==16.0||kind==18.0||kind==19.0){tile=3.0;}
   vec2 uv=tex.xy;
   if(kind==8.0){uv=uv*vec2(3.5,0.58);}
@@ -292,7 +303,26 @@ const SURFACE=`
   float wet=0.0;
   float bump=0.52;
   if(kind==16.0){bump=0.19;rough=0.67+data.b*0.25;}
-  if(kind==17.0){bump=0.085;steel=0.52;rough=0.23+data.a*0.24;}
+  if(kind==17.0||kind==32.0){bump=0.085;steel=0.52;rough=0.23+data.a*0.24;}
+  float lineBend=0.0;
+  if(kind==32.0){
+    vec2 panel=uv/vec2(0.78,0.46);
+    // Two small, interrupted silversmith strokes; width is anti-aliased in UV.
+    float fw=max(fwidth(panel.x),fwidth(panel.y));
+    float notchFade=smoothstep(0.5,0.63,tex.z)*(1.0-smoothstep(0.028,0.088,fw));
+    float m=crestCut(panel);
+    float px=max(fw*0.81,0.0025);
+    float core=(1.0-smoothstep(-px,px,m))*notchFade;
+    float groove=(1.0-smoothstep(0.0015-px,0.0175+px,m))*notchFade;
+    float rim=max(0.0,groove-core);
+    float ml=crestCut(panel+vec2(0.0,0.006));
+    float mr=crestCut(panel-vec2(0.0,0.006));
+    lineBend=clamp((ml-mr)*35.0,-0.15,0.15)*rim;
+    paint=mix(paint,vec3(0.026,0.024,0.027),rim*0.43);
+    paint=mix(paint,vec3(0.119,0.101,0.083),core*(0.74+0.1*data.r));
+    rough=clamp(rough+0.091*core+0.062*rim,0.0,1.0);
+    steel=mix(steel,0.68,core*0.86);
+  }
   if(kind==18.0){bump=0.3;rough=0.49+data.a*0.25;}
   if(kind==19.0){bump=0.03;rough=0.56;}
   float contact=1.0;
@@ -343,7 +373,7 @@ const SURFACE=`
   vec3 tangent=normalize(cross(n,vec3(0.001,1.0,0.002)));
   if(abs(n.y)>0.79){tangent=normalize(cross(n,vec3(0.0,0.0,1.0)));}
   vec3 bitangent=cross(tangent,n);
-  n=normalize(n+(tangent*(data.r*2.0-1.0)+bitangent*(data.g*2.0-1.0))*bump);
+  n=normalize(n+(tangent*(data.r*2.0-1.0)+bitangent*(data.g*2.0-1.0))*bump+bitangent*lineBend);
   float nl=sat(dot(n,l));
   float nv=sat(dot(n,v));
   float nh=sat(dot(n,h));

@@ -23,3 +23,7 @@ Baseline code ad74b51 (README and RAF tools), visuals 068b990. Preserve modular,
 ### CowlBrush stream / 1001
 
 Packed glTF 2.0 POSITION and NORMAL sparse morphs deform the folded scarf and rolled lip before skinning. The two panels are spine-only. Their unused secondary influence fields store X delta plus one and Y delta; integer tint lanes encode normal XYZ and Z delta. Fractional values retain actual dye and occlusion. The rendering paths use one existing uniform component for the brush curve. This changes no texture units or draw submissions. `check-skin.cjs` includes 216 shoulder clearance rays and a refitted tree over actual dyed cloth triangles to check the matching finger skin across the gesture.
+
+### Distal shells and one inlay
+
+The shoulder mask uses only material `lamella` on the upper rigid plate. UV.z, a free slot only on that single-bound panel, stores a signed orientation converted to [0,1]. A separate material branch carves two tapered UV lines using distance, derivative-aware thickness, a normal offset and a roughness change on the exterior. The fade does not affect the metal silhouette. The paired signatures are new original artwork, not a copied emblem.

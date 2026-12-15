@@ -204,7 +204,7 @@ def gloves(s):
                   (.001+.0019*i,-.059-L,z+flare*.8+.003)]
             split=[.46,.46,.475,.50][i]
         digit(name+' • Finger '+str(i+1),joint,path,split,
-              (.00909,.0096,.00892,.00768)[i],thumb=False,right=right)
+              (.00909,.0096,.00892,.00768)[i],thumb=False,right=right,anatomy=None if right else i)
     if right:
         thumb=[(.006,.005,.035),(.023,-.006,.047),(.039,-.020,.043),
                (.042,-.040,.031),(.040,-.047,.019)]
@@ -214,11 +214,11 @@ def gloves(s):
     digit(name+' • Opposable thumb',joint,thumb,.49,.01175,thumb=True,right=right)
 
 
-def digit(label,joint,points,split,radius,thumb,right):
+def digit(label,joint,points,split,radius,thumb,right,anatomy=None):
     center=curve(points)
-    def frame(t):
-        p=center(t)
-        tangent=(center(min(1,t+.007))-center(max(0,t-.007))).normalized()
+    def frame(t,path=center):
+        p=path(t)
+        tangent=(path(min(1,t+.007))-path(max(0,t-.007))).normalized()
         A=tangent.cross(vec(0,0,1)).normalized()
         B=A.cross(tangent).normalized()
         return p,A,B
@@ -231,10 +231,79 @@ def digit(label,joint,points,split,radius,thumb,right):
         creases=.00052*pulse(t-.696,.0135)+.00038*pulse(t-.846,.018)
         crest=.00088*pulse(t-.372,.092)*(1-.46*cos(a))-creases*(.61-.36*cos(a))
         return p+A*((width+offset+crest)*sin(a))+B*((width*(.85 if thumb else .92)+offset)*cos(a))
-    # One skin surface and a separately cut hide tube give an actual thickness
-    # where the bare phalanges emerge. The distal caps contract to round tips.
-    patch(label+' • Bare tip',joint,'finger',10,10,
-          lambda u,t:finger(u,lerp(split-.035,1,t)),True,flip=True,uvscale=(.17,.22))
+    # Harden neither clip nor contact in the dressed glove. The new geometry
+    # begins under the existing cuff and only curls once clear of the leather.
+    if anatomy is None:
+        patch(label+' • Bare tip',joint,'finger',10,10,
+              lambda u,t:finger(u,lerp(split-.035,1,t)),True,flip=True,uvscale=(.17,.22),sealed=True)
+    else:
+        curls=(.0013,.0035,.0061,.0095)
+        length=(.0008,.0013,.0023,.0041)
+        splay=(.0011,.00018,-.00118,-.00286)
+        twist=(.046,.018,-.049,-.097)
+        def soft_center(t):
+            draw=smooth(split+.032,.975,t)
+            return center(t)+vec(-curls[anatomy]*draw,
+                                 length[anatomy]*draw,
+                                 splay[anatomy]*draw*smooth(.58,.91,t))
+
+        distal=[(-.002,.64),(.086,.79),(.208,1.),(.352,.91),(.474,.915),(.56,.865),
+                (.628,.805),(.701,.838),(.752,.818),(.815,.713),(.874,.678),(.916,.635),
+                (.950,.557),(.974,.443),(.990,.280),(.997,.141),(1.,.006)]
+        def skin_surface(u,t,offset=0.):
+            # Raised dorsal knuckle and a softer volar pad, not uniform tubes.
+            # The polygonal nail is replaced by a shaped low nail bed below.
+            p,A,B=frame(t,soft_center)
+            w=smooth(split+.019,.71,t)
+            theta=u*TAU+twist[anatomy]*w
+            over=sin(theta)
+            cross=cos(theta)
+            dorsal=(.5-.5*over)**3
+            volar=(.5+.5*over)**3
+            radius_here=radius*lerp(profile(ax,t)[0],profile(distal,t)[0],w)
+            dip=pulse(t-.705,.054)*(.00041+.00017*(anatomy==0))+(1-.13*anatomy)*.00052*pulse(t-.752,.043)
+            crease=(.00031*pulse(t-.627,.0133)+.00043*pulse(t-.686,.012))*(.45+1.1*dorsal)*w
+            bed=pulse(t-.862,.103)*dorsal
+            pad=(.00076-.00009*anatomy)*pulse(t-.848,.088)*volar
+            # Compression over the nail and a slight lateral shelf at the cuticle.
+            x=(radius_here+offset+pad+dip*dorsal*w-crease-.00048*bed*w)
+            z=radius_here*(.92+.052*bed*w)+offset-.00021*crease/.00031
+            return p+A*(x*over)+B*(z*cross)
+        # A single watertight surface routes an actual material region through
+        # the nail footprint. The skin and nail meet at shared vertices, so
+        # there is no intersecting nail decal or visible floating boundary.
+        cols,nail_cols=24,6
+        before,within,after=9,10,4
+        rows=before+within+after
+        start,end=.756+.005*anatomy,.962-.0025*anatomy
+        def exposed(u,v):
+            row=round(v*rows)
+            q=min(1.,max(0.,(row-before)/within))
+            if row<before:
+                p=lerp(split-.035,start,1-(1-row/before)**1.13)
+            elif row<=before+within:
+                p=lerp(start,end,q)
+            else:
+                p=lerp(end,1,(row-before-within)/after)
+            fill=sin(pi*q)
+            span=.015+(.143-.006*anatomy)*fill**.47*(.91+.078*q)
+            half=nail_cols/cols
+            into=min(1.,u/half)
+            if u<=half:
+                a=.74+(into-.5)*span
+                height=.00041*max(0.,sin(pi*into)*fill)**.73*(1-.57*pulse(q-.39,.27))
+            else:
+                a=.74+.5*span+(1-span)*(u-half)/(1-half)
+                height=0.
+            new=skin_surface(a,p,height)
+            return finger(a,p).lerp(new,smooth(split+.021,.66,p))
+        surface=patch(label+' • Bare tip',joint,'finger',cols,rows,exposed,True,
+                      flip=True,uvscale=(.17,.22),sealed=True)
+        surface.data.materials.append(studio.material('nail'))
+        for poly in surface.data.polygons:
+            row,col=divmod(poly.index,cols)
+            if before<=row<before+within and col<nail_cols:
+                poly.material_index=1
     patch(label+' • Split hide',joint,'glove_hide',10,8,
           lambda u,t:finger(u,lerp(0,split+.019*sin(TAU*u+.12),t),.00126),
           True,flip=True,uvscale=(.20,.31))
@@ -246,7 +315,8 @@ def digit(label,joint,points,split,radius,thumb,right):
     def nail(u,v):
         w=.137*sin(pi*v)**.49
         return finger(na+(u-.5)*w,lerp(.752,.944,v),.00096+.00081*sin(pi*u)*sin(pi*v))
-    patch(label+' • Nail',joint,'nail',5,5,nail,flip=True,uvscale=(.14,.10))
+    if anatomy is None:
+        patch(label+' • Nail',joint,'nail',5,5,nail,flip=True,uvscale=(.14,.10))
 
 
 def main():

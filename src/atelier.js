@@ -71,7 +71,10 @@ export function dress(g,offset){
     for(const node of doc.nodes){
       if(node.mesh===undefined)continue;
       if(node.skin!==0)throw Error('Missing skin for '+node.name);
-      const {kind}=node.extras;
+      // Only the upper blackened lamella carries the tiny twin-strand inlay.
+      // Use authored material + bind, not a human-readable mesh sequence.
+      const etch=node.extras.dye==='lamella';
+      const kind=etch?32:node.extras.kind;
       for(const primitive of doc.meshes[node.mesh].primitives){
         const attrs=primitive.attributes;
         const P=accessor(attrs.POSITION),N=accessor(attrs.NORMAL),UV=accessor(attrs.TEXCOORD_0);
@@ -112,8 +115,17 @@ export function dress(g,offset){
               R+pack(bent[j]),G+pack(bent[j+1]),B+pack(bent[j+2]),
               .5*ao+pack(delta[j+2]*1000),UV[i*2],UV[i*2+1],1+delta[j],delta[j+1]);
           }else{
+            // Blender's solidified rim shares a UV on either face. Keep the
+            // incision on the outside using the sign of the radial normal.
+            let channel=w?-secondary-offset:0;
+            if(etch){
+              if(w||primary!==28||node.extras.kind!==17)throw Error('Unexpected crest attachment');
+              const centre=bind.get(primary).elements;
+              const outward=N[j]*(P[j]+centre[12])+N[j+2]*(P[j+2]+centre[14]);
+              channel=clamp(.5+outward*9,0,1);
+            }
             g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,R,G,B,ao,
-              UV[i*2],UV[i*2+1],w?-secondary-offset:0,w);
+              UV[i*2],UV[i*2+1],channel,w);
           }
         }
         for(const i of indices)g.i.push(i+base);
