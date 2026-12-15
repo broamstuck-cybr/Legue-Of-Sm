@@ -133,6 +133,90 @@ function leafLitter(g,r,p,s,angle,wet=false){
   stroke(g,[L,R],.011*s,mul(t,.67),WOOD,3);
 }
 
+// The hollow catches rain on the outer shoulder of the stone. It is not
+// an overflow cut through the higher inner rim: the pool stays well below it.
+// Only one old course is recut. Both ends return to the original unsplit
+// edges rather than leaving a fine T junction on the shadow silhouette.
+function rainLip(g,crown){
+  // Each rim profile has a centre parameter, carved width and drop.
+  // Move the centre off-axis as it passes the rounded outer face.
+  const at=[.72,.786,.701,.621,.534,.544,.58];
+  const scale=[0,.056,.059,.064,.039,.018,0];
+  const fall=[0,.012,.035,.034,.017,.004,0];
+  const cut=[-1,-.78,-.55,-.36,-.165,0,.137,.29,.52,.75,1];
+  const last=cut.length-1;
+  const rails=crown.map((row,i)=>cut.map(q=>{
+    const u=at[i]+q*(q>0?1-at[i]:at[i]);
+    const p=between(row[30],row[31],u);
+    const d=abs(q)*(q>0?1.23:.82);
+    const wet=1-clamp((d-.108)/.343);
+    const depth=wet*(.70+.30*max(0,1-5*d));
+    const ledge=max(0,1-abs(d-.51)*7);
+    p.y+=.0038*ledge*min(1,scale[i]*32)-fall[i]*depth;
+    const pull=scale[i]*(depth*.30+ledge*.065);
+    p.x+=pull*.47;p.z-=pull*.88;
+    return {p,d,wet,ledge};
+  }));
+  const shade=(i,j,tint,occlusion)=>{
+    const {d,wet,ledge}=rails[i][j];
+    const damp=max(0,1-d*1.65);
+    const salt=max(ledge,.36*max(0,1-abs(d-.62)*5))*(.56+.24*sin(i*7+j*1.2));
+    const moss=(j<5&&i<4?1:0)*max(0,1-abs(d-.395)*3.8);
+    const patina=mix(mix(tint,[.544,.474,.296],salt),[.159,.256,.082],moss*.85);
+    const pigment=mix(patina,[.056,.113,.127],min(1,.49*damp+.51*wet));
+    const fleck=(j===6 ? .57 : j===7 ? .29 : 0)*(i===4 ? .61 : i===3 ? .91 : i===2 ? .45 : .18);
+    return [mix(pigment,[.384,.453,.445],fleck),occlusion*(1-.08*wet)];
+  };
+  function tile(i,tint,occlusion){
+    const material=i?STONE:CLIFF;
+    const segment=(a,b,c)=>{
+      const [p,q,r]=[a,b,c].map(([u,v])=>rails[u][v].p);
+      const normal=V().crossVectors(q.clone().sub(p),r.clone().sub(p)).normalize();
+      const n=g.n;
+      for(const [u,v] of [a,b,c]){
+        const pos=rails[u][v].p;
+        const [s,t]=project(normal,pos,1.17);
+        const [color,ao]=u===0||u===6?[tint,occlusion]:shade(u,v,tint,occlusion);
+        g.vertex(pos,normal,color,material,s,t,ao);
+      }
+      g.i.push(n,n+1,n+2);
+    };
+    for(let j=0;j<last;j++){
+      const a=[i,j],b=[i,j+1],c=[i+1,j+1],d=[i+1,j];
+      if(i===0)segment([0,j<5?0:last],c,d);
+      else if(i===5)segment(a,b,[6,j<5?0:last]);
+      else if((i+j)%2){segment(a,b,c);segment(a,c,d)}
+      else{segment(a,b,d);segment(b,c,d)}
+    }
+    if(i===0)segment([0,0],[0,last],[1,5]);
+    if(i===5)segment([5,5],[6,last],[6,0]);
+  }
+  return {rails,tile};
+}
+
+function stoneMoss(g,rails){
+  const r=rng(83342);
+  // Cushions cling to the shaded seam, not to the smooth part of the lip.
+  for(const [i,j,n] of [[1,1,3],[1,2,3],[1,3,4],[2,1,4],[2,2,4],[2,3,3],[3,3,2],[3,4,1],[1,8,2]]){
+    const a=rails[i][j].p,b=rails[i][j+1].p,d=rails[i+1][j].p;
+    const e=b.clone().sub(a),h=d.clone().sub(a);
+    const normal=V().crossVectors(e,h).normalize(),dir=e.clone().normalize();
+    const across=V().crossVectors(normal,dir).normalize();
+    for(let k=0;k<n;k++){
+      const u=r(.08,.83),v=r(.02,.77);
+      const root=a.clone().addScaledVector(e,u).addScaledVector(h,v);
+      const w=r(.005,.014)*(j===8 ? .68 : 1);
+      const ridge=root.clone().addScaledVector(normal,w*r(.47,.91));
+      const cols=mix([.121,.205,.051],[.361,.429,.129],r());
+      const pts=Array.from({length:6},(_,j)=>{
+        const a=j/6*TAU,s=w*r(.73,1.22);
+        return root.clone().addScaledVector(dir,s*cos(a)).addScaledVector(across,s*1.19*sin(a)).addScaledVector(normal,-.0015);
+      });
+      for(let j=0;j<6;j++)g.tri(pts[j],pts[(j+1)%6],ridge,mul(cols,r(.72,1.12)),STONE,.92,2.43);
+    }
+  }
+}
+
 function basin(g,r,x,z,y=0){
   g.with(frame(x,y,z,0,-.31,0),()=>{
     const cuts=32,shift=.122;
@@ -156,6 +240,10 @@ function basin(g,r,x,z,y=0){
     });
     const insideLip=ring([.493,.527,.84],true);
     const crown=[outer[7],outer[8],outer[9],outer[10],crest,outer[11],insideLip];
+    const cut=rainLip(g,crown);
+    // Keep the source point with its owner, so no duplicated world-space
+    // coordinates drift away from the mesh during weathering changes.
+    g.drip=cut.rails[1][5].p.clone().applyMatrix4(g.transform);
     const normal=(row,j)=>{
       const prev=(j+cuts-1)%cuts,next=(j+1)%cuts;
       const around=crown[row][next].clone().sub(crown[row][prev]);
@@ -184,7 +272,10 @@ function basin(g,r,x,z,y=0){
         const top=i>=8;
         const col=mul(top?paleRim:rockBlue,(top?1:.86)+pat*.21+r(-.07,.06)-.19*(i===2||i===4));
         const shade=.78+.17*i/(outer.length-1);
-        if(top){
+        if(i>=7&&j===30){
+          cut.tile(i-7,col,shade);
+          if(i===10)cut.tile(4,col,shade);
+        }else if(top){
           const n=V().crossVectors(a[k].clone().sub(a[j]),b[j].clone().sub(a[j])).normalize();
           const row=i-7;
           rubbed(row,row+1,j,k,n,col,shade);
@@ -197,9 +288,12 @@ function basin(g,r,x,z,y=0){
       const a=wall[i],b=wall[i+1];
       for(let j=0;j<cuts;j++){
         const k=(j+1)%cuts;
-        g.quad(a[j],a[k],b[k],b[j],mul(mix(rockBlue,darkFace,.44+.17*i),r(.87,1.11)),STONE,.82,null,1.37);
+        const stone=mul(mix(rockBlue,darkFace,.44+.17*i),r(.87,1.11));
+        if(i===0&&j===30)cut.tile(5,stone,.82);
+        else g.quad(a[j],a[k],b[k],b[j],stone,STONE,.82,null,1.37);
       }
     }
+    stoneMoss(g,cut.rails);
     const water=ring([.445,.491,0],true);
     cap(g,water,[.047,.111,.118],28,true,1,.28);
     for(let k=0;k<7;k++){
@@ -319,6 +413,38 @@ function pebble(g,r,x,y,z,w,h,d){
   cap(g,b,mix(tone,[.149,.153,.107],r(.10,.51)),STONE,true,.93,1.5);
 }
 
+// Broken stone returns into the lower spillway. The two retaining
+// courses submerge at different places; leave an open pocket for the drop.
+function spillway(g,slab){
+  const r=rng(317336);
+  const pos=(u,v,h)=>{const p=between(between(slab[0],slab[1],u),between(slab[3],slab[2],u),v);p.y=h;return p};
+  const banks=[
+    [[0,.35,.013],[.022,.45,.023],[.034,.39,.029],[.049,.28,.021],[.061,.13,.022],[.104,.045,.014],
+     [.17,.068,.022],[.22,.054,.024],[.234,.11,.014],[.267,.087,.017],[.288,.196,.026],[.327,.33,.019],
+     [.388,.292,.02],[.436,.129,.013],[.517,.086,.025],[.55,.18,.028],[.571,.157,.024],[.615,.211,.017],
+     [.671,.096,.017],[.75,.14,.014],[.813,.36,.021],[.921,.24,.031],[.95,.422,.022],[1,.412,.017]],
+    [[0,.4,.021],[.029,.39,.035],[.064,.25,.022],[.066,.21,.029],[.083,.125,.021],[.16,.071,.028],
+     [.219,.104,.024],[.26,.054,.026],[.302,.16,.013],[.414,.13,.025],[.443,.28,.035],[.51,.31,.028],
+     [.522,.23,.031],[.562,.134,.021],[.64,.083,.019],[.697,.18,.022],[.74,.198,.032],[.8,.091,.024],
+     [.904,.25,.021],[.936,.178,.024],[.961,.342,.032],[.985,.31,.025],[1,.38,.021]]
+  ];
+  for(const [side,path] of banks.entries()){
+    const points=path.map(([u,v,h])=>{
+      const at=(z,y)=>pos(u,side?1-z:z,y);
+      const row=[at(v,-.004),at(v*.92,.009),at(v*.71,h),at(-.117,h*1.23)];
+      return side?row.reverse():row;
+    });
+    for(let i=0;i<points.length-1;i++){
+      const a=points[i],b=points[i+1];
+      const tone=mix([.112,.133,.126],[.235,.196,.139],r(.05,.66));
+      for(let j=0;j<3;j++){
+        const hue=mul(tone,((side?2-j:j)===0 ? .39 : 1)*r(.76,1.14));
+        g.quad(a[j],b[j],b[j+1],a[j+1],hue,STONE,.84,null,1.66);
+      }
+    }
+  }
+}
+
 function chipsAndSeep(g,r,a,b,z){
   // Separate stone cheek sections over the damp seam. The thin, recessed channel is walkable.
   let x=a;
@@ -335,7 +461,16 @@ function chipsAndSeep(g,r,a,b,z){
       edges(g,shade,p,darkFace,STONE,.84,1.51);
     }
     const q=mul([.063,.112,.123],r(.74,1.17)),m=r(.48,.58);
-    g.quad(pos(.006,-.73,.004),pos(.995,-.72,.004),pos(.987,m,.005),pos(.004,.69,.006),q,IRON,.92,UP,2.1);
+    const slab=[pos(.006,-.73,.004),pos(.995,-.72,.004),pos(.987,m,.005),pos(.004,.69,.006)];
+    if(x<=-3.78&&x+w>-3.78){
+      // Keep the exact existing streambed; its ends are pinched
+      // against the dry chipped stone, with water only in the middle.
+      const base=g.n;
+      for(const [i,u,v] of [[0,0,0],[1,1,0],[2,1,1],[3,0,1]])
+        g.vertex(slab[i],UP,q,28,u,v,.92,0,1);
+      g.i.push(base,base+1,base+2,base,base+2,base+3);
+      spillway(g,slab);
+    }else g.quad(...slab,q,IRON,.92,UP,2.1);
     x+=w;
   }
 }

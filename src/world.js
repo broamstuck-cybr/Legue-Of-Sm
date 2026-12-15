@@ -448,6 +448,42 @@ function mapleLeaf(g,p,size,yaw,roll,nut,shade,opacity){
 function paintLeaf(d){
   return [.231+.161*d,.032+.086*d,.012+.011*d];
 }
+// Light crosswind bends the shed bead toward the open gutter, away
+// from a wet maple leaf. The ring lands clear of the stone cheeks.
+function lipBead(rain,start,right,t){
+  const period=4.16,cycle=t%period;
+  // Absolute time gives the same falling bead after a pause or a camera cut.
+  let release=3.48-period,next=.63;
+  if(cycle>=3.48){release=3.48;next=period+.63}
+  else if(cycle>=2.09){release=2.09;next=3.48}
+  else if(cycle>=.63){release=.63;next=2.09}
+  const since=cycle-release;
+  const low=.006,high=start.y-.004;
+  const duration=sqrt((high-low)/4.905),drop=[.48,.607,.631];
+  const p=V(start.x,high,start.z);
+  if(since<duration){
+    p.y-=4.905*since*since;
+    const pull=(since/duration)**1.56;
+    p.x-=.026*pull;p.z-=.051*pull;
+    const half=.005+.034*since;
+    billboard(rain,p,right.clone().multiplyScalar(.0045),V(0,half,0),drop,EMBER,.55);
+  }else if(since<duration+.26){
+    const u=(since-duration)/.26;
+    p.y=low;p.x-=.026;p.z-=.051;
+    const w=.008+.042*u;
+    billboard(rain,p,V(w,0,0),V(0,0,w),[.45,.57,.566],RIPPLE,.42*(1-u));
+    if(u<.56){
+      p.y+=.016*sin(u*PI/.56);
+      billboard(rain,p,right.clone().multiplyScalar(.003),V(0,.004,0),drop,EMBER,.42);
+    }
+  }else{
+    const u=smooth(.75,0,next-cycle);
+    if(u<.02)return;
+    p.y+=.004*(1-u);
+    billboard(rain,p,right.clone().multiplyScalar(.0045*u),V(0,.008*u,0),drop,EMBER,.55);
+  }
+}
+
 export class Sanctuary {
   constructor(){
     // Isolate streams: a revised arch must not move the tree blocking a camera or
@@ -489,6 +525,7 @@ export class Sanctuary {
       }
     }
     if(cam.eye.distanceToSquared(V(-3.46,.456,-3.7))<42){
+      lipBead(rain,this.garden[0].drip,right,t);
       for(let i=0;i<14;i++){
         const [a,b,c,d,s]=this.seeds[201+i],u=(s+t*(.81+b*.423))%1;
         const px=-3.46+(.033+.257*a)*sin(d*TAU),pz=-3.70+(.032+.17*a)*cos(d*TAU);

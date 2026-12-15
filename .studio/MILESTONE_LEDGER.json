@@ -138,8 +138,8 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "Three matched seven-shot sets at one lamp change: 1280 High GL, 375 Balanced GL and 1280 Ultra WebGPU against 0016cbb2, plus a zero-tag control and a High mirror-off pair. Upper surface no longer reads as orange glass. Valley and title exact on all three. No additional draw, topology change or moving the light source. High 75 lens/state checks with 1,523 steps / two R / 106 HP / bddf275d and 375 trusted touch repeated. The compiled shader did change a few other pixels; not a bitwise equivalence claim.",
-      "next": "Keep the same opening holds and pockets of warm bounce. Return to the 1001 brow and cheek fill under the authored locks; preserve the far eyelid, mouth and motion."
+      "evidence": "158 matched High opening steps at 30 Hz, 36 still pairs (High, 375 Balanced and Ultra); early valley, held valley and title raw identical in all three. 75 High shot states, 159 event records and all 1,523 ticks/106 HP/two earned ultimates matched, plus 375 touch. Updated bake means some small deltas are not confined to the basin outline.",
+      "next": "Check disconnected grass silhouettes next to the rock, replacing repeated tufts only if a natural rooted fan reads from the same moving shot."
     },
     {
       "id": "combat-audio-ui",
@@ -164,6 +164,51 @@
     }
   ],
   "candidates": [
+    {
+      "id": "world-08-court-rain-runoff",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "One clearer opening runoff path. No broad character, game, environment or frame-time reassessment.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "One chipped outer sector of the stone basin catches rain. A bead follows the wind into the narrow return below it. No increase in water level, camera or exposure change.",
+      "packageSha256": "6a763fd72d34828d764d94b1e6862a8a2baf43a7c5c1ffc0d523b5e5c6f1a618",
+      "control": "ef5d0099b3b5f98559afafdc7a1fe7faeebeb5d1cb5e3801669b42cba37feb50",
+      "tests": 98,
+      "packageBytes": [
+        8140420,
+        8146102
+      ],
+      "timing": {
+        "profile": "A/B/B/A two runs per build, Balanced 1280×720, native Intel WebGL 2, headless Chromium. No claim of physical display throughput.",
+        "lobbyFPS": [
+          32.82,
+          32.69
+        ],
+        "battleFPS": [
+          36.35,
+          36.93
+        ],
+        "lobbyP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP95Ms": [
+          33.4,
+          33.4
+        ],
+        "battleP99Ms": [
+          50,
+          41.7
+        ]
+      },
+      "gardenTriangles": [
+        17619,
+        18135
+      ],
+      "courtBytesChanged": 111,
+      "evidence": "158 matched High opening steps at 30 Hz, 36 still pairs (High, 375 Balanced and Ultra); early valley, held valley and title raw identical in all three. 75 High shot states, 159 event records and all 1,523 ticks/106 HP/two earned ultimates matched, plus 375 touch. Updated bake means some small deltas are not confined to the basin outline.",
+      "next": "Check disconnected grass silhouettes next to the rock, replacing repeated tufts only if a natural rooted fan reads from the same moving shot."
+    },
     {
       "id": "1001-grounded-strike-transfer",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

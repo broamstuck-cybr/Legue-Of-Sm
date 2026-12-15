@@ -7,7 +7,7 @@ function readSky(){
   const data=fs.readFileSync(target);if(data.length!==N*4)throw Error('Rebake the courtyard irradiance atlas');
   return JSON.stringify(data.toString('base64'));
 }
-function bake(){
+function bake(check=false){
   const {buildSync}=require(require.resolve('esbuild',{paths:[process.cwd(),path.resolve('../build/test')]}));
   const source=buildSync({entryPoints:['src/world.js'],platform:'node',format:'cjs',write:false,bundle:true,
     nodePaths:[path.resolve('../build/test/node_modules')]}).outputFiles[0].text;
@@ -88,8 +88,15 @@ function bake(){
     }
     result[(x+y*W)*4+c]=Math.min(255,Math.round(sum*255/16));
   }
+  if(check){
+    if(!fs.existsSync(target)||!fs.readFileSync(target).equals(result)){
+      throw Error('Court lighting does not match its geometry. Run node tools/bake-skylight.cjs, then rebuild.');
+    }
+    console.log('Court lighting matches the current static meshes.');
+    return;
+  }
   fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,result);
   console.log({triangles:indices.length,samples,sites:N,minimum,maximum,lamps:court.lights.length,bytes:result.length});
 }
 module.exports={readSky};
-if(require.main===module)bake();
+if(require.main===module)bake(process.argv.includes('--check'));

@@ -377,6 +377,30 @@ const SURFACE=`
     return vec4(mix(pool,vec3(0.638,0.785,0.777),sat(crown+rimFoam)),1.0);
   }
   if(kind==28.0){
+    // The creek is at floor height, unlike the pool above. Use a broken
+    // echo of the deck's planar pass only over the deepest wet gravel;
+    // recede to dark matte silt at the banks and in the camera behind it.
+    if(tex.w>0.5){
+      vec2 bed=pos.xz*vec2(1.47,1.74);
+      vec4 sand=albedo(bed,4.0);
+      vec4 dust=albedo(bed*3.5,4.0);
+      float weather=1.7*(sand.g-0.5)+0.75*(dust.b-0.51);
+      float edge=abs(tex.y*2.0-1.0+0.19*(sand.b-0.5));
+      float bay=1.0-smoothstep(0.19,0.83,edge+0.72*weather);
+      float ends=smoothstep(0.032,0.175,min(tex.x,1.0-tex.x));
+      float depth=ends*bay*(0.5+0.45*smoothstep(0.34,0.75,sand.g));
+      float lamp=1.0-smoothstep(0.0,0.65,abs(pos.x+4.23));
+      vec3 silt=tint.rgb*vec3(0.28,0.215,0.19)*(0.74+weather)+vec3(0.01,0.007,0.003);
+      vec3 runoff=mix(silt,vec3(0.032,0.081,0.086),depth);
+      runoff=runoff+vec3(0.123,0.055,0.015)*lamp*(0.09+0.71*depth);
+      if(u.fx.x>0.5&&refl<0.5){
+        vec2 crests=albedo(bed+vec2(0.066,-0.029)*t,4.0).rg-vec2(0.46);
+        vec2 bend=crests*vec2(0.021,0.057);
+        vec3 scene=reflected(clamp(st+bend,vec2(0.002),vec2(0.998)));
+        runoff=mix(runoff,min(scene,vec3(0.64)),0.29*depth);
+      }
+      return vec4(runoff,1.0);
+    }
     vec2 well=pos.xz-vec2(-3.46,-3.70);
     float coat=albedo(well*0.82+vec2(t*0.025,t*0.04),4.0).g;
     float lip=length(well*vec2(1.91,2.37));
