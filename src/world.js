@@ -448,7 +448,12 @@ export class Sanctuary {
     this.fog=new Mesh('valley fog, wind and leaves',true);
     this.rain=new Mesh('drifting rain and wet ripples',true);
     this.seeds=Array.from({length:490},()=>[r(),r(),r(),r(),r(),r()]);
-    this.garden=garden();this.land=[this.far,this.mid,this.grove,this.ruins,this.grass,...this.garden];
+    this.garden=garden();
+    // Retain authored coplanar order within the near court and the original
+    // reflected pass. Only the main opaque pass submits the two distant
+    // banks last; no bounding boxes, cuts, camera assumptions or hidden LOD.
+    this.near=[this.grove,this.ruins,this.grass,...this.garden];
+    this.land=[this.far,this.mid,...this.near];
   }
   update(t,cam,budget){
     const f=this.fog,e=this.glow,rain=this.rain;f.reset();e.reset();rain.reset();

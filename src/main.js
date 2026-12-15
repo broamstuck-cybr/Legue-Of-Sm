@@ -305,8 +305,10 @@ class Game {
       a.lightHit=flash?.light&&age<.117;
     }
     if(playing)fx.hit.energy*=.71*(1-smooth(.023,.117,this.impactClock-this.impactAt));
+    // Foreground writes reversed depth before the more expensive backdrop.
+    // Never sort the floor ahead of its coplanar trim, or reorder transparent FX.
     const land=[...w.land,...meshes];
-    r.draw(cam,{casters:[w.ruins,w.grove,...w.garden,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
+    r.draw(cam,{casters:[w.ruins,w.grove,...w.garden,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...w.near,...meshes,w.floor,w.mid,w.far],
       mist:[w.fog,fx.mist],fx:[w.glow,w.rain,fx.fx]},actors,this.clock,fx.hit,{battle:playing?1-lobby:0});
     this.audio.update(dt,this.mode);this.ui.update(this.view());
     if(p.hitNumbers&&this.mode==='battle'&&!this.hidden){

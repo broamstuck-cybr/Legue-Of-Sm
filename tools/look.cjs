@@ -25,7 +25,7 @@ window.begin=async(settings)=>{
    const people=fighters?fighters.update(actors,r.pose,t,.016,settings.battle?0:1,settings.yaw):[];
    const base=[world.ruins,world.grove,...world.garden,...people];
    const land=[...world.land,...people];
-   r.draw(cam,{casters:base,echo:land,reflectedFx:[world.glow],world:[...land,world.floor],mist:[world.fog],fx:[world.glow,world.rain]},actors,t,null,{battle:0});return r.stats();
+   r.draw(cam,{casters:base,echo:land,reflectedFx:[world.glow],world:[...world.near,...people,world.floor,world.mid,world.far],mist:[world.fog],fx:[world.glow,world.rain]},actors,t,null,{battle:0});return r.stats();
  };
  return {meshTime,workerTime,geometry:world.land.map(m=>[m.name,m.data.indices.length/3])};
 };

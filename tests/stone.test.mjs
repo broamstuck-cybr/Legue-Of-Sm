@@ -5,8 +5,25 @@ import {STRIDE,FLOOR} from '../src/mesh.js';
 import {canTraceStone,presets} from '../src/render.js';
 import {defaults,valid} from '../src/controls.js';
 
+let stage;
+const world=()=>(stage??=new Sanctuary());
+
+test('court: retain authored near order and every static reflection participant',()=>{
+  const w=world();
+  const near=[w.grove,w.ruins,w.grass,...w.garden];
+  assert.equal(w.near.length,near.length);
+  near.forEach((mesh,i)=>assert.equal(w.near[i],mesh));
+  const mirror=[w.far,w.mid,...near];
+  assert.equal(w.land.length,mirror.length);
+  mirror.forEach((mesh,i)=>assert.equal(w.land[i],mesh));
+  const staticMembers=[...w.near,w.floor,w.mid,w.far];
+  assert.equal(new Set(staticMembers).size,mirror.length+1);
+  assert.ok(staticMembers.every(m=>m.data.indices.length&&!m.dynamic));
+  for (const m of [w.fog,w.rain,w.glow])assert.ok(!staticMembers.includes(m));
+});
+
 test('stone: paver caps keep outward normals and one continuous rain ramp per chipped slab',()=>{
-  const {vertices:v,indices:i}=new Sanctuary().floor.data;
+  const {vertices:v,indices:i}=world().floor.data;
   const rings=new Map();
   let dais=0;
   for(let t=0;t<i.length;t+=3){

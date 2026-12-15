@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "At fixed resolution the mirror switch retires two texture IDs instead of seven, with nine live objects afterwards. The observed cumulative API allocation peak through OFF / ON at 1280×720 drops 298.17→212.11 MiB on Ultra and 143.81→128.51 on Balanced. Cold 375×667 Smooth drops 64.96→60.35. Injected GL and GPU errors preserved the active graph. A delayed wide rejection no longer vetoes a valid new portrait request. All 12 matched direct PNGs and all seven phone raw and UI captures match exactly. Of 73 full-duel stills, 70 raw files match exactly and seven pixels across three files differ by one 8-bit level; all combat, camera and lens histories match with the same 1,523-tick victory.",
-      "next": "Keep the same renderer and quality defaults. Check the first-scene bowl shoulder with identically framed stills and scrutinize upload scheduling in an isolated experiment; API size is not a VRAM or frame-rate measurement."
+      "evidence": "Native constant lens/quality/color. Unchanged 12/12 GL and GPU resize, toggle and backend-switch hashes. High 71/74 direct captures identical, three movement frames differ by 8 pixels total at most 1 code. Ultra 53/53 identical. Mobile Balanced 16/21 identical, 11 pixels at most 2 codes over the rest. Sequential baseline-only redraws themselves vary in animated lighting. Preserve 1,523-step duel digest in both normal High and reduced motion 375. Four rotated pairs per scene with no GPU disjoint or dropped queries.",
+      "next": "Test other opaque and reflection waste separately; protect silhouette, art and mobile text while retaining full raster and honest cadence reporting."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,270 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-03-late-scenery",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Matched GPU work decreased; room remains in untraced frame pacing. Hold prior art and FPS grades until independent reevaluation.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Move two distant opaque scene groups after the near court in beauty only",
+      "packageSha256": "76a7db10e371d1d8ff55945bdbb7f75dff958f5cb37f89e8cb0e44043b1f62be",
+      "tests": 71,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          177000000,
+          177000000,
+          177000000,
+          177000000
+        ],
+        "lobby": {
+          "fps": 33.47,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 36.84,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 1
+        }
+      },
+      "measuredGpuMillisecondsBeforeAfter": {
+        "lobby": {
+          "opaqueMedian": [
+            11.703,
+            7.299
+          ],
+          "opaqueP95": [
+            12.347,
+            8.578
+          ],
+          "submittedMedian": [
+            16.783,
+            12.678
+          ],
+          "submittedP95": [
+            17.747,
+            15.107
+          ]
+        },
+        "battle": {
+          "opaqueMedian": [
+            12.069,
+            7.458
+          ],
+          "opaqueP95": [
+            12.618,
+            8.785
+          ],
+          "submittedMedian": [
+            17.045,
+            12.785
+          ],
+          "submittedP95": [
+            17.618,
+            14.787
+          ]
+        },
+        "valley": {
+          "opaqueMedian": [
+            7.889,
+            7.367
+          ],
+          "opaqueP95": [
+            9.56,
+            8.958
+          ],
+          "submittedMedian": [
+            11.777,
+            11.232
+          ],
+          "submittedP95": [
+            14.184,
+            13.346
+          ]
+        }
+      },
+      "benchmarkSeries": {
+        "order": "ABABBA",
+        "before": {
+          "lobby": {
+            "fps": 31.329,
+            "trials": [
+              31.45,
+              31.32,
+              31.2
+            ],
+            "frames": 1136,
+            "seconds": 36.26,
+            "p95": [
+              33.4,
+              33.4,
+              33.4
+            ],
+            "over16": 93.572,
+            "hitches50": 31,
+            "stallsOver100": 0
+          },
+          "battle": {
+            "fps": 32.033,
+            "trials": [
+              32.06,
+              32.07,
+              31.97
+            ],
+            "frames": 2898,
+            "seconds": 90.47,
+            "p95": [
+              33.4,
+              33.4,
+              33.4
+            ],
+            "over16": 88.162,
+            "hitches50": 71,
+            "stallsOver100": 0
+          }
+        },
+        "after": {
+          "lobby": {
+            "fps": 33.306,
+            "trials": [
+              33.47,
+              33.15,
+              33.32
+            ],
+            "frames": 1207,
+            "seconds": 36.24,
+            "p95": [
+              33.4,
+              33.4,
+              33.4
+            ],
+            "over16": 88.318,
+            "hitches50": 23,
+            "stallsOver100": 0
+          },
+          "battle": {
+            "fps": 36.8,
+            "trials": [
+              36.84,
+              37.02,
+              36.54
+            ],
+            "frames": 3326,
+            "seconds": 90.38,
+            "p95": [
+              33.4,
+              33.4,
+              33.4
+            ],
+            "over16": 71.467,
+            "hitches50": 36,
+            "stallsOver100": 1
+          }
+        },
+        "medianTrialFPS": {
+          "lobby": [
+            31.32,
+            33.32
+          ],
+          "battle": [
+            32.06,
+            36.84
+          ]
+        },
+        "battleEndDraws": [
+          44,
+          35,
+          44,
+          35,
+          35,
+          35
+        ],
+        "lobbyEndDraws": [
+          34,
+          34,
+          34,
+          34,
+          34,
+          34
+        ],
+        "lobbyHitchesAtLeast50": [
+          12,
+          8,
+          10,
+          9,
+          6,
+          9
+        ],
+        "battleHitchesAtLeast50": [
+          24,
+          12,
+          27,
+          11,
+          13,
+          20
+        ],
+        "aggregateNotes": "Each trial had two real combat attempts, a visible document, identical target sizes, no instrumentation and no controlled real display refresh. Pooled FPS estimates use durations rounded to 0.01 s; medians use single-trial displayed FPS."
+      },
+      "storage": {
+        "liveBattleBalancedMiB": 128.52,
+        "unit": "logical requested resource bytes, not physical VRAM",
+        "scope": "1280x720"
+      },
+      "controls": [
+        {
+          "lobby": {
+            "fps": 31.45,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50.1,
+            "stallsOver100": 0
+          },
+          "battle": {
+            "fps": 32.06,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50,
+            "stallsOver100": 0
+          }
+        },
+        {
+          "lobby": {
+            "fps": 31.32,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50,
+            "stallsOver100": 0
+          },
+          "battle": {
+            "fps": 32.07,
+            "p50": 33.3,
+            "p95": 33.4,
+            "p99": 50.1,
+            "stallsOver100": 0
+          }
+        }
+      ],
+      "evidence": "Native constant lens/quality/color. Unchanged 12/12 GL and GPU resize, toggle and backend-switch hashes. High 71/74 direct captures identical, three movement frames differ by 8 pixels total at most 1 code. Ultra 53/53 identical. Mobile Balanced 16/21 identical, 11 pixels at most 2 codes over the rest. Sequential baseline-only redraws themselves vary in animated lighting. Preserve 1,523-step duel digest in both normal High and reduced motion 375. Four rotated pairs per scene with no GPU disjoint or dropped queries.",
+      "next": "Test other opaque and reflection waste separately; protect silhouette, art and mobile text while retaining full raster and honest cadence reporting."
+    },
     {
       "id": "combat-07-focused-contacts",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
