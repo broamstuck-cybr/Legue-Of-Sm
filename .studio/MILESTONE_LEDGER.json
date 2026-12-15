@@ -138,15 +138,15 @@
       "id": "intro-lobby-world",
       "phase": 3,
       "status": "CRITIQUE",
-      "evidence": "Default 20.4s landscape with 612 rendered frames and actual in-world rain/architecture, 19761ae waterfall work and 068b990 framing. Not an explorable open horizon or dynamic weather/time-of-day.",
-      "next": "Basin wet/dry separation, brighter roughness read without losing mood, valley layers A/B and verified complete-current cinematic package."
+      "evidence": "Matched WebGL 2 public routes and HDR/WebGPU release gate. Original 12,464 triangles and all corresponding packed vertices identical. 2,440 new triangles below −0.055 m close the edge without adding a draw. At 375×667 the thumb-zone y626–627 mean absolute luma step changed from 105.83 to 1.37 raw, 64.07 to 2.12 with controls. A 320×568 mirrored R and a full 1280×720 fight kept their respective digests, 72a0c958 and bddf275d. Prior 6d382d7 full WebGPU Ultra R matched that latter digest as well.",
+      "next": "Separate granular peaks and blocked-out mirror pools. Do not sacrifice the first-contact edge, character pose or silhouette to reach a timing headline."
     },
     {
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
       "evidence": "Six native WebGL 2 replay manifests: 198 gallery samples across 1280×720, 375×667 and 320×568, including a legal rightward reversal, paused first insert and reduced-motion control. Normal/reduced/prior victory state hash bddf275d for 1,523 steps; both reversed variants 72a0c958 over 766. Both HDR targets passed package smoke; these are not frame-time results.",
-      "next": "Prove the mobile cliff toe below the joystick as a geometry-only A/B, then compare a readable slash reflection to the revised granular wet/dry boundary."
+      "next": "Keep both touch contacts independent; inspect the combo count next to the right toolbar at 320 px and validate the on-screen guard hint without blocking skills."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,65 @@
     }
   ],
   "candidates": [
+    {
+      "id": "court-03-apron",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Ground the foreground retaining wall only. The axis score, timing and material review remain open.",
+      "packageSha256": "81e30275319c9b64e43d04df0e1fcb8c2eacde137d73a267ad9c878b303b666b",
+      "tests": 46,
+      "evidence": "Matched WebGL 2 public routes and HDR/WebGPU release gate. Original 12,464 triangles and all corresponding packed vertices identical. 2,440 new triangles below −0.055 m close the edge without adding a draw. At 375×667 the thumb-zone y626–627 mean absolute luma step changed from 105.83 to 1.37 raw, 64.07 to 2.12 with controls. A 320×568 mirrored R and a full 1280×720 fight kept their respective digests, 72a0c958 and bddf275d. Prior 6d382d7 full WebGPU Ultra R matched that latter digest as well.",
+      "timing": {
+        "preset": "Balanced",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "backend": "WebGL 2",
+        "drawSnapshot": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "heapUsedBytes": [
+          167000000,
+          167000000,
+          167000000,
+          167000000
+        ],
+        "memoryNote": "Quantized JS heap at four boundaries; no RSS or GPU memory figure.",
+        "lobby": {
+          "frames": 371,
+          "seconds": 12.07,
+          "fps": 30.75,
+          "medianMs": 33.3,
+          "p95Ms": 33.4,
+          "p99Ms": 50,
+          "percentOver16_7": 95.15,
+          "hitchesAtLeast50": 12,
+          "stallsOver100": 0,
+          "internalFrames": {
+            "1152×648": 371
+          }
+        },
+        "battle": {
+          "frames": 961,
+          "seconds": 30.15,
+          "fps": 31.88,
+          "medianMs": 33.3,
+          "p95Ms": 33.4,
+          "p99Ms": 50.1,
+          "percentOver16_7": 87.62,
+          "hitchesAtLeast50": 29,
+          "stallsOver100": 2,
+          "internalFrames": {
+            "1152×648": 961
+          }
+        }
+      },
+      "next": "Separate granular peaks and blocked-out mirror pools. Do not sacrifice the first-contact edge, character pose or silhouette to reach a timing headline."
+    },
     {
       "id": "combat-02-van-anh",
       "date": "2026-12-15",

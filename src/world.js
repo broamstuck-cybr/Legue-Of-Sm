@@ -52,6 +52,42 @@ function dais(g,r){
     for(const s of [-1,1])g.quad(p(.87,s*.105),p(1.24,s*.238),p(1.37,s*.232),p(1.06,s*.145),rust,IRON,1,UP);
   }
 }
+// Stepped wet retaining apron: old paving sits on keyed basalt over an eroded
+// footing. This is below both the walk plane and the planar reflection cut.
+export function courtApron(g){
+  const shape=[[-.055,4.433],[-.122,4.580],[-.246,4.639],[-.302,4.728],
+    [-.463,4.803],[-.532,4.950],[-.709,5.034],[-.916,5.209],[-1.250,5.421],[-1.573,5.494],
+    // A close radial cast near the front edge can see several metres below
+    // the pavers. Carry the strata down into a splayed bedrock foundation.
+    [-2.151,5.671],[-3.392,5.88],[-5.139,6.253],[-7.615,6.533]];
+  const shades=[.97,1.04,.88,1.10,.84,1.04,.86,.81,.86,.72,.79,.64,.53];
+  const tone=[.127,.155,.154];
+  const bend=(x,q)=>{
+    const [y,z]=shape[q],ridge=.043*sin(x*1.39+q*.19)+.022*sin(x*3.83+q*.54);
+    const h=q===0?0:.036*sin(x*2.64+q*.42)+.030*sin(x*.91-q*.53);
+    const foot=.055*max(0,q-7)*smooth(9,18,abs(x));
+    return V(x*(1+foot),y+h,z+ridge*(q===0?.34:1));
+  };
+  // All courses share these irregular stations: no light cracks between
+  // independently fractured courses. Face color joints are then staggered.
+  const stations=[-18.3],layout=rng(327161);
+  while(stations.at(-1)<18.3)stations.push(min(18.3,stations.at(-1)+layout(.40,.71)));
+  for(let q=0;q<shape.length-1;q++){
+    const noise=rng(288921+q*1687),kind=q>6?CLIFF:STONE;
+    for(let k=1;k<stations.length;k++){
+      const x=stations[k-1],next=stations[k];
+      const a=bend(x,q),b=bend(next,q),c=bend(next,q+1),d=bend(x,q+1);
+      const col=mul(tone,shades[q]*noise(.84,1.13));
+      if((k+q*2)%5>1){
+        g.quad(a,d,c,b,col,kind,.93,null,1.42);
+        continue;
+      }
+      const f=min(.060,.026/(next-x)),ap=a.clone().lerp(b,f),dp=d.clone().lerp(c,f);
+      g.quad(a,d,dp,ap,mul(col,.69),kind,.86,null,1.42);
+      g.quad(ap,dp,c,b,col,kind,.93,null,1.42);
+    }
+  }
+}
 function deck(r){
   const g=new Mesh('rain-polished basalt court');
   // Staggered courses with broken corners and recesses. The undercroft remains visible in cracks.
@@ -73,7 +109,7 @@ function deck(r){
     const len=1.96;
     for(const s of [-1,1])g.quad(V(j*2,.004,z+.021*s),V(j*2+len,.004,z+.021*s),V(j*2+len,.004,z+.065*s),V(j*2,.004,z+.065*s),bronze,IRON,.7,UP);
   }
-  dais(g,r);
+  dais(g,r);courtApron(g);
   return g.seal();
 }
 function lantern(g,r,o,s=1,lights){
