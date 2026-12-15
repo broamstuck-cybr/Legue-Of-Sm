@@ -105,3 +105,9 @@ Fresh non-capture Settings kept both off and on after reopening the browser docu
 The first 320×568 trial separated a real double-digit combo from the pause tools. In landscape the guard tip still touched the status panel after the entrance animation finished. Moving it into the open header column at 740×360 leaves 13.70 px to vitals and 13 px to tools. At 320 the settled hint clears the combo by 8.02 px and the skill discs by at least 204 px. The counter itself has 39.42 px before the toolbar. Evidence: real combo 11 at frame 611, wave-three entry with combo 15 at frame 774. No injected counts or enemies.
 
 Same-lens hero, valley, grazing floor, live mid-combo, earned R and responsive UI inspected. A quick click produced one attack, holding J through primary-button release continued the chain, and pausing canceled a held button. The committed route checks the same natural duel after both input methods. Balanced: lobby 31.28, combat 31.97 FPS; p95 33.4 and 33.4 ms. Overall REWORK: the live second-strike ribbon kinks at frame 44, and frame pacing is below the 60 target.
+
+### Second ground chain · a sampled trail, not a new glow
+
+HOLD → local pass. The edge bent through a conspicuous polygonal corner as the tip moved over a metre in one sample. The offending feature came from the short live history, not the separately authored lower crescent. At identical f43–45, the live path now turns continuously, holds its tip and root stations and retains the bright but narrow cyan reflection. At f44 the on/off cyan difference in the same crop reads 7,775 pixels on High and 7,689 on Ultra. The later reversal still folds. Do not claim every skill has new trajectories.
+
+Actual 1001 close view, valley, low floor, combo, earned R and 375×667 HUD inspected. Independent, uninstrumented Balanced replay measured 31.12 FPS in the lobby and 31.81 in play, p95 33.4/33.4 ms. These do not clear the 60 target.

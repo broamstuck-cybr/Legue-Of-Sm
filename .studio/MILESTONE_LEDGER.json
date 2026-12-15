@@ -108,7 +108,7 @@
     "silhouetteProportions": 76,
     "microSurfaceFiligree": 73,
     "lightingReflections": 79,
-    "combatVfx": 79,
+    "combatVfx": 81,
     "uiCraft": 81,
     "fpsStability": 50
   },
@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "A held primary mouse on desktop, keyboard on 320×568 and keyboard on 740×360 earned two real Vạn Ảnh casts in separate complete runs. All three resolve to the same bddf275d digest and 106/160 HP after 1,523 ticks. A 375×667 two-touch attack moved 0.233 m in depth and showed zero drift after simultaneous cancellation. Native 16F dual-backend smoke and settings checks passed. Fixed-clock galleries do not imply sustained FPS or physical handset performance.",
-      "next": "Smooth the f43–45 tip trail that comes from live poses, keep the authored contact crescent and strike timing, then inspect posture and reflection under a real freeze."
+      "evidence": "Native High and Ultra each produced all 19 live frames and their 19 reflection-off controls, compared with 38 pre-change frames. The large second-strike kink of 74.6–75.3° reads as smaller turns of 22.0–28.0° at the same exposure and lens. On f43–45 the lower authored crescent crop remains byte-identical. Hitstop freezes the ribbon at f41–42. The full 1,523-step High victory retains bddf275d, 106 HP and two earned R casts. The 52-step Ultra segment retains 4b567449, not a full Ultra speed claim.",
+      "next": "Measure target life and avoid unconditional resize replacement. Recheck silhouettes during later reversals independently; keep combat timing and authored ink shape unchanged."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "combat-05-ink-turn",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":50},
+      "scoreRationale": "Subjective six-view review: the second chain no longer has a polygonal kink and kept its exact source timing. Later reversals, enemy impact silhouette and interaction telemetry remain open.",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Time-domain curve for the live second ground strike only",
+      "packageSha256": "fa7a74598b5e362481a4eed101542d84aecfe42532432b483a2e03cbd6145bac",
+      "tests": 53,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          35
+        ],
+        "coarseJsHeapBytes": [
+          167000000,
+          167000000,
+          167000000,
+          167000000
+        ],
+        "lobby": {
+          "fps": 31.12,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.81,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        }
+      },
+      "evidence": "Native High and Ultra each produced all 19 live frames and their 19 reflection-off controls, compared with 38 pre-change frames. The large second-strike kink of 74.6–75.3° reads as smaller turns of 22.0–28.0° at the same exposure and lens. On f43–45 the lower authored crescent crop remains byte-identical. Hitstop freezes the ribbon at f41–42. The full 1,523-step High victory retains bddf275d, 106 HP and two earned R casts. The 52-step Ultra segment retains 4b567449, not a full Ultra speed claim.",
+      "next": "Measure target life and avoid unconditional resize replacement. Recheck silhouettes during later reversals independently; keep combat timing and authored ink shape unchanged."
+    },
     {
       "id": "combat-04-pointer",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":79,"uiCraft":81,"fpsStability":50},

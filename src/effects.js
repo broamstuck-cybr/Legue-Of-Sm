@@ -65,16 +65,38 @@ function strokeR(p,n,a,s,offset){
   p.addScaledVector(n,offset);
 }
 
+// Differentiate in simulation time; zero at a true reversal and cap against
+// both neighbouring chords so a fast handover cannot overshoot or form loops.
+function trailSlope(out,old,key,now,next){
+  const a=old?.[key],b=now[key],c=next?.[key],time=now.time;
+  if(!a)return out.copy(c).sub(b).multiplyScalar(1/(next.time-time));
+  if(!c)return out.copy(b).sub(a).multiplyScalar(1/(time-old.time));
+  out.copy(c).sub(a).multiplyScalar(1/(next.time-old.time));
+  const l=b.distanceTo(a)/(time-old.time),r=b.distanceTo(c)/(next.time-time);
+  const x=out.x,y=out.y,z=out.z;
+  if(x*(b.x-a.x)+y*(b.y-a.y)+z*(b.z-a.z)<=0||x*(c.x-b.x)+y*(c.y-b.y)+z*(c.z-b.z)<=0)
+    return out.set(0,0,0);
+  return out.clampLength(0,1.65*min(l,r));
+}
+
+function trailPoint(out,a,b,key,u,step){
+  const u2=u*u,u3=u2*u;
+  return out.copy(a[key]).multiplyScalar(1+2*u3-3*u2)
+    .addScaledVector(a[key+'Velocity'],step*(u3-2*u2+u))
+    .addScaledVector(b[key],3*u2-2*u3)
+    .addScaledVector(b[key+'Velocity'],step*(u3-u2));
+}
+
 export class Effects {
   constructor(){
     this.fx=new Mesh('Ink cut · blade and sparks',true);
     this.mist=new Mesh('Soot · airborne lacquer',true);
     this.reflected=this.fx;  // same immutable-for-frame mesh; one upload, two passes
     this.hit={x:0,y:0,z:0,energy:0};
-    this.right=V();this.up=V();this.view=V();this.tmp=V();this.norm=V();
+    this.right=V();this.up=V();this.view=V();this.tmp=V();this.norm=V();this.trailRoot=V();
     this.sweeps=new Pool(SWEEP_LIMIT);this.bursts=new Pool(24);this.motes=new Pool(MOTES);
     this.blades=Array.from({length:8},()=>({count:0,index:0,
-      samples:Array.from({length:TRAIL_SAMPLES},()=>({root:V(),tip:V(),time:0}))}));
+      samples:Array.from({length:TRAIL_SAMPLES},()=>({root:V(),tip:V(),rootVelocity:V(),tipVelocity:V(),time:0}))}));
     this.clear();
   }
   clear(){
@@ -213,6 +235,32 @@ export class Effects {
     }
     if(b.count<2)return;
     const p=this.tmp,n=this.norm;
+    if(hero&&(a.move==='attack2'||b.lastMove==='attack2')){
+      // Resample only attack2's blade history. Retain original time, sample
+      // anchors, color and reflected geometry, without waiting for another pose.
+      for(let j=b.count-1;j>=0;j--){
+        const v=at(j),old=j+1<b.count?at(j+1):null,next=j?at(j-1):null;
+        trailSlope(v.rootVelocity,old,'root',v,next);
+        trailSlope(v.tipVelocity,old,'tip',v,next);
+      }
+      const steps=this.quality>.75?5:3,r=this.trailRoot;
+      for(let j=b.count-1;j>=0;j--){
+        const v=at(j),next=j?at(j-1):null;
+        const span=next?next.time-v.time:0;
+        for(let i=0;i<(next?steps:1);i++){
+          const u=i/steps,life=clamp(1-(this.time-v.time-span*u)/TRAIL_LIFE);
+          if(i){
+            trailPoint(p,v,next,'tip',u,span);
+            trailPoint(r,v,next,'root',u,span);
+          }else{p.copy(v.tip);r.copy(v.root)}
+          n.copy(p).sub(r);
+          const thickness=.18*life;
+          p.addScaledVector(n,-thickness);
+          edge(this.fx,p,n,thickness,.61*life*life,glow,hero,i||j!==b.count-1);
+        }
+      }
+      return;
+    }
     for(let j=b.count-1;j>=0;j--){
       const v=at(j),life=clamp(1-(this.time-v.time)/TRAIL_LIFE);
       n.copy(v.tip).sub(v.root);
