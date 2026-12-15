@@ -7,14 +7,14 @@ Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng
 ## Chơi
 
 - **Sảnh**: kéo để xoay, lăn chuột hoặc chụm hai ngón để thu phóng. **Nhân vật** mở góc xem cận. **Kiếm thuật** thử từng chiêu không cần nạp nộ. **Vào trận** bắt đầu lượt mới.
-- **Trong trận**: nhảy, nối đòn mặt đất và trên không, né về phía đang di chuyển. Địch báo đòn trước khi đánh. Khi lính gác đỡ đòn trực diện, hãy áp sát từ sau lưng, đánh trên không hoặc dùng kỹ năng.
+- **Trong trận**: nhấp chuột trái vào sân để đánh một lần, giữ để nối đòn. Có thể nhảy, nối đòn trên không hoặc né về phía đang di chuyển. Địch báo đòn trước khi đánh. Khi lính gác đỡ đòn trực diện, hãy áp sát từ sau lưng, đánh trên không hoặc dùng kỹ năng.
 - **Vạn Ảnh**: nhấn **R** khi đầy nộ. Máy quay tiến sát mắt nhân vật trong 0,175 giây rồi mở rộng ngay nhát đầu. Bật **Giảm chuyển động** để giữ góc nhìn thường mà không đổi nhịp đánh.
 - **Chế độ ảnh**: thời gian giao chiến dừng. Kéo để xoay; giữ Alt rồi kéo hoặc kéo bằng nút phải để dịch khung. Lăn chuột để thu phóng. **S** tải PNG của khung hình 3D, không kèm giao diện.
 
 | Hành động | Cổ điển (mặc định) | WASD |
 | --- | --- | --- |
 | Di chuyển | Phím mũi tên | WASD hoặc phím mũi tên |
-| Đánh / nối đòn | J hoặc A | J |
+| Đánh / nối đòn | J, A hoặc chuột trái | J hoặc chuột trái |
 | Nhảy / né | Space / Shift | Space / Shift |
 | Ảnh Bộ / Thăng Vân / Hồi Phong | Q / W / E | Q / F / E |
 | Vạn Ảnh (đầy nộ) | R | R |
@@ -47,6 +47,7 @@ npm run verify -- --cpu
 - `npm run verify` chạy thêm biên dịch shader và mở bản HTML ngoại tuyến bằng Chromium trong sandbox. Đặt biến môi trường `BROWSER` thành đường dẫn trình duyệt Chromium nếu không tự tìm thấy. Trên Linux, `NATIVE_ANGLE=0` trả về cấu hình ANGLE mặc định thay vì yêu cầu Vulkan.
 - `PROOFS=1 REQUIRE_HDR=1 REQUIRE_WEBGPU=1 npm run verify` yêu cầu cả hai backend và mục tiêu 16-bit, lưu ảnh PNG lấy trực tiếp từ canvas cùng báo cáo tại `evidence/local/`. Các ảnh thử không được đưa vào Git. Đọc lại canvas khác với kiểm tra hiển thị trên màn hình vật lý.
 - `node tools/gallery.cjs` chụp giao diện cảm ứng giả lập, theo dõi đòn nối và hai lượt Vạn Ảnh tích nộ từ trận thật. Dùng `TOUCH_DUEL=1 PHONE_WIDTH=320 PHONE_HEIGHT=568 RIGHT_FIRST=1 CHECK_MODAL=1 CUT_FRAMES=1 node tools/gallery.cjs` để kiểm tra khung dọc, đổi hướng và tạm dừng khi tung chiêu bằng bàn phím. Chế độ `PHONE_ONLY=1` thử riêng thao tác chạm, giữ và kéo.
+- `CHECK_LAYOUT=1 MOUSE_ATTACK=1 node tools/gallery.cjs` giữ chuột từ đòn đầu qua trọn ba đợt giao chiến, kiểm tra vị trí số liên kích và gợi ý phá thủ sau khi hiện xong. Thay `MOUSE_ATTACK=1` bằng `TOUCH_DUEL=1 PHONE_WIDTH=320 PHONE_HEIGHT=568` để chạy lại cùng nhịp phím ở khung dọc có nút cảm ứng.
 - `CHECK_SURFACE=1 FLOOR_ONLY=1 SLASH_FRAMES=1 WIDE_ONLY=1 QUALITY=High node tools/gallery.cjs` so sánh cùng một khung hình khi tắt vân đá nổi hoặc phản chiếu. Bài kiểm tra này theo sát 19 khung liên tiếp trong một chuỗi đòn thật, không phải phép đo FPS.
 - `node tools/benchmark.cjs` chạy RAF thực trong Chromium sandbox ở 1280 × 720, đo 12 giây sảnh sau khi khởi động và ít nhất 30 giây giao chiến bằng giữ J. Có thể đặt `WIDTH`, `HEIGHT`, `QUALITY`. Không mở thêm tác vụ dùng GPU khi đo. Đây là tải kiểm tra cố định, không phải số đo cho cả game hoặc màn hình thiết bị khác.
 - Mở `Legue-Of-Sm.html?diagnostics=1` để đo nhịp khung hình bằng `Legue.timings()`. Mẫu là `[mốc thời gian, độ dài khung tính bằng ms, cảnh, rộng, cao]`, từ vòng lặp trình duyệt. Không suy ra FPS từ video dựng theo bước cố định.

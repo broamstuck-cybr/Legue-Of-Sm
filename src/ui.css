@@ -141,6 +141,7 @@ h3,.sup{font-size:.79em;letter-spacing:.23em;font-weight:500;text-transform:uppe
 #combo span{font:400 3em/1 var(--serif);font-variant-numeric:tabular-nums}
 #combo small{color:var(--gold);text-transform:uppercase;letter-spacing:.14em}
 .touch-controls{display:none}
+#ui:not([data-scene="battle"]) #toast[data-kind="combat"]{display:none!important}
 .touch-guide{display:none}
 @media (pointer:coarse){
   .touch-guide{display:block;margin:0 0 1.35em;border-bottom:1px solid var(--hair);padding-bottom:1.18em}
@@ -250,8 +251,15 @@ h3,.sup{font-size:.79em;letter-spacing:.23em;font-weight:500;text-transform:uppe
   .return{min-height:calc(var(--tap) + 2px)}
 }
 @media (max-width:366px) and (max-aspect-ratio:1/1){
-  #ui[data-scene="battle"] #toolbar{top:calc(var(--t) + 5em)}
+  #ui[data-scene="battle"]{--battle-tools-top:calc(var(--t) + 5rem)}
+  #ui[data-scene="battle"] #toolbar{top:var(--battle-tools-top)}
   #ui[data-scene="battle"] #fps{top:var(--t)}
+  #combo{
+    top:var(--battle-tools-top);flex-direction:column;align-items:flex-start;gap:.12em;
+    background:#081116e8;border-left:1px solid var(--hair);padding:.24em .5em;
+  }
+  #combo span{font-size:2.05em}
+  #combo small{font-size:.72em;letter-spacing:.12em;white-space:nowrap}
 }
 @media (max-width:425px){
   .art{--disc:44px}
@@ -426,4 +434,30 @@ h3,.sup{font-size:.79em;letter-spacing:.23em;font-weight:500;text-transform:uppe
   .film-title{position:absolute;inset:max(13vh,5em) var(--l) auto;transform:none;align-items:center;justify-content:center;gap:.8em;text-align:left}
   .film-title .seal{width:2.35em;margin:0}
   .film-title .chapter{margin:.5em 0 0;letter-spacing:.19em}
+}
+
+/* Gatekeeper teaching hint: above the stage, never between the two thumbs. */
+@media (pointer:coarse){
+  #ui[data-scene="battle"] #toast[data-kind="combat"]{
+    top:calc(var(--battle-tools-top,var(--t)) + var(--tap) + 12px);bottom:auto;
+    max-width:min(calc(100vw - var(--l) - var(--r)),24rem);
+    border-bottom:1px solid var(--hair);line-height:1.45;
+  }
+}
+@media (pointer:coarse) and (min-width:367px) and (max-aspect-ratio:1/1){
+  #ui[data-scene="battle"] #toast[data-kind="combat"]{top:calc(var(--t) + 8.8rem)}
+}
+/* In a landscape phone's short playfield, use the free header column.
+   Leave both the nameplate and the right-hand tool strip at their real sizes. */
+@media (pointer:coarse) and (aspect-ratio > 1/1) and (min-width:540px){
+  #ui[data-scene="battle"] #toast[data-kind="combat"]{
+    top:var(--t);left:calc(var(--l) + clamp(156px,18vw,350px) + 5rem);
+    right:calc(var(--r) + 4 * var(--tap) + 1rem);width:auto;margin-inline:auto;translate:none;
+  }
+}
+@media (pointer:coarse) and (aspect-ratio > 1/1) and (max-width:539px){
+  #ui[data-scene="battle"] #toast[data-kind="combat"]{
+    top:calc(var(--t) + 5.1rem);left:calc(var(--l) + 10rem);right:var(--r);
+    width:auto;translate:none;
+  }
 }

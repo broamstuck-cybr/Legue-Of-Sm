@@ -169,7 +169,7 @@ function text(el,v){v=String(v);if(el.textContent!==v)el.textContent=v}
 function attr(el,k,v){v=String(v);if(el.getAttribute(k)!==v)el.setAttribute(k,v)}
 function bindGuide(classic){
   const pair=[
-    ['Di chuyển',classic?'Phím mũi tên':'W A S D / Mũi tên'],['Đánh / Liên kích',classic?'J / A':'J'],['Nhảy','Space'],['Né','Shift'],
+    ['Di chuyển',classic?'Phím mũi tên':'W A S D / Mũi tên'],['Đánh / Liên kích',classic?'J / A':'J'],['Nhấp / Giữ để đánh','Chuột trái'],['Nhảy','Space'],['Né','Shift'],
     [arts.q[0],'Q'],[arts.w[0],classic?'W':'F'],[arts.e[0],'E'],[arts.r[0],'R · Đầy nộ'],
     ['Chụp ảnh','C'],['Âm thanh','M'],['Ẩn giao diện','H'],['Menu / Quay lại','Esc'],
     ['Xoay / Thu phóng','Kéo / Cuộn']
@@ -265,11 +265,11 @@ export class UI {
     this.updatePrefs(prefs,false,'',false);
   }
 
-  toast(message){
+  toast(message,kind='general'){
     const el=this.el.toast;
     clearTimeout(this.timer);
     if(!message){show(el,false);return}
-    text(el,message);show(el,true);
+    attr(el,'data-kind',kind);text(el,message);show(el,true);
     this.timer=setTimeout(()=>show(el,false),3300);
   }
 

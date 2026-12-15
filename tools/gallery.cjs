@@ -9,6 +9,8 @@ const quality=process.env.QUALITY||'Balanced';
 const reduced=!!process.env.REDUCED,duelTouch=!!process.env.TOUCH_DUEL;
 const detailed=!!process.env.CUT_FRAMES,turn=!!process.env.RIGHT_FIRST;
 const interrupt=!!process.env.CHECK_MODAL;
+const holdMouse=!!process.env.MOUSE_ATTACK;
+const auditLayout=!!process.env.CHECK_LAYOUT;
 const surfacePairs=!!process.env.CHECK_SURFACE;
 const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
 const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
@@ -201,6 +203,19 @@ async function inspect(browser,portrait=false){
     await record('phone-pause',true);
     await key('Escape');assert.equal((await step()).mode,'battle');
     report.afterPause=await inputInfo();
+    await key('Escape');await button('stop','retry');await step(55);
+    // Two independent native contacts share a tick. Move in depth so that
+    // a strike's own forward motion cannot masquerade as joystick input.
+    const push={...stick,id:5},cut={...hit,id:6};
+    await touch('touchStart',push,cut);
+    await touch('touchMove',{...push,y:push.y-pad.w*.34},cut);
+    const paired=await read(10);
+    assert.equal(paired.move,'attack1');assert.ok(paired.z<-.075,'stick lost to attack');
+    await touch('touchCancel');
+    const reset=await read(26),stopped=await read(8);
+    assert.equal(reset.move,'');assert.equal(stopped.move,'');
+    assert.ok(Math.abs(stopped.z-reset.z)<.001,'stuck joystick after cancel');
+    report.touch.paired={move:paired.move,z:paired.z,afterCancel:[reset.z,stopped.z]};
     await native.detach();
     await page.close();return;
   }
@@ -246,20 +261,57 @@ async function inspect(browser,portrait=false){
     [1215,'oni-start'],[1222,'oni-cutin'],[1225,'oni-contact'],[1239,'oni-return'],
     [1278,'oni-finale'],[1304,'oni-recovery']
   ]);
+  const hold=async down=>{
+    if(!holdMouse)return down?page.keyboard.down('j'):page.keyboard.up('j');
+    if(down){
+      await page.mouse.move(viewport.width*.51,viewport.height*.55);
+      await page.mouse.down({button:'left'});
+    }else await page.mouse.up({button:'left'});
+  };
   const flow=[];
+  report.attackSource=holdMouse?'primary mouse':'keyboard J';
   for(let frame=0;frame<1750&&current.mode==='battle';frame++){
     if(frame%45===0){
       const k='qwer'[(frame/45)%4];
       report.input.push({frame,k,rage:current.combat.rage});
       await key(k);
     }
-    if(frame===0)await page.keyboard.down('j');
+    if(frame===0)await hold(true);
     if(turn&&frame===682)await page.keyboard.down('ArrowRight');
     if(turn&&frame===683)await page.keyboard.up('ArrowRight');
     current=await step();
     const {hero,enemies,time,combo,rage,cooldowns,wave,hitstop}=current.combat;
     flow.push([frame,time,wave,hero.move,hero.phase,hero.hp,hero.x,hero.y,hero.z,combo,rage,
       cooldowns,hitstop,...enemies.map(e=>[e.hp,e.x,e.y,e.z])]);
+    if(auditLayout){
+      if(!report.layout)report.layout={};
+      const label=wave===3&&!report.layout.guard?'guard':combo>=10&&!report.layout.double?'double':'';
+      if(label){
+        const boxes=await page.evaluate(async()=>{
+          // The entrance starts a few pixels below its final position. Check
+          // the actual resting boxes; reading before layout can miss overlap.
+          const toast=document.querySelector('#toast');
+          if(!toast.hidden)await Promise.all(toast.getAnimations().map(a=>a.finished));
+          const entries=['#combo','#toolbar','#toast','.vitals','#move-pad','#touch-hit','#battle .art-q','#battle .art-r'];
+          return Object.fromEntries(entries.map(id=>{
+            const node=document.querySelector(id);
+            const rect=node.getBoundingClientRect();
+            return [id,{...rect.toJSON(),text:node.textContent.trim().slice(0,90)}];
+          }));
+        });
+        const important=boxes[label==='double'?'#combo':'#toast'];
+        assert.ok(important.width>0&&important.height>0&&important.left>=0&&important.right<=viewport.width);
+        if(label==='guard')assert.match(important.text,/thế thủ/);
+        const sep={};
+        for(const [name,box] of Object.entries(boxes)){
+          if(!box.width||!box.height||box===important)continue;
+          sep[name]=Math.max(important.top-box.bottom,box.top-important.bottom,important.left-box.right,box.left-important.right);
+          assert.ok(sep[name]>=3,label+' too close to '+name+': '+sep[name].toFixed(2));
+        }
+        report.layout[label]={frame,wave,combo,boxes,sep};
+        await record('hud-'+label,true);
+      }
+    }
     if(hero.move==='r'||shots.has(frame)){
       report.events.push({frame,mode:current.mode,move:hero.move,phase:hero.phase,time,wave,combo,hitstop,
         rage,hero:hero.hp,foes:enemies.map(e=>e.hp),camera:current.camera,lens:current.lens});
@@ -273,7 +325,7 @@ async function inspect(browser,portrait=false){
       await record('interrupted',true);
       await key('Escape');
       // A pause releases held keys, just as focus loss does during play.
-      await page.keyboard.up('j');await page.keyboard.down('j');
+      await hold(false);await hold(true);
       const resumed=await step(1,0);
       assert.equal(resumed.mode,'battle');assert.deepEqual(resumed.combat,current.combat);
       assert.deepEqual(resumed.camera,current.camera);report.resumed=true;
@@ -297,7 +349,7 @@ async function inspect(browser,portrait=false){
     if(inspectPaving&&frame===(tracePaving?51:41))break;
     if(firstOnly&&frame===765)break;
   }
-  await page.keyboard.up('j');
+  await hold(false);
   if(inspectPaving){
     assert.equal(current.mode,'battle');
     report.paving={frames:flow.length,simulationHash:digest(JSON.stringify(flow))};
@@ -307,6 +359,7 @@ async function inspect(browser,portrait=false){
   const earned=await page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='ultimate'));
   assert.equal(earned.length,firstOnly?1:2);
   report.duel={frames:flow.length,hp:current.combat.hero.hp,earned,simulationHash:digest(JSON.stringify(flow))};
+  if(auditLayout&&!firstOnly)assert.ok(report.layout.double&&report.layout.guard);
   if(!firstOnly)await record('victory',true);
   await page.close();
 }

@@ -109,7 +109,7 @@
     "microSurfaceFiligree": 73,
     "lightingReflections": 79,
     "combatVfx": 79,
-    "uiCraft": 78,
+    "uiCraft": 81,
     "fpsStability": 50
   },
   "workstreams": [
@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Six native WebGL 2 replay manifests: 198 gallery samples across 1280×720, 375×667 and 320×568, including a legal rightward reversal, paused first insert and reduced-motion control. Normal/reduced/prior victory state hash bddf275d for 1,523 steps; both reversed variants 72a0c958 over 766. Both HDR targets passed package smoke; these are not frame-time results.",
-      "next": "Keep both touch contacts independent; inspect the combo count next to the right toolbar at 320 px and validate the on-screen guard hint without blocking skills."
+      "evidence": "A held primary mouse on desktop, keyboard on 320×568 and keyboard on 740×360 earned two real Vạn Ảnh casts in separate complete runs. All three resolve to the same bddf275d digest and 106/160 HP after 1,523 ticks. A 375×667 two-touch attack moved 0.233 m in depth and showed zero drift after simultaneous cancellation. Native 16F dual-backend smoke and settings checks passed. Fixed-clock galleries do not imply sustained FPS or physical handset performance.",
+      "next": "Smooth the f43–45 tip trail that comes from live poses, keep the authored contact crescent and strike timing, then inspect posture and reflection under a real freeze."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "combat-04-pointer",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":79,"uiCraft":81,"fpsStability":50},
+      "scoreRationale": "Subjective six-view review: two-digit combo and fully settled hint clear the 320 and 740 controls. Physical touch hardware, small font comfort and longer sessions remain open.",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Primary-button battle actions, narrow combo count and contextual guard hint only",
+      "packageSha256": "c57e387df3a21c78dec77fbb3719234b9cfb2ce9bbed8992a949c5641075f4e2",
+      "tests": 51,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          44
+        ],
+        "coarseJsHeapBytes": [
+          167000000,
+          167000000,
+          167000000,
+          167000000
+        ],
+        "lobby": {
+          "fps": 31.28,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.97,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "A held primary mouse on desktop, keyboard on 320×568 and keyboard on 740×360 earned two real Vạn Ảnh casts in separate complete runs. All three resolve to the same bddf275d digest and 106/160 HP after 1,523 ticks. A 375×667 two-touch attack moved 0.233 m in depth and showed zero drift after simultaneous cancellation. Native 16F dual-backend smoke and settings checks passed. Fixed-clock galleries do not imply sustained FPS or physical handset performance.",
+      "next": "Smooth the f43–45 tip trail that comes from live poses, keep the authored contact crescent and strike timing, then inspect posture and reflection under a real freeze."
+    },
     {
       "id": "rain-on-chipped-courses",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":79,"uiCraft":78,"fpsStability":50},

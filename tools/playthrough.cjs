@@ -233,6 +233,37 @@ async function play(b){
   assert.equal(pause.mode,'pause');assert.equal(pause.combat.time,paused.combat.time);
   await button('retry','#stop');const retry=await step(27);
   assert.equal(retry.combat.wave,1);assert.equal(retry.combat.rage,0);assert.equal(retry.combat.cooldowns.q,0);
+  // Use real host pointer capture, including a release over a non-game target.
+  const x=viewport.width*.56,y=viewport.height*.54;
+  const swings=()=>page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='swing'&&c.event.actorId===0).length);
+  const before=await swings();
+  for(const button of ['right','middle'])await page.mouse.click(x,y,{button});
+  assert.equal((await step(5)).combat.hero.move,'');
+  await page.mouse.click(x,y);
+  const tap=(await step(3)).combat.hero.move;
+  assert.equal(tap,'attack1');
+  await step(12);
+  assert.equal(await swings(),before+1,'click continued after release');
+  await key('Escape');await button('retry','#stop');await step(27);
+  await page.mouse.move(x,y);await page.mouse.down();
+  assert.equal((await step(3)).combat.hero.move,'attack1');
+  await page.keyboard.down('j');
+  const box=await page.locator('#toolbar [data-act="pause"]').boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:4});
+  await page.mouse.up();
+  const overlap=await step(7);
+  assert.equal(overlap.mode,'battle');assert.equal(overlap.combat.hero.move,'attack2');
+  await page.keyboard.up('j');
+  await step(16);
+  assert.equal(await swings(),before+3,'mouse or key remained held');
+  await key('Escape');await button('retry','#stop');await step(27);
+  await page.mouse.move(x,y);await page.mouse.down();
+  await step(3);await key('Escape');assert.equal((await step()).mode,'pause');
+  await key('Escape');await step(15);
+  await page.mouse.up();
+  assert.equal(await swings(),before+4,'pause did not clear a held pointer');
+  report.pointer={tap,overlap:overlap.combat.hero.move,observedSwings:await swings()-before};
+  await key('Escape');await button('retry','#stop');await step(27);
   await key('w');assert.equal((await step(3)).combat.hero.move,'w');
   await key('Escape');await button('lobby','#stop');await step(23);
   if(report.gl.webgpuAvailable){

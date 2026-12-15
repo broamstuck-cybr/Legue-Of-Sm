@@ -34,7 +34,8 @@ export function binding(code,classic){
 }
 export class Controls {
   constructor(host,app){
-    this.app=app;this.keys=new Set();this.pad={x:0,z:0};this.points=new Map();
+    this.app=app;this.host=host;this.keys=new Set();this.pad={x:0,z:0};this.points=new Map();
+    this.mouseAttack=undefined;
     const unlock=()=>{if(app.prefs.audio&&!app.capture)app.audio.unlock()};
     window.addEventListener('pointerdown',unlock,{capture:true});
     window.addEventListener('keydown',e=>{if(!e.repeat)unlock()},{capture:true});
@@ -43,11 +44,19 @@ export class Controls {
     const enabled=()=>['photo','lobby','preview'].includes(app.mode);
     host.addEventListener('pointerdown',e=>{
       if(app.mode==='intro'){app.action('skip');return}
+      if(app.mode==='battle'&&e.pointerType==='mouse'){
+        if(e.target.tagName!=='CANVAS'||!e.isPrimary||e.button!==0||this.mouseAttack!==undefined)return;
+        host.setPointerCapture(e.pointerId);
+        this.mouseAttack=e.pointerId;
+        app.action('input','attack');
+        return;
+      }
       if(app.hidden&&e.pointerType!=='mouse'&&!enabled()){app.action('hide');return}
       if(!enabled())return;
       this.points.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:false});host.setPointerCapture(e.pointerId);
     });
     host.addEventListener('pointermove',e=>{
+      if(e.pointerId===this.mouseAttack&&!(e.buttons&1))this.endMouseAttack();
       const pt=this.points.get(e.pointerId);
       if(!pt||!enabled())return;
       const mx=e.clientX,my=e.clientY,dx=mx-pt.x,dy=my-pt.y;
@@ -63,16 +72,28 @@ export class Controls {
       pt.x=mx;pt.y=my;
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(type,e=>{
+      if(e.pointerId===this.mouseAttack)this.endMouseAttack();
       if(type==='pointerup'&&app.hidden&&this.points.get(e.pointerId)?.moved===false)app.action('hide');
       this.points.delete(e.pointerId);
     });
+    // A chord can release the left button while the right stays down; pointerup
+    // fires for the last button only. Never clear touch attack or keyboard here.
+    window.addEventListener('mouseup',e=>{if(e.button===0&&!e.sourceCapabilities?.firesTouchEvents)this.endMouseAttack()},{capture:true});
+    window.addEventListener('blur',()=>this.endMouseAttack());
     host.addEventListener('wheel',e=>{
       if(!enabled())return;
       e.preventDefault();app.camera.dolly(clamp(e.deltaY*(e.deltaMode?.024:.00108),-.42,.42));
     },{passive:false});
     host.addEventListener('contextmenu',e=>e.preventDefault());
   }
+  endMouseAttack(){
+    const id=this.mouseAttack;
+    if(id===undefined)return;
+    this.mouseAttack=undefined;
+    if(this.host.hasPointerCapture(id))this.host.releasePointerCapture(id);
+  }
   clear(){
+    this.endMouseAttack();
     this.keys.clear();this.points.clear();this.pad={x:0,z:0};this.hold=false;
     this.app.ui.endMove();
     this.app.combat.clearInput();
@@ -81,7 +102,7 @@ export class Controls {
     const wasd=this.app.prefs.layout==='wasd',on=k=>this.keys.has(k);
     const axis=(k,l)=>+(on('Arrow'+k)||(wasd&&on('Key'+l)));
     return {x:axis('Right','D')-axis('Left','A')+this.pad.x,z:axis('Down','S')-axis('Up','W')+this.pad.z,
-      attack:this.hold||on('KeyJ')||(!wasd&&on('KeyA'))};
+      attack:this.mouseAttack!==undefined||this.hold||on('KeyJ')||(!wasd&&on('KeyA'))};
   }
   down(e){
     if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented||e.isComposing||e.code==='Tab')return;

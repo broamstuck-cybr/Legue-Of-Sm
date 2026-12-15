@@ -103,7 +103,7 @@ class Game {
       this.camera.impact(e);this.flashTimes.set(e.actorId,{time:this.impactClock,strength:e.guarded?.38:1});
       if(e.type==='hit')this.impactAt=this.impactClock;
     }
-    if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.');
+    if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.','combat');
   }
   persist(){if(!capture)save(this.prefs)}
   async preference({key,value}){
@@ -143,6 +143,7 @@ class Game {
   }
   startBattle(){
     this.change('battle');this.camera.reset();this.effects.clear();
+    this.ui.toast(''); // A quick retry must not inherit the previous guard hint.
     this.showcase=false;this.cast=null;
     this.entry=this.prefs.reducedMotion?0:.8;this.camera.begin(this.entry);
     this.flashTimes.clear();this.impactAt=-1;this.combat.start();this.play('enter');
