@@ -61,7 +61,7 @@ function deck(r){
       let w=r(1.15,2.15),X=x+w*.5;
       let tile=oct(X,-.021+r(-.002,.002),z,w*.5-.014,.487,r(.027,.147));
       for(let p of tile){p.x+=r(-.014,.014);p.z+=r(-.015,.015)}
-      const ring=tile.map(p=>V(lerp(X,p.x,.977),-.011+r(-.001,.001),lerp(z,p.z,.968)));
+      const ring=tile.map(p=>V(lerp(X,p.x,.977),.0018+r(-.00043,.00043),lerp(z,p.z,.968)));
       const shade=r(.58,1.32),c=mul((j%3?shale:[.175,.178,.151]),shade);
       edges(g,tile.map(p=>V(p.x,-.107,p.z)),tile,ink,STONE,.84);
       edges(g,tile,ring,mul(c,1.5),STONE,1);cap(g,ring,c,FLOOR,true,1,.35);
@@ -70,7 +70,7 @@ function deck(r){
   }
   for(const z of [3.55])for(let j=-9;j<9;j++){
     const len=1.96;
-    for(const s of [-1,1])g.quad(V(j*2,-.006,z+.021*s),V(j*2+len,-.006,z+.021*s),V(j*2+len,-.006,z+.065*s),V(j*2,-.006,z+.065*s),bronze,IRON,.7,UP);
+    for(const s of [-1,1])g.quad(V(j*2,.004,z+.021*s),V(j*2+len,.004,z+.021*s),V(j*2+len,.004,z+.065*s),V(j*2,.004,z+.065*s),bronze,IRON,.7,UP);
   }
   dais(g,r);
   return g.seal();
@@ -379,7 +379,7 @@ function ruins(r,lights){
   }
   for(let j=0;j<239;j++){
     const x=r(-16,16),z=r(-4.2,3.7);if(abs(z)<1.85&&r()>.22)continue;
-    const w=r(.023,.081),a=r(0,TAU),Y=x*x+z*z<4.68?.009:-.005;
+    const w=r(.023,.081),a=r(0,TAU),Y=x*x+z*z<4.68?.009:.005;
     const p=V(x,Y,z),dir=V(sin(a)*w,.003,cos(a)*w),side=V(-dir.z*.53,.007,dir.x*.53);
     const c=r()>.32?[.41,.087,.028]:[.238,.098,.031];
     g.tri(p.clone().sub(dir),p.clone().add(side),p.clone().add(dir),c,CLOTH,1,.44,true);

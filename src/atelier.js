@@ -93,7 +93,12 @@ export function heroPalette(source){
     // The cap inclines toward the clavicle but preserves the raised sleeve's roll.
     const cap=qOf(mats[shoulder]).slerp(qOf(mats[2]),.217);
     mats[28+i]=loc(V().setFromMatrixPosition(mats[shoulder]),cap,V().setFromMatrixScale(mats[2]));
-    mats[18+i]=mats[knee+1].clone().multiply(M().makeTranslation(0,-.081,.095));
+    // Keep the toe tip planted as the welt flexes under a rising heel. This
+    // pivot exactly matches the neutral last and the entrance solver's .174.
+    const boot=mats[knee+1],e=boot.elements;
+    const heelRise=Math.asin(clamp(-e[9]/Math.hypot(e[8],e[9],e[10]),0,.43));
+    mats[18+i]=boot.clone().multiply(M().makeTranslation(0,-.104,.174))
+      .multiply(M().makeRotationX(-heelRise*.62)).multiply(M().makeTranslation(0,.023,-.079));
   }
   for(const [joint,inverse] of bind)if(mats[joint])mats[joint]=M().multiplyMatrices(mats[joint],inverse);
   return mats;

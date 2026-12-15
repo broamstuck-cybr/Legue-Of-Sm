@@ -11,6 +11,8 @@ In a fresh Blender process (tested with 5.3):
 ```sh
 blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
   --python "$PWD/art/atelier.py" -- --bake
+blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
+  --python "$PWD/art/travel.py" -- --bake
 node tools/check-skin.cjs
 npm run build
 ```

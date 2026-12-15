@@ -149,7 +149,9 @@ export class Renderer {
       u.set([a.lit??a.flash??0,a.dissolve||0,0,0],148+i*4);
       for(let k=0;k<2;k++){
         const foot=a.feet?.[k];if(!foot)continue;
-        u.set([foot.x,foot.z,foot.y,clamp(1-foot.y*1.5)*(1-(a.dissolve||0))],84+(i*2+k)*4);
+        const [heel,toe]=a.soles?.[k]||[foot,foot];
+        u.set([heel.x,heel.z,heel.y,clamp(1-min(heel.y,toe.y)*1.6)*(1-(a.dissolve||0))],84+(i*2+k)*4);
+        u.set([toe.x,toe.z,toe.y,a.scale||1],180+(i*2+k)*4);
       }
     }
     const setView=(mat,e,w,h,reflect)=>{

@@ -32,6 +32,8 @@ for(const name of [1,2,4,5,7,8,24,25,28,29])assert.ok(slots.has(name));
 assert.ok(weighted>1000&&edges.size>3000);
 const samples=Array.from(edges.values()),temp=V();
 let largest=0,smallest=Infinity,outliers=0,total=0,frames=0,maxAt,minAt;
+const shoePoints=points.filter(p=>[12,15,18,19].includes(p.s)&&p.p.y<.004);
+let minSole=Infinity,maxSole=-Infinity;
 function measure(actor,t,scene=0){
   const mats=heroPalette(pose(actor,t,1/60,scene,-.125));
   for(const point of points){
@@ -39,6 +41,11 @@ function measure(actor,t,scene=0){
     if(!mats[s]||(w&&!mats[other]))throw Error('Missing driven clothed joint');
     world.copy(p).applyMatrix4(mats[s]);
     if(w)world.lerp(temp.copy(p).applyMatrix4(mats[other]),w);
+  }
+  if(wardrobeSets.has('Travel')&&scene===1){
+    let floor=Infinity;
+    for(const p of shoePoints)floor=Math.min(floor,p.world.y);
+    minSole=Math.min(minSole,floor);maxSole=Math.max(maxSole,floor);
   }
   const at=actor.move?actor.move+':'+actor.phase.toFixed(3):'entrance:'+t.toFixed(3);
   for(const [a,b,d] of samples){
@@ -65,5 +72,6 @@ for(const move of ['attack1','attack2','attack3','air1','air2','q','w','e','r'])
   }
 }
 console.log(JSON.stringify({sets:[...wardrobeSets],vertices:points.length,triangles:i.length/3,
-  weighted,driven:[...slots].sort((a,b)=>a-b),frames,edges:samples.length,total,smallest,minAt,largest,maxAt,outliers}));
+  weighted,minSole,maxSole,driven:[...slots].sort((a,b)=>a-b),frames,edges:samples.length,total,smallest,minAt,largest,maxAt,outliers}));
+if(wardrobeSets.has('Travel'))assert.ok(minSole>.001&&maxSole<.005,'support sole not held at the stone');
 assert.ok(smallest>.45&&largest<1.55&&outliers/total<.0001,'unacceptable cloth stress');

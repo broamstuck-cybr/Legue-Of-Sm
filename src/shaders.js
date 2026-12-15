@@ -4,7 +4,7 @@
   remapped to [-w,w]. All screen sample coordinates here are bottom-up.
 */
 export const BONE_COUNT=256;
-export const UNIFORM_FLOATS=16*3+4*9+4*16+4*8;
+export const UNIFORM_FLOATS=16*3+4*9+4*16+4*8+4*16;
 const uniformFields=[
   ['mat4','vp'],['mat4','ivp'],['mat4','sunVP'],
   ['vec4','eyeT'],['vec4','sun'],['vec4','size'],['vec4','fx'],['vec4','opt'],
@@ -24,12 +24,12 @@ precision highp int;
 precision highp sampler2DArray;
 precision highp sampler2D;
 layout(std140) uniform Frame { ${uniformFields.map(([t,n])=>t+' '+n+';').join('\n')}
-vec4 feet[16]; vec4 actors[8]; } u;
+vec4 feet[16]; vec4 actors[8]; vec4 toe[16]; } u;
 layout(std140) uniform Pose { mat4 mat[256]; } skin;
 `;
   return `diagnostic(off,derivative_uniformity);
 struct Frame { ${uniformFields.map(([t,n])=>n+':'+wg(t)+',').join('\n')}
-feet:array<vec4f,16>,actors:array<vec4f,8>, }
+feet:array<vec4f,16>,actors:array<vec4f,8>,toe:array<vec4f,16>, }
 struct Pose { mat:array<mat4x4f,256> }
 @group(0) @binding(0) var<uniform> u:Frame;
 @group(0) @binding(1) var<uniform> skin:Pose;
@@ -216,7 +216,15 @@ const SURFACE=`
       vec2 sep=pos.xz-foot.xy;
       float d=dot(sep,sep);
       if(d<0.55&&foot.w>0.0){
-        contact=contact*(1.0-min(0.86,foot.w*(0.78*exp(-d*49.0)+0.4*exp(-d*5.8))));
+        vec4 toe=u.toe[j];
+        vec2 soleAxis=toe.xy-foot.xy;
+        float slide=sat(dot(sep,soleAxis)/max(0.0001,dot(soleAxis,soleAxis)));
+        vec2 projected=sep-soleAxis*clamp(slide,0.093,0.893);
+        float heelHeight=max(0.0,mix(foot.z,toe.z,slide)-pos.y);
+        float footprint=dot(projected,projected)/(toe.w*toe.w);
+        float sharp=exp(-footprint*168.0-heelHeight*24.0);
+        float shelter=exp(-footprint*19.2-heelHeight*4.8);
+        contact=contact*(1.0-min(0.944,foot.w*(0.786*sharp+0.295*shelter)));
       }
     }
   }

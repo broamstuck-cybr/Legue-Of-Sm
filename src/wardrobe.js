@@ -215,6 +215,9 @@ function belts(g,red){
     }
   }
   for(const s of [-1,1])lock(g,[[s*.011,.082,.127],[s*.016,-.044,.166],[s*.056,-.157,.198],[s*.078,-.268+s*.033,.207],[s*.085,-.346+s*.056,.223]],.023,tint,mul(tint,1.26),CLOTH,9,.18);
+  sheath(g,red);
+}
+function sheath(g,red){
   // Scabbard on the left hip counterbalances the shoulder armour.
   const path=[V(.165,.104,.07),V(.205,.045,-.153),V(.246,-.109,-.531),V(.284,-.183,-.825)];
   cord(g,path,t=>.0184-.005*t,ink,ARMOR,11);
@@ -354,7 +357,8 @@ export function outfit(g,kind,offset){
   const red=kind==='ronin',monster=kind==='fiend'||kind==='oni',hero=kind==='hero';
   const joint=i=>g.bone=offset+i;
   const tailored=hero&&wardrobeSets.has('Atelier');
-  joint(1);belts(g,red||monster);
+  const travelling=hero&&wardrobeSets.has('Travel');
+  joint(1);if(travelling)sheath(g,false);else belts(g,red||monster);
   joint(2);if(!tailored)torso(g,red||monster);
   if(monster){
     for(let j=0;j<4;j++){
@@ -372,7 +376,7 @@ export function outfit(g,kind,offset){
     joint(j);upperArm(g,s,red,monster,tailored);
     joint(j+1);if(!tailored)forearm(g,s,red,monster);
     joint(j+2);hand(g,s,red,monster);
-    for(let part=0;part<3;part++){joint(j+6+part);legs(g,s,red,monster,part)}
+    if(!travelling)for(let part=0;part<3;part++){joint(j+6+part);legs(g,s,red,monster,part)}
   }
   joint(16);blade(g,red,monster);
 }

@@ -100,13 +100,13 @@ def influences(obj,p):
         if y>-.169 and 'Underglove' in obj.name:return 24+(j==8),.211*smooth(-.169,.037,y)
         if y<-.19:return j+1,smooth(-.205,-.304,y)
     if j==1 and group in ('08','09'):
-        return 10 if obj.get('side',x)<0 else 13,.79*smooth(.044,-.271,y)
+        return 10 if obj.get('side',x)<0 else 13,.428*smooth(.112,-.402,y)
     if j in (10,13):
-        if y>-.18:return 1,smooth(-.18,.052,y)
-        return 26+(j==13),smooth(-.279,-.478+.025*z/.085,y)
+        if y>-.226:return 1,.452*smooth(-.226,.076,y)
+        return 26+(j==13),.835*smooth(-.26,-.486+.011*z/.085,y)
     if j in (11,14):
-        if y>-.16:return 26+(j==14),smooth(-.155,.029,y)
-        return j+1,smooth(-.315,-.459,y)
+        if y>-.196:return 26+(j==14),.79*smooth(-.195,.035,y)
+        return j+1,.864*smooth(-.265,-.468,y)
     if j in (12,15):return 18+(j==15),smooth(.051,.146,z)
     if j==17:
         return 30,smooth(.028,.204,-x*.81-z*.51)

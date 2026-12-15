@@ -157,6 +157,7 @@ export class Fighters {
       for(let j=1;j<palette.length;j++)if(palette[j])palette[j].toArray(buffer,(j+offset)*16);
       a.blade={root:place(weapon,0,.143,0),tip:place(weapon,.045,1.14,0)};
       a.feet=[12,15].map(j=>place(mats[j],0,-.104,.032));
+      a.soles=[12,15].map(j=>[place(mats[j],0,-.104,-.062),place(mats[j],0,-.104,.168)]);
       components.push(this.get(a.kind,a.id));
     }
     if(this.fibers.i.length)components.push(this.fibers);
