@@ -8,6 +8,7 @@ import {Soundtrack} from './audio.js';
 import {Camera,entrance,YAW,focusPortrait} from './camera.js';
 import {Controls,preferences,valid,save} from './controls.js';
 import {UI} from './ui.js';
+import {DamageReadout} from './damage-readout.js';
 import {DIRECTOR,CHARACTER_DIRECTOR} from './director.js';
 
 const query=new URLSearchParams(location.search);
@@ -39,6 +40,7 @@ class Game {
     this.combat=new Combat(e=>this.event(e));
     this.ui=new UI(this.prefs,(name,value)=>this.action(name,value));
     this.controls=new Controls(host,this);
+    this.damage=new DamageReadout(this.ui.el.battle);
   }
   async start(){
     const p=this.prefs;
@@ -103,6 +105,8 @@ class Game {
       this.camera.impact(e);this.flashTimes.set(e.actorId,{time:this.impactClock,strength:e.guarded?.38:1});
       if(e.type==='hit')this.impactAt=this.impactClock;
     }
+    if(e.type==='wave')this.damage.clear();
+    if(e.type==='hit'&&this.mode==='battle'&&!this.hidden&&this.prefs.hitNumbers)this.damage.hit(e,this.elapsed);
     if(e.type==='wave'&&e.amount===3)this.ui.toast('Phá thế thủ bằng kỹ năng, đòn trên không hoặc đánh sau lưng.','combat');
   }
   persist(){if(!capture)save(this.prefs)}
@@ -128,14 +132,14 @@ class Game {
     this.persist();
   }
   change(mode,stack=false){
-    this.controls.clear();
+    this.controls.clear();this.damage.clear();
     if(stack)this.stack.push(this.mode);
     else this.stack.length=0;
     this.mode=mode;this.hidden=false;
   }
   close(){
     if(this.mode==='photo')this.camera.photo=null;
-    this.controls.clear();this.mode=this.stack.pop()||'lobby';this.hidden=false;
+    this.controls.clear();this.damage.clear();this.mode=this.stack.pop()||'lobby';this.hidden=false;
   }
   lobby(skip=false){
     this.change('lobby');this.combat.reset();this.effects.clear();
@@ -181,7 +185,7 @@ class Game {
       return;
     }
     if(n==='capture')return this.photo();
-    if(n==='hide'){if(interactive.includes(mode))this.hidden=!this.hidden;return}
+    if(n==='hide'){if(interactive.includes(mode)){this.hidden=!this.hidden;this.damage.clear()}return}
     if(n==='skip'&&mode==='intro'){this.lobby(true);this.play('confirm');return}
     if(n==='replay'&&mode==='lobby'){
       this.change('intro');this.showcase=false;this.film=0;this.camera.reset();
@@ -303,6 +307,12 @@ class Game {
     r.draw(cam,{casters:[w.ruins,w.grove,...w.garden,...meshes],echo:land,reflectedFx:[w.glow,fx.reflected],world:[...land,w.floor],
       mist:[w.fog,fx.mist],fx:[w.glow,w.rain,fx.fx]},actors,this.clock,fx.hit,{battle:playing?1-lobby:0});
     this.audio.update(dt,this.mode);this.ui.update(this.view());
+    if(p.hitNumbers&&this.mode==='battle'&&!this.hidden){
+      // Suppress every Vạn Ảnh pulse even with the optional camera move off.
+      // A merged mark may appear only when ordinary action has resumed.
+      this.damage.paint(r.vp,actors,this.elapsed,{cut:b.hero.move==='r'||cam.shot==='ultimate gaze'||cam.shot==='ultimate sweep',
+        reduced:p.reducedMotion,tip:!this.ui.el.toast.hidden});
+    }else this.damage.clear();
   }
 }
 new Game().start().catch(fail);

@@ -36,7 +36,7 @@ const word=(act,ico,label,extra='')=>`<button type="button" class="word ${extra}
 const arts={q:['Ảnh Bộ','Lướt nhanh, chém xuyên đội hình.'],w:['Thăng Vân','Hất đối thủ lên để nối đòn trên không.'],e:['Hồi Phong','Quét một vòng quanh người.'],r:['Vạn Ảnh','Dồn đầy nộ để tung chuỗi liên trảm.']};
 const skills=Object.keys(arts);
 const qualityNames={Auto:'Tự động',Smooth:'Mượt',Balanced:'Cân bằng',High:'Cao',Cinema:'Điện ảnh',Ultra:'Ultra'};
-const toggles=[['reflections','Phản chiếu mặt nước'],['relief','Vân đá nổi'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['audio','Âm thanh']];
+const toggles=[['reflections','Phản chiếu mặt nước'],['relief','Vân đá nổi'],['shafts','Tia sáng xuyên sương'],['rim','Ánh sáng viền'],['vignette','Tối viền ống kính'],['bloom','Quầng sáng'],['reducedMotion','Giảm chuyển động'],['showFps','Hiện FPS'],['hitNumbers','Số sát thương'],['audio','Âm thanh']];
 const menuTop=`<header class="sheet-head"><h2>Cài đặt</h2>${btn('close','close','Đóng cài đặt')}</header>`;
 const tools=`<nav id="toolbar" class="glass" aria-label="Công cụ">
   ${btn('pause','pause','Tạm dừng (Esc)')}

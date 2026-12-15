@@ -129,3 +129,20 @@ All 12 matched direct PNGs and all seven phone raw and UI captures match exactly
 At 2.25 seconds the near rim used to light up in a row of broad pale rectangles. With the same camera and sun, that band now rolls over a slightly uneven crown. The dark inside edge and rough broken cheek remain. At 4.50 seconds the changed shading also reaches its reflection. The 7.25s wide frame sees the bowl only at the edge; the final valley and title do not change. The geometry, not exposure, accounts for the revision. The flat little grass silhouettes next to the bowl still deserve attention.
 
 Six-shot inspection: 1001 portrait, valley, grazing wet stone, live chain, earned R and mobile HUD preserved. At 1280×720 Balanced the requested battle resources are 128.52 MiB. Real-time lobby 31.08 FPS, battle 31.76 FPS; p95 33.4/33.4 ms. These are not device-wide memory or mobile speed results.
+
+### A readable hit total, only when requested
+
+At frame 41, the 74 stamp stays outside the right shoulder rather than over either face or the sweeping blue arc. The receiver has 18 HP left. The next nominal 32 ends the encounter for that enemy at frame 59: the stamp reads 92, not 106. Suppress stamps throughout the ultimate, including when the cinematic camera is disabled. The controls and the 3D view retain their space even on the 320-wide portrait and 740-wide landscape samples. A white silhouette still hides too much of the opponent's armor on the opening combo. That is a material issue, not a reason to add another HUD element.
+
+**Independent six-view pass, prior crown package plus current controls.** These are subjective art grades except the established timing floor. Coverage is not approval and does not imply every lens was sampled at every resolution.
+
+| Axis | Grade | Source and remaining issue |
+|---|---:|---|
+| Silhouette | 76 | Crown portrait and side angle, previous matched 1001 study. Taper fringe groups and keep the brow clear. |
+| Surface | 75 | Crown close A/B on High GL, Ultra GPU and 375 Balanced plus the wet-stone grazing controls. Better rim profile; armor and hair remain visibly artificial at inspection distance. |
+| Lighting | 79 | Actor-free valley, title and grazing reflection. Keep the warm focal contrast, improve distant layering. |
+| Combat | 81 | Full live battle, the reflected second stroke and earlier reversed-facing R checks. Ordinary contact is too white. |
+| UI | 81 | Actual 1280 and 375 package plus prior 320 and 740 control layout; current opt-in figures are additional evidence, not an automatic score increase. |
+| Performance | 49 | Crown at Balanced 1280×720: 31.08 lobby and 31.76 battle FPS; p95 33.4 ms. Far below the target. |
+
+New default-off check at the same Balanced resolution: 31.2/31.97 FPS and p95 33.4/33.4 ms. Requested battle storage remains 128.52 MiB. These are neither a measurement of VRAM nor a timing claim for the optional readout.

@@ -320,6 +320,7 @@ export class Combat {
     const guarded=a.kind==='oni' && dir===-a.facing && move.startsWith('attack') &&
       a.state!=='stagger' && !(a.state==='attack' && a.elapsed>.20);
     if(guarded) amount=Math.ceil(amount*.16);
+    const before=a.hp;
     a.hp=max(0,a.hp-amount); a.flash=guarded?.4:1;
     // A normal combo cannot pin the gatekeeper forever. The launch and ultimate
     // can interrupt his red tell, while evasive movement beats the committed line.
@@ -341,7 +342,7 @@ export class Combat {
     }
     const frames=heavy ? move==='r'?6:4 : hitPlayer?3:1.5;
     this.hitstop=max(this.hitstop,frames/60);
-    this._send(hitPlayer?'hurt':'hit',a,{y:a.y+a.scale*1.04, dir,amount,heavy,move,guarded});
+    this._send(hitPlayer?'hurt':'hit',a,{y:a.y+a.scale*1.04, dir,amount,applied:before-a.hp,heavy,move,guarded});
     if(!a.hp)this._send('death',a,{dir,heavy,move});
   }
   _enemy(a) {

@@ -2,7 +2,7 @@ import {clamp} from './math.js';
 import {presets} from './render.js';
 export const defaults={
   quality:'Auto',reflections:true,relief:true,shafts:true,rim:true,bloom:true,vignette:true,exposure:0,
-  audio:true,reducedMotion:false,showFps:false,layout:'classic'
+  audio:true,hitNumbers:false,reducedMotion:false,showFps:false,layout:'classic'
 };
 const key='LegueOfSm.settings.v1';
 export function valid(k,v){

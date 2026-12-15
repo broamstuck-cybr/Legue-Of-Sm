@@ -13,6 +13,7 @@ const holdMouse=!!process.env.MOUSE_ATTACK;
 const auditLayout=!!process.env.CHECK_LAYOUT;
 const surfacePairs=!!process.env.CHECK_SURFACE;
 const scenic=!!process.env.INTRO_ONLY;
+const showDamage=!!process.env.CHECK_DAMAGE;
 const inspectPaving=surfacePairs&&!!process.env.FLOOR_ONLY;
 const tracePaving=surfacePairs&&!!process.env.SLASH_FRAMES;
 const wetViews=new Set(['basin','lobby','grazing','wide-hud','combo','finisher','ultimate-contact','oni-contact','oni-finale','phone-hud']);
@@ -261,6 +262,15 @@ async function inspect(browser,portrait=false){
     await record('grazing',true);
     await key('Escape');await step(3);
   }
+  if(showDamage){
+    await button('toolbar','settings');
+    const marks=page.locator('[data-option="hitNumbers"]');
+    assert.equal(await marks.isChecked(),false);
+    await marks.check();
+    assert.equal((await step(1,0)).prefs.hitNumbers,true);
+    await key('Escape');await step(1,0);
+    report.stamps={};
+  }
   await button('lobby','battle');
   let current=await step(1,0);
   for(let i=0;i<80&&current.entry>0;i++)current=await step(1);
@@ -278,6 +288,7 @@ async function inspect(browser,portrait=false){
     [1215,'oni-start'],[1222,'oni-cutin'],[1225,'oni-contact'],[1239,'oni-return'],
     [1278,'oni-finale'],[1304,'oni-recovery']
   ]);
+  if(showDamage)shots.set(59,'overkill');
   const hold=async down=>{
     if(!holdMouse)return down?page.keyboard.down('j'):page.keyboard.up('j');
     if(down){
@@ -329,6 +340,26 @@ async function inspect(browser,portrait=false){
         await record('hud-'+label,true);
       }
     }
+    if(showDamage&&(hero.move==='r'||shots.has(frame))){
+      const labels=await page.evaluate(()=>{
+        const rects=s=>[...document.querySelectorAll(s)].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+        const blocked=rects('#combo,#toolbar,.vitals,#toast,#move-pad,#touch-hit,#battle .art');
+        return [...document.querySelectorAll('.damage-stamps span:not([hidden])')].map(el=>{
+          const r=el.getBoundingClientRect();
+          const gap=Math.min(...blocked.map(b=>Math.max(b.top-r.bottom,r.top-b.bottom,b.left-r.right,r.left-b.right)));
+          return {value:el.textContent,visible:r.width>0&&r.height>0,x:r.left,y:r.top,gap};
+        });
+      });
+      assert.ok(labels.length<=3);
+      for(const m of labels)assert.ok(m.visible&&m.gap>0,JSON.stringify({frame,m}));
+      if(frame===41)assert.deepEqual(labels.map(m=>m.value),['74']);
+      if(hero.move==='r'||['ultimate gaze','ultimate sweep'].includes(current.camera.shot))assert.deepEqual(labels,[]);
+      if(frame===59&&!reduced){
+        assert.equal(enemies[0].hp,0);
+        assert.ok(!labels.some(l=>l.value==='106'),'uncapped damage');
+      }
+      report.stamps[frame]=labels;
+    }
     if(hero.move==='r'||shots.has(frame)){
       report.events.push({frame,mode:current.mode,move:hero.move,phase:hero.phase,time,wave,combo,hitstop,
         rage,hero:hero.hp,foes:enemies.map(e=>e.hp),camera:current.camera,lens:current.lens});
@@ -362,6 +393,49 @@ async function inspect(browser,portrait=false){
       if([693,1225].includes(frame))assert.equal(current.camera.shot,reduced?'battle':'ultimate sweep');
       if([765,1304].includes(frame))assert.equal(current.camera.shot,'battle');
       await record(shots.get(frame),true);
+    }
+    if(showDamage&&frame===59&&process.env.CHECK_OVERKILL){
+      await hold(false);
+      assert.deepEqual(report.stamps[59].map(n=>n.value),['92']);
+      report.readoutSequence=digest(JSON.stringify(flow));
+      await page.close();return;
+    }
+    if(showDamage&&frame===41&&process.env.CHECK_CLEAR){
+      // Repeat the first 42 real ticks, so each route genuinely starts with a
+      // live label rather than inheriting already-cleared state from the last.
+      const stamp=page.locator('.damage-stamps span:not([hidden])');
+      const check=async(action,mode,back)=>{
+        assert.equal(await stamp.count(),1);
+        assert.equal(await stamp.first().textContent(),'74');
+        await hold(false);
+        await key(action);
+        assert.equal(await stamp.count(),0,'changed mode before painting');
+        const modal=await step(1,0);
+        assert.equal(modal.mode,mode);
+        assert.equal(await stamp.count(),0,'changed mode after painting');
+        await key(back);
+        const resumed=await step(1,0);
+        assert.equal(resumed.mode,'battle');
+        assert.equal(await stamp.count(),0,'cleared label should not replay');
+        assert.deepEqual(resumed.combat,current.combat);
+        report.cleared.push({action,mode,back,returned:resumed.mode,hitstop:modal.combat.hitstop});
+      };
+      const again=async()=>{
+        await key('Escape');await button('stop','retry');
+        let restarted=await step(1,0);
+        for(let k=0;k<80&&restarted.entry>0;k++)restarted=await step();
+        assert.equal(restarted.entry,0);
+        await key('q');await hold(true);
+        const played=await step(42);
+        assert.equal(played.combat.combo,3);
+        current=played;
+      };
+      report.cleared=[];
+      await check('Escape','pause','Escape');
+      await again();await check('c','photo','Escape');
+      await again();await check('h','battle','h');
+      report.readoutSequence=digest(JSON.stringify(flow));
+      await page.close();return;
     }
     if(inspectPaving&&frame===(tracePaving?51:41))break;
     if(firstOnly&&frame===765)break;

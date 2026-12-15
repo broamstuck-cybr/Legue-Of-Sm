@@ -86,3 +86,9 @@ CHECK_MIRROR=1 exercises simulated fault responses on real temporary WebGL 2 and
 One extra closed 32-point course, about six millimetres of varying camber, follows the existing chip field. Blend normals around the rubbed lip using adjacent profiles and retain flatter normals on fracture cheeks. Project UVs along the original flat face to avoid a mineral-grain axis switch. Water height and the silhouette of the base are unchanged. Keep the whole garden in one geometry batch; rerun tools/bake-skylight.cjs after occluder edits.
 
 INTRO_ONLY=1 with CHECK_SURFACE=1 captures the first dolly at two positions, a reflection-off control, a normal-only control on supported tiers, the gate, valley and title. The clock is sampled at fixed times, not benchmarked during capture.
+
+### Resolved HP presentation
+
+A hit event retains the nominal amount and also carries the actual decrease in HP after clamping. In battle only, the optional layer groups consecutive enemy hits within 360 ms per receiver (maximum window 1.48 s). Pool three DOM slots and retire a label 620 ms after its last confirmed hit. Drop it when a projected gaze, windup, blade, forearm, control or another label blocks the outboard position. Reduced motion holds the anchor and prevents the rise. Do not queue a new timer or trigger a sound, change combat or read DOM geometry per frame.
+
+CHECK_DAMAGE=1 enables readout validation during gallery and ordinary playthrough runs. The former checks the earned combo and cinematic suppression; CHECK_OVERKILL=1 checks the capped total or CHECK_CLEAR=1 restarts at the same contact three times to test pause, camera and HUD clearing. The latter writes only an isolated temporary profile and verifies both saved states, reload, mute and reduced motion.

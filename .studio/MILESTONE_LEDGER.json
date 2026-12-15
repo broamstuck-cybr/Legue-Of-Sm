@@ -106,11 +106,11 @@
   },
   "latestScores": {
     "silhouetteProportions": 76,
-    "microSurfaceFiligree": 73,
+    "microSurfaceFiligree": 75,
     "lightingReflections": 79,
     "combatVfx": 81,
     "uiCraft": 81,
-    "fpsStability": 50
+    "fpsStability": 49
   },
   "workstreams": [
     {
@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Native High and Ultra each produced all 19 live frames and their 19 reflection-off controls, compared with 38 pre-change frames. The large second-strike kink of 74.6–75.3° reads as smaller turns of 22.0–28.0° at the same exposure and lens. On f43–45 the lower authored crescent crop remains byte-identical. Hitstop freezes the ribbon at f41–42. The full 1,523-step High victory retains bddf275d, 106 HP and two earned R casts. The 52-step Ultra segment retains 4b567449, not a full Ultra speed claim.",
-      "next": "Measure target life and avoid unconditional resize replacement. Recheck silhouettes during later reversals independently; keep combat timing and authored ink shape unchanged."
+      "evidence": "Native 1280×720 High full 1,523-step route: 106 HP, two earned R, unchanged simulation digest. The High run showed 74 at frame 41 and 92, not 106, at the overkill on frame 59. All 154 High and 73 first reduced-motion 320×568 R ticks were label-free. Prior 740×360 sample checked the readout layout before motion-independent suppression. Enabled 375×667 confirmed immediate clear at frame 41 on pause, photo or HUD hide; separately verified native default-off two-finger controls. Ordinary settings OFF/ON/OFF survived reload with audio muted and motion reduced.",
+      "next": "Narrow the white wash across ordinary contact, preserve frozen timing, compare the silhouette in the same pose, and retain optional UI clearance."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,53 @@
     }
   ],
   "candidates": [
+    {
+      "id": "combat-06-resolved-damage",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Independent review of the crown package gave the foreground two points and applied the measured timing floor. This optional layer changes neither the cold-start art nor the score. See the six-axis table for sampled scopes.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Opt-in enemy HP readout, held off by default",
+      "packageSha256": "ff17cd9cabc00dd1aa23e4c8fc1e7612df1c4f4a578703864c73dfd0b9046b80",
+      "tests": 67,
+      "timing": {
+        "tier": "Balanced",
+        "backend": "WebGL 2",
+        "screen": {
+          "width": 1280,
+          "height": 720
+        },
+        "battleAttempts": 2,
+        "drawEdges": [
+          34,
+          34,
+          40,
+          44
+        ],
+        "coarseJsHeapBytes": [
+          167000000,
+          167000000,
+          167000000,
+          167000000
+        ],
+        "lobby": {
+          "fps": 31.2,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50,
+          "stallsOver100": 0
+        },
+        "battle": {
+          "fps": 31.97,
+          "p50": 33.3,
+          "p95": 33.4,
+          "p99": 50.1,
+          "stallsOver100": 1
+        }
+      },
+      "evidence": "Native 1280×720 High full 1,523-step route: 106 HP, two earned R, unchanged simulation digest. The High run showed 74 at frame 41 and 92, not 106, at the overkill on frame 59. All 154 High and 73 first reduced-motion 320×568 R ticks were label-free. Prior 740×360 sample checked the readout layout before motion-independent suppression. Enabled 375×667 confirmed immediate clear at frame 41 on pause, photo or HUD hide; separately verified native default-off two-finger controls. Ordinary settings OFF/ON/OFF survived reload with audio muted and motion reduced.",
+      "next": "Narrow the white wash across ordinary contact, preserve frozen timing, compare the silhouette in the same pose, and retain optional UI clearance."
+    },
     {
       "id": "world-05-votive-crown",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":73,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":50},

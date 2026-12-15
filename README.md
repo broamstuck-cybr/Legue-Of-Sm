@@ -8,6 +8,7 @@ Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng
 
 - **Sảnh**: kéo để xoay, lăn chuột hoặc chụm hai ngón để thu phóng. **Nhân vật** mở góc xem cận. **Kiếm thuật** thử từng chiêu không cần nạp nộ. **Vào trận** bắt đầu lượt mới.
 - **Trong trận**: nhấp chuột trái vào sân để đánh một lần, giữ để nối đòn. Có thể nhảy, nối đòn trên không hoặc né về phía đang di chuyển. Địch báo đòn trước khi đánh. Khi lính gác đỡ đòn trực diện, hãy áp sát từ sau lưng, đánh trên không hoặc dùng kỹ năng.
+- **Số sát thương**: bật trong **Cài đặt → Hình ảnh** nếu muốn xem lượng máu mỗi địch thực sự mất. Các đòn sát nhau được cộng dồn. Số tự ẩn khi che khuất động tác hoặc khung hình Vạn Ảnh. Mặc định tắt.
 - **Vạn Ảnh**: nhấn **R** khi đầy nộ. Máy quay tiến sát mắt nhân vật trong 0,175 giây rồi mở rộng ngay nhát đầu. Bật **Giảm chuyển động** để giữ góc nhìn thường mà không đổi nhịp đánh.
 - **Chế độ ảnh**: thời gian giao chiến dừng. Kéo để xoay; giữ Alt rồi kéo hoặc kéo bằng nút phải để dịch khung. Lăn chuột để thu phóng. **S** tải PNG của khung hình 3D, không kèm giao diện.
 
@@ -53,6 +54,7 @@ npm run verify -- --cpu
 - Thêm `CHECK_RESTORE=1` vào lệnh kiểm tra cả hai backend để thử mất và khôi phục WebGL bằng phần mở rộng `WEBGL_lose_context`, đồng thời đổi cửa sổ ngang → dọc → ngang ở cả WebGL 2 và WebGPU.
 - `CHECK_MIRROR=1 npm run verify` mô phỏng một lỗi cấp phát phản chiếu trên mỗi backend khả dụng, kiểm tra cảnh cũ vẫn chạy rồi bật/tắt lại từ giao diện. Một phiên RAF bình thường kiểm tra lưu thiết lập khi tải lại và đổi backend. Lỗi thử không phải sự cố cạn bộ nhớ thật.
 - `REQUIRE_WEBGPU=1 COLD_PHONE=1 node tools/gpu-budget.cjs` dùng trình duyệt tạm riêng, theo dõi cấp phát và thu hồi texture/buffer từ lúc mở đến lúc đổi cài đặt, kích thước và backend. Số MiB là dung lượng **yêu cầu qua API**, không phải VRAM thực; khung 375 × 667 là mô phỏng trên máy tính. Không dùng lần đo này để suy ra FPS.
+- `CHECK_DAMAGE=1 node tools/playthrough.cjs` kiểm tra số sát thương trong phiên chơi thật, kể cả khi tắt tiếng, giảm chuyển động và tải lại trang. `CHECK_DAMAGE=1 CHECK_OVERKILL=1 WIDE_ONLY=1 node tools/gallery.cjs` thử đòn kết liễu; `CHECK_DAMAGE=1 CHECK_CLEAR=1 TOUCH_DUEL=1 node tools/gallery.cjs` thử nhãn khi tạm dừng, chụp ảnh và ẩn giao diện.
 - `node tools/benchmark.cjs` chạy RAF thực trong Chromium sandbox ở 1280 × 720, đo 12 giây sảnh sau khi khởi động và ít nhất 30 giây giao chiến bằng giữ J. Có thể đặt `WIDTH`, `HEIGHT`, `QUALITY`. Không mở thêm tác vụ dùng GPU khi đo. Đây là tải kiểm tra cố định, không phải số đo cho cả game hoặc màn hình thiết bị khác.
 - Mở `Legue-Of-Sm.html?diagnostics=1` để đo nhịp khung hình bằng `Legue.timings()`. Mẫu là `[mốc thời gian, độ dài khung tính bằng ms, cảnh, rộng, cao]`, từ vòng lặp trình duyệt. Không suy ra FPS từ video dựng theo bước cố định.
 - `?capture=1&quality=High` chỉ dành cho kiểm tra: gọi `Legue.step(sốGiây)` để tiến thời gian. Thêm `&study=character` để xem riêng hoạt họa 1001. Đường dẫn này không thay phim mở đầu mặc định, không ghi cài đặt và không tự chạy.

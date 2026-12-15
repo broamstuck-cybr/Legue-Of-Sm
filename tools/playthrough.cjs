@@ -442,6 +442,44 @@ async function checkSavedMirror(page,snapshot,button){
   report.savedMirror={disabled,enabled,tier,returned:await check(true,'Balanced')};
   await page.keyboard.press('Escape');
 }
+async function checkSavedReadout(page,snapshot,button){
+  // This ordinary, motion-reduced profile has no capture API. A mark must
+  // originate in a confirmed live hit, not in the settings panel or elapsed time.
+  const marks=page.locator('.damage-stamps span:not([hidden])');
+  const toggle=()=>page.locator('label:has([data-option="hitNumbers"])').click();
+  const persisted=expected=>page.waitForFunction(value=>
+    Legue.snapshot().prefs.hitNumbers===value&&
+    JSON.parse(localStorage.getItem('LegueOfSm.settings.v1'))?.hitNumbers===value,expected);
+  const reload=async expected=>{
+    await page.reload();await page.waitForFunction(()=>window.Legue?.snapshot);
+    assert.equal((await snapshot()).mode,'lobby');
+    await persisted(expected);
+    assert.equal(await marks.count(),0);
+  };
+  assert.equal((await snapshot()).prefs.hitNumbers,false);
+  await button('settings','#toolbar');
+  if((await snapshot()).prefs.audio)await page.locator('label:has([data-option="audio"])').click();
+  await toggle();await persisted(true);await reload(true);
+  const state=await snapshot();
+  assert.equal(state.prefs.audio,false);
+  assert.equal(state.prefs.reducedMotion,true);
+  await button('battle','#lobby');
+  await page.keyboard.down('j');
+  let first;
+  try{
+    await marks.first().waitFor({state:'visible'});
+    first=await marks.first().textContent();
+    assert.match(first,/^[1-9]\d*$/);
+  }finally{await page.keyboard.up('j')}
+  await page.keyboard.press('Escape');
+  assert.equal((await snapshot()).mode,'pause');
+  assert.equal(await marks.count(),0);
+  await button('lobby','#stop');
+  await button('settings','#toolbar');
+  assert.equal(await page.locator('[data-option="hitNumbers"]').isChecked(),true);
+  await toggle();await persisted(false);await reload(false);
+  report.savedReadout={firstWhileMuted:Number(first),motionReduced:true,offAfterReload:true};
+}
 async function realTime(b){
   // Exercise real RAF and lifecycle events; diagnostics exposes no game commands.
   const {page,load,snapshot,key,button}=await open(b,'diagnostics=1',{reducedMotion:'reduce'});
@@ -449,6 +487,7 @@ async function realTime(b){
   assert.equal((await snapshot()).mode,'lobby');
   assert.equal(await page.evaluate(()=>typeof Legue.action),'undefined');
   if(process.env.CHECK_MIRROR)await checkSavedMirror(page,snapshot,button);
+  if(process.env.CHECK_DAMAGE)await checkSavedReadout(page,snapshot,button);
   await button('battle','#lobby');
   await page.waitForFunction(()=>Legue.snapshot().combat.time>.18);
   await page.keyboard.down('ArrowRight');
