@@ -953,6 +953,10 @@ const VERTEX=`
   }
   vec4 clip=u.vp*vec4(world,1.0);
 `;
+// Shadow coverage is intentionally identical to the visible cluster test
+// above (layers 5 / 6, alpha 0.38). Unmasked foliage, metal, stone and
+// skinned vertices must not reinterpret their material-specific fourth
+// UV component. Form gradients outside the varying discard condition.
 export function shader(pass,gpu){
   const shadow=pass==='shadow', scene=['surface','particle','shadow'].includes(pass);
   const post=['scatter','blur','tone'].includes(pass);
@@ -967,18 +971,24 @@ layout(location=2) in vec4 color;
 layout(location=3) in vec4 uv;
 `:'';
     const varying=scene&&!shadow?VERTS.map(n=>'vec4 '+n+';'):['vec2 coords;'];
-    const vert=h+vin+(shadow?'':varying.map(v=>'out '+v+'\n').join(''))+`void main(){
-    ${scene?VERTEX+(!shadow?'wp=vec4(world,position.w);nm=vec4(normal,norm.w);tint=dye;tex=uv;flow=comb;':'')+'gl_Position=vec4(clip.xy,2.0*clip.z-clip.w,clip.w);':
+    const vert=h+vin+(shadow?'out vec3 coverage;\n':varying.map(v=>'out '+v+'\n').join(''))+`void main(){
+    ${scene?VERTEX+(!shadow?'wp=vec4(world,position.w);nm=vec4(normal,norm.w);tint=dye;tex=uv;flow=comb;':'coverage=vec3(uv.xy,norm.w==6.0?uv.w:0.0);')+'gl_Position=vec4(clip.xy,2.0*clip.z-clip.w,clip.w);':
     'coords=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(coords*2.0-1.0,-1.0,1.0);'}
 }`;
-    const frag=shadow?h+'void main(){}':h+common+varying.map(v=>'in '+v+'\n').join('')+`out vec4 fragColor;
+    const frag=shadow?h+`
+in vec3 coverage;
+uniform highp sampler2DArray tileA;
+void main(){
+  vec2 dx=dFdx(coverage.xy),dy=dFdy(coverage.xy);
+  if(coverage.z>4.5&&textureGrad(tileA,coverage,dx,dy).a<0.38)discard;
+}`:h+common+varying.map(v=>'in '+v+'\n').join('')+`out vec4 fragColor;
 vec4 shade(vec2 st){${body}}
 void main(){fragColor=shade(${scene?'gl_FragCoord.xy*u.size.zw':'coords'});}`;
     return{vert,frag};
   }
   const iostruct=scene?`
 struct Attr { @location(0) position:vec4f, @location(1) norm:vec4f, @location(2) color:vec4f, @location(3) uv:vec4f }
-struct Vout { @builtin(position) p:vec4f, ${shadow?'':VERTS.map((v,i)=>'@location('+i+') '+v+':vec4f,').join(' ')} }
+struct Vout { @builtin(position) p:vec4f, ${shadow?'@location(0) coverage:vec3f,':VERTS.map((v,i)=>'@location('+i+') '+v+':vec4f,').join(' ')} }
 `:`struct Vout { @builtin(position) p:vec4f,@location(0) coords:vec2f }`;
   const vert=scene?`
 @vertex fn vertex(input:Attr)->Vout {
@@ -986,13 +996,20 @@ let position=input.position;let norm=input.norm;let color=input.color;let uv=inp
 ${wg(VERTEX)}
 var o:Vout;
 o.p=clip;
-${shadow?'':'o.wp=vec4f(world,position.w);o.nm=vec4f(normal,norm.w);o.tint=dye;o.tex=uv;o.flow=comb;'}
+${shadow?'o.coverage=vec3f(uv.xy,select(0.,uv.w,norm.w==6.));':'o.wp=vec4f(world,position.w);o.nm=vec4f(normal,norm.w);o.tint=dye;o.tex=uv;o.flow=comb;'}
 return o;
 }`:`
 @vertex fn vertex(@builtin(vertex_index) ix:u32)->Vout {
 var o:Vout; o.coords=vec2f(f32((ix<<1u)&2u),f32(ix&2u));o.p=vec4f(o.coords*2.-vec2f(1.),0.,1.);return o;
 }`;
-  const frag=shadow?'':`
+  const frag=shadow?`
+@group(0) @binding(2) var tileA:texture_2d_array<f32>;
+@group(0) @binding(7) var cutSampler:sampler;
+@fragment fn fragment(input:Vout) {
+  let uv=input.coverage.xy;
+  let dx=dpdx(uv);let dy=dpdy(uv);
+  if(input.coverage.z>4.5&&textureSampleGrad(tileA,cutSampler,uv,i32(round(input.coverage.z)),dx,dy).a<0.38){discard;}
+}`:`
 @fragment fn fragment(input:Vout)->@location(0) vec4f {
 ${scene?'let wp=input.wp;let nm=input.nm;let tint=input.tint;let tex=input.tex;let flow=input.flow;let st=vec2f(input.p.x*u.size.z,1.-input.p.y*u.size.w);':'let st=input.coords;'}
 ${wg(body)}

@@ -45,7 +45,7 @@ export class GPUBackend {
     const smp=binding=>({binding,visibility:pixel,sampler:{type:'filtering'}});
     const base=[{binding:0,visibility:geo|pixel,buffer:{type:'uniform'}},{binding:1,visibility:geo,buffer:{type:'uniform'}}];
     this.layouts={
-      shadow:d.createBindGroupLayout({entries:base}),
+      shadow:d.createBindGroupLayout({entries:[...base,tex(2,'float','2d-array'),smp(7)]}),
       world:d.createBindGroupLayout({entries:[...base,tex(2,'float','2d-array'),tex(3,'float','2d-array'),tex(4,'depth'),tex(5),smp(6),smp(7)]}),
       post:d.createBindGroupLayout({entries:[...base,tex(2),tex(3),tex(4,'depth'),tex(5,'depth'),smp(7)]})
     };
@@ -62,7 +62,7 @@ export class GPUBackend {
       this.pipelines[label]=await d.createRenderPipelineAsync({
         label,layout:d.createPipelineLayout({bindGroupLayouts:[this.layouts[layout]]}),
         vertex:{module,entryPoint:'vertex',buffers:scene?[{arrayStride:64,attributes}]:[]},
-        fragment:shadow?undefined:{module,entryPoint:'fragment',targets:[{format:name==='tone'?this.format:'rgba16float',blend}]},
+        fragment:shadow?{module,entryPoint:'fragment',targets:[]}:{module,entryPoint:'fragment',targets:[{format:name==='tone'?this.format:'rgba16float',blend}]},
         primitive:{topology:'triangle-list',cullMode:'none'},
         depthStencil:layout==='post'?undefined:{format:'depth32float',depthCompare:scene?'greater-equal':'always',depthWriteEnabled:scene&&!transparent}
       });
@@ -115,7 +115,8 @@ export class GPUBackend {
       if(reads){
         reads.forEach((resource,i)=>entries.push({binding:i+2,resource}));
         if(layout==='world')entries.push({binding:6,resource:this.wrap});
-        entries.push({binding:7,resource:this.clamp});
+        // The depth cutout and the visible leaves must share trilinear coverage.
+        entries.push({binding:7,resource:layout==='shadow'?this.wrap:this.clamp});
       }
       group={layout,reads,binding:d.createBindGroup({layout:this.layouts[layout],entries})};this.groups[step]=group;
     }

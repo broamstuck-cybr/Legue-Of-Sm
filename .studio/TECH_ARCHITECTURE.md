@@ -163,3 +163,11 @@ Only four slices require a height field. Initialize the neutral XY normal on the
 Explicit work arrays for side N: remove 3 × N² × 4 height bytes; add 8 × (540N + N²/16 + 3N − 1 + 16 + 768) bytes for the lines, pattern, diagonal/axis phases, taps and masks. At 1024 this is −7,604,104 bytes (−7.25 MiB), at 512 −784,264 bytes (−0.75 MiB). This compares declared typed-array backing sizes only. It excludes VM allocations, residency, stage lifetimes and browser/driver overhead. It is not a measured decrease in peak JS heap or GPU memory.
 
 **Reproduce the differential check.** Supply two local snapshots to `node tools/check-atlas.cjs before.html Legue-Of-Sm.html`. Both transactions must produce the same SHA-256 of every actual worker output view (size, kind, bytes, digest) on the same browser. Each level contains every one of the seven layers. Compare a regular worker and an explicitly restricted one without OffscreenCanvas and DecompressionStream, both at 1024 and 512. The script observes worker transfer; it is not used in the performance run.
+
+### Cutout foliage in the sun pass
+
+Both native backends alpha-test the actual dry and green albedo clusters at 0.38 in the depth pass. Derivatives are formed before the varying discard condition, with the same repeating trilinear sampler used by the main surface shader. Check the LEAF class before forwarding the array layer. Other vegetation, stone, textiles and skinned material channels retain opaque shadows. No additional draw, texture allocation, exposure or camera change.
+
+Camera-target rounding to quarter metres changed the phase of the entire sun map as the lens drifted. Instead keep the reverse-Z light origin and depth plane fixed and translate the two projected axes in integer shadow texels independently. The central receiver stays within half a texel per axis. Static points preserve fractional light-space phase up to floating-point error. This is map stabilization, not temporal filtering.
+
+Tests exercise 1,155 aims per distinct preset resolution with Float32 matrix uniforms, including the old −1.125 m boundary. They also inspect triangle-coherent layer assignment on the real grove, garden and ruins streams. Compare moving lobby and close gate shots with shafts enabled and disabled to distinguish direct sunlight from secondary beam brightness.

@@ -25,6 +25,17 @@ export function makeMaps(N=1024){
   });
 }
 export const sunDir=V(-.446,.545,-.709).normalize();
+// Translate the cast window by whole shadow texels in LIGHT space. Rounding
+// the camera to quarter metres resampled every stationary surface whenever
+// the drifting lens crossed a boundary. The fixed vertical origin and depth
+// plane already enclose the whole court, including the off-centre battles.
+export function sunWindow(aimX,resolution){
+  const vp=sunlight(V(0,1,0),sunDir,14.5),m=vp.elements;
+  const half=resolution*.5;
+  m[12]-=round(aimX*m[0]*half)/half;
+  m[13]-=round(aimX*m[1]*half)/half;
+  return vp;
+}
 // Pop both scopes before awaiting: ordinary draws must not accidentally be
 // charged to a pending user setting. GL validates each framebuffer synchronously.
 async function checkedGPU(device,allocate){
@@ -183,8 +194,7 @@ export class Renderer {
     if(this.lost||!this.b)return;
     this.resize();
     const u=this.u,b=this.b,p=this.prefs,q=presets[p.quality],eye=cam.eye,dir=cam.aim.clone().sub(eye).normalize();
-    const center=V(Math.round(cam.aim.x*4)/4,1,0);
-    const light=sunlight(center,sunDir,14.5);
+    const light=sunWindow(cam.aim.x,q.shadow);
     const vp=perspective(eye,cam.aim,cam.fov,this.aspect);
     this.vp=vp;
     u.fill(0);
@@ -217,7 +227,7 @@ export class Renderer {
     };
     b.begin(this.pose);
     setView(light,eye,q.shadow,q.shadow,false);
-    b.pass(this.shadow,u,null,[['shadow',draws.casters]]);
+    b.pass(this.shadow,u,[b.maps[0]],[['shadow',draws.casters]]);
     if(p.reflections){
       const mirror=vp.clone().multiply(M().makeScale(1,-1,1));
       setView(mirror,V(eye.x,-eye.y,eye.z),this.reflection.w,this.reflection.h,true);

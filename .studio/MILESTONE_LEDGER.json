@@ -152,8 +152,8 @@
       "id": "visual-performance",
       "phase": 5,
       "status": "REWORK",
-      "evidence": "All 84 SHA-256 pairs on actual worker albedo and detail levels matched. 75 High + 7 Balanced + 7 Smooth raw and metadata pairs match 3beb3368. Full 1,523-step run, 106 HP, two earned R, bddf275d. Some High HUD-only raster differences. No 60 FPS, whole-heap saving or first-paint assertion.",
-      "next": "Measure actual Smooth and Auto on the same machine, then inspect whether lighting through cutout tree clusters improves the six views without sacrificing clarity or cadence."
+      "evidence": "Filtered sunlight persists without shafts. Independent visual/behavior review, 89 tests, 75 High plus 7 phone clocks, lens and state retained, 1,523-step victory with 106 HP and two R. Intentionally not pixel-identical. Added shadow cost, not a speedup or a complete anti-aliasing fix.",
+      "next": "Address the first-fight hitch on compact 512 atlases without moving a full gallery of enemies into every low-memory lobby."
     },
     {
       "id": "new-content-expansion",
@@ -164,6 +164,80 @@
     }
   ],
   "candidates": [
+    {
+      "id": "render-07-cutout-sun",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "Acceptance is limited to actual leaf coverage and a steadier paving transition. Frame cadence and the wider critic axes remain below target.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Cast actual leaf openings in the sun map, lock the texel phase on stationary receivers.",
+      "packageSha256": "cccbbfbf9434f07492b44fe3dc014df639458154bc3939a5ea5038dd9b0ef74b",
+      "tests": 89,
+      "control": "c33ec1f4",
+      "baselineSingleRuns": {
+        "profile": "Original c33ec1f4 WebGL 2 1280×720 only",
+        "Smooth": {
+          "atlas": 512,
+          "internal": "972×548",
+          "lobby": 35.31,
+          "battle": 39.79,
+          "firstRAFms": 3469.5,
+          "opening": 116.7,
+          "reinforcements": 300
+        },
+        "Auto": {
+          "atlas": 1024,
+          "internal": "998×560, 888×500, 802×452",
+          "lobby": 34.88,
+          "battle": 40.73,
+          "firstRAFms": 5271.7,
+          "opening": 49.9,
+          "reinforcements": 33.4
+        },
+        "p95ms": 33.4
+      },
+      "timing": {
+        "ordinary": "Balanced WebGL 2 A/E/E/A; two-run means at 1152×648 internal, 1280×720 output",
+        "lobby": [
+          33.385,
+          33.27
+        ],
+        "battle": [
+          36.76,
+          36.18
+        ],
+        "p95ms": 33.4,
+        "battleP99msByRun": {
+          "A": [
+            33.4,
+            33.4
+          ],
+          "E": [
+            33.5,
+            49.9
+          ]
+        },
+        "separateShadowProbe": "542 GPU samples, zero disjoint. Median GPU ms: lobby 1.131 to 1.236, battle 1.238 to 1.324."
+      },
+      "validation": {
+        "nativePairs": 55,
+        "lobbyTransitionMAE": {
+          "Smooth": [
+            1.343,
+            2.47,
+            0.386
+          ],
+          "High": [
+            0.619,
+            1.125,
+            0.516
+          ]
+        },
+        "units": "0 to 255 luma at f1312–1313, baseline, cutout-only, stabilized."
+      },
+      "evidence": "Filtered sunlight persists without shafts. Independent visual/behavior review, 89 tests, 75 High plus 7 phone clocks, lens and state retained, 1,523-step victory with 106 HP and two R. Intentionally not pixel-identical. Added shadow cost, not a speedup or a complete anti-aliasing fix.",
+      "next": "Address the first-fight hitch on compact 512 atlases without moving a full gallery of enemies into every low-memory lobby."
+    },
     {
       "id": "render-06-cold-atlas",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
