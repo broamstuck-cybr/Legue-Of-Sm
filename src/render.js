@@ -16,7 +16,8 @@ export function makeMaps(N=1024){
     const url=URL.createObjectURL(new Blob([MATERIAL_WORKER],{type:'text/javascript'}));
     const w=new Worker(url);
     const stop=()=>{w.terminate();URL.revokeObjectURL(url)};
-    w.onmessage=({data})=>{stop();resolve(data)};
+    w.onmessage=({data})=>{stop();if(data.error)reject(Error(data.error));else resolve(data)};
+    w.onmessageerror=()=>{stop();reject(Error('Material transfer failed'))};
     w.onerror=e=>{stop();reject(Error(e.message||'Material worker failed'))};
     w.postMessage(N);
   });
@@ -140,7 +141,7 @@ export class Renderer {
     u.set([+p.reflections,+p.shafts,+p.rim,p.exposure],60);
     u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
     u.set([dir.x,dir.y,dir.z,environment.battle],68);
-    u.set([q.budget,0,q.steps,0],72);
+    u.set([q.budget,cam.focus||0,q.steps,p.reducedMotion?0:cam.aperture||0],72);
     if(hit)u.set([hit.x,hit.y,hit.z,hit.energy],76);
     for(const a of actors){
       if(!a||a.id<0||a.id>=8)continue;

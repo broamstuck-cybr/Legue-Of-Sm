@@ -1,4 +1,5 @@
-/* The entire landscape is grown from tileable periodic fields.
+import {inlay} from './stone.js';
+/* Seven reusable layer pairs. Dry stone combines procedural erosion with CC0 mineral relief.
    Layer 0 stone, 1 lichen cliff, 2 patinated iron, 3 woven armour, 4 atmosphere.
    Albedo.a = porosity/puddle. Detail.rg = tangent normal, b = roughness, a = weathering. */
 function brocade(x, y) {
@@ -92,7 +93,27 @@ function canopy(N,leaf,seed){
   for(let i=0;i<13;i++)spray(516+rand(-36,36),553+rand(-39,39),rand(141,245),i*6.283/13,2);
   return ctx.getImageData(0,0,N,N).data;
 }
-self.onmessage=({data:N})=>{
+function transferLightmap(N,detail){
+  // The atmospheric noise uses only albedo layer 4, so its otherwise unreferenced
+  // detail layer can hold the court irradiance/visibility with no new texture unit.
+  if(typeof COURT_SKY==='undefined')return;
+  const src=Uint8Array.from(atob(COURT_SKY),c=>c.charCodeAt(0)),W=256,H=96;
+  if(src.length!==W*H*4)throw Error('Invalid baked light map');
+  const start=4*N*N*4;
+  for(let y=0;y<N;y++){
+    const v=Math.max(0,(y+.5)*H/N-.5),a=Math.floor(v),b=Math.min(H-1,a+1),dy=v-a;
+    for(let x=0;x<N;x++){
+      const u=Math.max(0,(x+.5)*W/N-.5),l=Math.floor(u),r=Math.min(W-1,l+1),dx=u-l;
+      const j=start+4*(y*N+x);
+      for(let k=0;k<4;k++){
+        const top=src[4*(a*W+l)+k]*(1-dx)+src[4*(a*W+r)+k]*dx;
+        const bottom=src[4*(b*W+l)+k]*(1-dx)+src[4*(b*W+r)+k]*dx;
+        detail[j+k]=Math.round(top*(1-dy)+bottom*dy);
+      }
+    }
+  }
+}
+async function prepare(N){
   if(!Number.isInteger(N)||N<1||N>2048||(N&(N-1))!==0)throw new RangeError('Material resolution must be a power of two ≤ 2048.');
   const area=N*N,layers=7,albedo=new Uint8Array(area*4*layers),detail=new Uint8Array(albedo.length),height=new Float32Array(area*layers);
   const put=(layer,i,r,g,b,wet,h,rough,age)=>{
@@ -135,8 +156,11 @@ self.onmessage=({data:N})=>{
       albedo[j+3]=(x*x+y*y<.175*t)?255:0;
     }
   }
+  await inlay(N,albedo,detail);
+  transferLightmap(N,detail);
   const chain=[],buffers=[];
   let A=albedo,D=detail;
   for(let size=N;size>=1;size>>=1){chain.push({size,A,D});buffers.push(A.buffer,D.buffer);if(size>1){A=down(A,size,layers);D=down(D,size,layers)}}
   self.postMessage({N,layers,chain},buffers);
-};
+}
+self.onmessage=({data:N})=>prepare(N).catch(error=>self.postMessage({error:error.message||'Material worker failed'}));

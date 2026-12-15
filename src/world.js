@@ -1,3 +1,4 @@
+import {moonGate} from './moongate.js';
 import {garden} from './garden.js';
 import {V,M,PI,TAU,cos,sin,rng,abs,max,min,lerp,clamp,smooth,sqrt,mul,axis,frame,loc} from './math.js';
 import {Mesh,UP,FRONT,STONE,CLIFF,IRON,CLOTH,FLOOR,LEAF,LIGHT,WOOD,WATERFALL,FAR,BANNER,
@@ -6,7 +7,7 @@ import {Mesh,UP,FRONT,STONE,CLIFF,IRON,CLOTH,FLOOR,LEAF,LIGHT,WOOD,WATERFALL,FAR
 const shale=[.147,.172,.174], granite=[.244,.252,.237], slate=[.065,.082,.084], jade=[.081,.124,.121],
  azurite=[.031,.077,.084], lacquer=[.139,.043,.027],bronze=[.372,.225,.091], brass=[.486,.333,.153],
  rust=[.146,.085,.05],wood=[.088,.051,.033],ink=[.025,.032,.032],moss=[.085,.144,.059],
- silk=[.407,.035,.015],amber=[4.2,1.52,.29],ash=[.15,.18,.17];
+ silk=[.407,.035,.015],amber=[2.72,.855,.139],ash=[.15,.18,.17];
 const sigilColors=[bronze,brass,[.175,.116,.061]];
 const rads=(x)=>x*PI/180;
 const at=(p,dx,dy,dz)=>V(p.x+dx,p.y+dy,p.z+dz);
@@ -61,13 +62,13 @@ function deck(r){
       let tile=oct(X,-.021+r(-.002,.002),z,w*.5-.014,.487,r(.027,.147));
       for(let p of tile){p.x+=r(-.014,.014);p.z+=r(-.015,.015)}
       const ring=tile.map(p=>V(lerp(X,p.x,.977),-.011+r(-.001,.001),lerp(z,p.z,.968)));
-      const shade=r(.68,1.04),c=mul(shale,shade);
+      const shade=r(.58,1.32),c=mul((j%3?shale:[.175,.178,.151]),shade);
       edges(g,tile.map(p=>V(p.x,-.107,p.z)),tile,ink,STONE,.84);
       edges(g,tile,ring,mul(c,1.5),STONE,1);cap(g,ring,c,FLOOR,true,1,.35);
       x+=w;
     }
   }
-  for(const z of [-3.55,3.55])for(let j=-9;j<9;j++){
+  for(const z of [3.55])for(let j=-9;j<9;j++){
     const len=1.96;
     for(const s of [-1,1])g.quad(V(j*2,-.006,z+.021*s),V(j*2+len,-.006,z+.021*s),V(j*2+len,-.006,z+.065*s),V(j*2,-.006,z+.065*s),bronze,IRON,.7,UP);
   }
@@ -213,25 +214,6 @@ function gate(g,r,x,z,scale,broken=true){
     }
   });
 }
-function bronzeHalo(g,r,x,y,z,radius){
-  // Suspended votive wheel with gaps, wedge-shaped bronze scales and scored double edges.
-  const P=(t,a,d)=>V(x+cos(t)*a,y+sin(t)*a,z+d);
-  for(let i=0;i<72;i++){
-    if([4,5,15,29,31,32,45,46,56].includes(i))continue;
-    const a=TAU*i/72+.003,b=a+TAU/72-.006,c=mul(bronze,r(.49,1.07));
-    for(const [outer,inner,d,col] of [[1.0,.902,.016,c],[1.016,.987,.034,brass],[.914,.887,.038,rust]]){
-      const A=outer*radius,B=inner*radius;
-      g.quad(P(a,A,d),P(b,A,d),P(b,B,d),P(a,B,d),col,IRON);
-      g.quad(P(a,A,d),P(b,A,d),P(b,A,-.11),P(a,A,-.11),mul(col,.61),IRON);
-      g.quad(P(a,B,d),P(b,B,d),P(b,B,-.11),P(a,B,-.11),mul(col,.55),IRON);
-    }
-    if(i%3===0){
-      const m=(a+b)*.5;
-      g.quad(P(m,radius*.96,.043),P(m+.028,radius*1.023,.043),P(m,radius*(i%9?.069+1:1.178),.044),P(m-.028,radius*1.023,.043),brass,IRON);
-    }
-  }
-}
-
 function crag(g,r,x,y,z,w,height,d,kind=CLIFF,tint=shale,n=9){
   // Anisotropic talus: independent striations, shoulders and top break, no repeated rock asset.
   const tilt=r(-.28,.28)*w,phase=r(0,TAU),p=V(0,0,0);
@@ -292,7 +274,7 @@ function hills(r){
     block(mid,shale,STONE,x,y-.46,z,w*1.8,1.1,w*1.83,.23,.18);
     pagoda(mid,r,x,y,z,w,k);
   }
-  for(const [a,b,y,z] of [[-15.2,9.4,4.24,-25.4],[10.3,19.2,2.6,-19.7],[-19,7.3,2.14,18.2]]){
+  for(const [a,b,y,z] of [[-15.2,9.4,6.49,-25.4],[10.3,19.2,2.6,-19.7],[-19,7.3,2.14,18.2]]){
     const f=t=>V(lerp(a,b,t),y-1.12*sin(t*PI),z+2.86*t);
     for(let side of [-1,1]){
       stroke(mid,curve(21,t=>at(f(t),0,0,.61*side)),.117,wood,WOOD,5);
@@ -375,15 +357,12 @@ function ruins(r,lights){
   block(g,slate,STONE,0,-2.42,-6.6,11.34,4.4,4.1);
   for(let i=0;i<12;i++)block(g,shale,STONE,0,-.22-.227*i,-7.78-.48*i,6.12,.28,.56);
   gate(g,r,0,-6.77,1.11,true);
-  bronzeHalo(g,r,.30,2.16,-7.17,2.54);
+  moonGate(g,.30,2.16,-7.17,2.54);
   for(const [x,y,z,w] of [[-10.5,1.02,-9.87,.72],[13.56,.65,-10.53,.75],[-2.1,-.18,11.7,1.34]]){
     g.with(frame(0,y,0),()=>gate(g,r,x,z,w,false));
     block(g,shale,STONE,x,y-1.39,z,9.14*w,2.8,2.34);
   }
   for(let s of [-1,1]){
-    const hanger=V(.30+s*2.21,3.32,-7.107);
-    circle(g,hanger,.142,.032,brass,IRON,FRONT,15,.85);
-    chain(g,V(s*3.44,4.07,-6.63),hanger,.14,.085,.019,bronze);
     chain(g,V(s*3.48,3.74,-6.56),V(s*6.41,2.14,-4.54),.99,.114,.024);
     chain(g,V(s*6.31,2.14,-4.51),V(s*11.8,2.37,-4.68),1.406,.141,.026);
     chain(g,V(s*3.81,4.83,-6.41),V(s*5.1,2.5,-6.43),.25,.086,.016);
@@ -425,10 +404,12 @@ function thickets(r){
 }
 export class Sanctuary {
   constructor(){
-    const r=rng(743987);this.lights=[];
-    this.floor=deck(r);this.ruins=ruins(r,this.lights);
-    this.grove=trees(r);this.grass=thickets(r);
-    [this.far,this.mid]=hills(r);
+    // Isolate streams: a revised arch must not move the tree blocking a camera or
+    // quietly change the distant skyline while reviewing an architectural A/B.
+    const r=rng(332114177);this.lights=[];
+    this.floor=deck(rng(743987));this.ruins=ruins(rng(3482631092),this.lights);
+    this.grove=trees(rng(3784370984));this.grass=thickets(rng(1361197717));
+    [this.far,this.mid]=hills(rng(2023527864));
     this.glow=new Mesh('lantern halos and atmospheric dust',true);
     this.fog=new Mesh('valley fog, wind and leaves',true);
     this.rain=new Mesh('drifting rain and wet ripples',true);
@@ -445,8 +426,8 @@ export class Sanctuary {
       billboard(e,P,right.clone().multiplyScalar(radius*.56),up.clone().multiplyScalar(radius*.54),[1,.42,.048],GLOW,.57);
     }
     for(let k=0;k<17;k++){
-      const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-1,z=-7.8-b*12;
-      billboard(f,V(x,y,z),right.clone().multiplyScalar(6.1+4.19*d),V(0,1.08+b*.87,0),[.39,.525,.58],MIST,.175,b,d);
+      const [a,b,c,d]=this.seeds[k],x=(a-.5)*41+sin(t*.07+d*TAU)*1.3,y=c*6-1,z=-12.2-b*14;
+      billboard(f,V(x,y,z),right.clone().multiplyScalar(6.1+4.19*d),V(0,1.08+b*.87,0),[.235,.355,.365],MIST,.072,b,d);
     }
     for(let k=0;k<Math.floor(490*budget);k++){
       const [a,b,c,d,phase,dust]=this.seeds[k];

@@ -24,34 +24,44 @@ function section(y,female){
   const a=sections[max(0,i-2)],b=sections[i-1],c=sections[i],d=sections[min(sections.length-1,i+1)];
   const h=c[0]-b[0],s=clamp((y-b[0])/h),w=s*(1-s);
   const f=k=>lerp(b[k],c[k],s*s*(3-2*s))+h*w*((1-s)*(c[k]-a[k])/(c[0]-a[0])-s*(d[k]-b[k])/(d[0]-b[0]));
-  const taper=female?1-.105*bell(y+71,37)-.028*bell(y,55):1;
+  // The hero's temple coordinates are fixed for the coiffure. Under that
+  // line the zygomatic and masseter sections taper into a lighter jaw.
+  const taper=female?1-.105*bell(y+71,37)-.028*bell(y,55):
+    1-.051*bell(y+46,24)*smooth(-7,-27,y)-.058*bell(y+82,18.5);
   return [f(1)*taper,f(2),f(3),f(4)];
 }
 function mouthY(x,female){
   const u=x/(female?27.2:30.8);
   return female?-68.4+.95*bell(x,5.9)-.83*u*u
-    :-69.1+1.06*bell(x,6.5)+u*u*(2.8+1.16*u)-.49*bell(abs(x)-12,7.1);
+    :-69.4+.62*bell(x,7.0)+u*u*(3.78+1.53*u)-.46*bell(abs(x)-12,6.8);
 }
 function relief(x,y,female){
   const d=abs(x),a=female?.787:1,edge=1-smooth(57,74,d);
   // Six planes: radix, bridge, sidewall, tip, alar wings and the columella.
   const bridgeRadius=7.7+2.3*smooth(-10,-35,y)+.9*bell(y+14,18);
+  // An elongated plane under the radix, with a less inflated cartilage tip.
+  // Flatten the central band to create one controlled highlight in side key.
+  const plane=exp(-pow(d/(bridgeRadius+1.1),lerp(2.85,2.05,smooth(-18,-40,y))));
+  const rail=(6.55+9.95*smooth(1,-40,y))*plane*smooth(27,-16,y)*smooth(-54,-37,y);
+  const asianTip=5.3*exp(-pow(d/7.0,2.65))*bell(y+42.3,6.24)+4.75*bell(d-10.0,5.1)*bell(y+46.2,5.8);
+  const seam=2.1*bell(d,3.75)*bell(y+49.3,3.5)-1.5*bell(d-7.9,3.42)*bell(y+50.2,1.75);
   const bridge=(10.1+6.8*smooth(-10,-38,y))*bell(d,bridgeRadius)
     *smooth(25,-14,y)*smooth(-54,-36,y);
   const tip=6.3*bell(d,7.2)*bell(y+41,8.1)+4.8*bell(d-10.9,5.9)*bell(y+45.4,5.9);
-  const nose=a*(bridge+tip+1.8*bell(d,4.8)*bell(y+48.1,4)
-    -1.25*bell(d-8.8,3.7)*bell(y+49.4,1.8));
+  const nose=female?a*(bridge+tip+1.8*bell(d,4.8)*bell(y+48.1,4)
+    -1.25*bell(d-8.8,3.7)*bell(y+49.4,1.8)):rail+asianTip+seam;
   // Cheekbones flow toward the sides; soft rows below carve the buccal fat.
-  const malar=5.15*bell(d-52,21)*bell(y+24-d*.065,18)
-    +1.8*bell(d-38,25)*bell(y+29,20);
+  const malar=female?5.15*bell(d-52,21)*bell(y+24-d*.065,18)+1.8*bell(d-38,25)*bell(y+29,20):
+    4.15*bell(d-49,20.25)*bell(y+22-d*.106,13.25)+.61*bell(d-37,22)*bell(y+27,17);
+  const cheekPlane=female?0:-2.82*bell(d-56,19)*bell(y+42.5+d*.045,16.0);
   const orbit=-5.3*bell(d-37,24)*bell(y-1.6,12.4)+3.55*bell(d-34,28)*bell(y-15.1,8);
-  const buccal=-(female?2.1:3.2)*bell(d-52,18)*bell(y+55,16.5);
-  const chin=(female?1.25:2.1)*bell(d,24)*bell(y+90.5,10.4);
+  const buccal=-(female?2.1:4.56)*bell(d-48,17.5)*bell(y+56,17.25);
+  const chin=(female?1.25:2.65)*bell(d,female?24:18.8)*bell(y+92.4,9.75);
   const lip=y-mouthY(x,female);
   const lips=bell(d,19.5)*(3.3*bell(lip-3.4,3.4)+3.8*bell(lip+4.3,3.8)-1.28*bell(lip+11,4.8))
     +(1.6*bell(d-4.8,2.7)-.72*bell(d,2.6))*bell(y+60.2,6.5)
     -1.53*bell(d-(female?26:31),5.8)*bell(lip,3.8);
-  return edge*(nose+malar+orbit+buccal+chin+lips);
+  return edge*(nose+malar+orbit+buccal+cheekPlane+chin+lips);
 }
 function contour(s,c){
   // Match the side-tangent derivative between front and rear. The narrow
@@ -81,7 +91,7 @@ function paint(x,y,female){
   const cheek=bell(d-58,15)*bell(y+51,16.5);
   const corner=bell(d-(female?25:30),5)*bell(lip,4.65);
   const line=(1-smooth(female?17:23,female?26:31,d))*.16*bell(lip+.13,1.65);
-  const shadow=.43*orbit+.16*lid+.12*alae+.15*subnose+.135*sidewall+.165*cheek+.13*corner+line
+  const shadow=(female?.43:.47)*orbit+.16*lid+.12*alae+.15*subnose+.117*sidewall+.167*cheek+.13*corner+line
     +.14*bell(d,18)*bell(lip+10,5.7)+.17*smooth(48,72,d)
     +.29*smooth(5,53,y)+.28*smooth(-90,-111,y);
   const skin=mix(tone,female?[.86,.26,.22]:[.795,.387,.295],clamp(.37*warmth+.36*orbit+.205*sidewall));
@@ -137,17 +147,19 @@ function patch(g,female,cols,rows,fn,m=EYE){
 // A continuous corneal shell spans the almond opening; iris, pupil and sclera
 // share the same curved geometry and anatomy. This avoids floating stickers at
 // steep camera angles, as well as coplanar iris/white depth intersections.
+const eyeFit=female=>female?[15,59.3,-5.65,7.5]:[14.8,59.9,-6.45,8.25];
 function eye(g,female,sign,head){
-  const center=(female?35.7:36.7)+sign*.48;
-  const radius=female?11.2:10.5;
-  const x0=female?15:14.6,x1=female?59.3:59.6;
-  const rise=female?7.5:5.2;
+  const center=(female?35.7:36.1)+sign*(female?.48:.72);
+  const radius=female?11.2:10.4;
+  const irisY=female?.8:1.75;
+  const [x0,x1,base,rise]=eyeFit(female);
   const lid=x=>{
     const t=clamp((x-x0)/(x1-x0)),w=sin(PI*t);
-    const foot=-5.65+rise*t+.5*w;
-    const soft=max(0,w)**.77;
+    const foot=base+rise*t+(female?.5:-.31)*w;
+    const soft=max(0,w)**(female?.77:.67);
     const lop=sin(PI*(.2+.8*t));
-    return [foot-1.45*soft,foot+soft*((female?11.3:10.25)+1.12*lop)];
+    const hood=female?11.3+1.12*lop:6.85+1.1*lop+.68*sin(PI*(1.28*t+.08));
+    return [foot-(female?1.45:1.15)*soft,foot+soft*hood];
   };
   const dome=(x,y)=>{
     const u=clamp((x-x0)/(x1-x0));
@@ -157,37 +169,37 @@ function eye(g,female,sign,head){
   g.bone=head+(sign<0?17:18);
   patch(g,female,59,24,(u,v)=>{
     const x=lerp(x0,x1,u),[lo,hi]=lid(x),y=lerp(lo,hi,v);
-    const r=Math.hypot((x-center)/radius,(y-.8)/(radius*1.11));
+    const r=Math.hypot((x-center)/radius,(y-irisY)/(radius*1.11));
     const top=smooth(.30,1,v),fold=smooth(.68,1,v);
-    const white=mix([.55,.551,.543],[.093,.079,.081],.55*top+.21*fold+.34*(2*u-1)**4);
+    const white=mix([.49,.497,.499],[.075,.073,.077],.56*top+.22*fold+.35*(2*u-1)**4);
     const tear=bell(x-x0,4.7)*bell(y+5.2,4.8);
     const sclera=mix(white,[.246,.128,.115],.64*tear);
-    const radial=atan2((y-.8)/(radius*1.11),(x-center)/radius);
+    const radial=atan2((y-irisY)/(radius*1.11),(x-center)/radius);
     const fibril=.94+.075*cos(22*radial+.64*sin(11*r))+.035*sin(31*radial-4*r);
     const arc=smooth(4.8,-4.2,y)*smooth(.38,.63,r)*smooth(1,.72,r);
     const iris=mix(female?[.123,.043,.023]:[.011,.05,.072],
-      female?[.88,.279,.076]:[.047,.315,.452],arc*fibril);
+      female?[.88,.279,.076]:[.062,.251,.337],arc*fibril);
     const tinted=mix(iris,female?[.075,.037,.026]:[.016,.033,.039],smooth(.82,1.01,r)*.69);
     const pupil=mix([.004,.009,.011],tinted,smooth(.35,.493,r));
     let c=mix(pupil,sclera,smooth(.96,1.063,r));
-    const glint=bell(sign*(x-center)+2.22,.96)*bell(y-2.05,.69)*smooth(.68,.42,r);
-    const bounce=bell(sign*(x-center)-3.45,.59)*bell(y+1.66,.36)*smooth(.81,.53,r);
-    c=mix(c,[.86,.98,1.025],.83*glint+.29*bounce);
-    return [sign*x,y,dome(x,y),c,lerp(.79,.30,smooth(.82,1.04,r))];
+    const glint=bell(sign*(x-center)+2.08,female?.96:.68)*bell(y-2.32,female?.69:.48)*smooth(.68,.42,r);
+    const bounce=bell(sign*(x-center)-3.45,.48)*bell(y+1.09,.32)*smooth(.81,.53,r);
+    c=mix(c,[.81,.92,.984],.71*glint+.19*bounce);
+    return [sign*x,y,dome(x,y),c,lerp(female?.76:.62,.27,smooth(.82,1.04,r))];
   },EYE);
   // Upper lash hugs the cornea. Only the far edge briefly tapers upward.
   patch(g,female,28,4,(u,v)=>{
     const x=lerp(x0-.2,x1+(female?3.1:1.65),u);
     const vTint=pow(sin(PI*v),.88)*.74+.23;
-    const y=lid(x)[1]+.26*max(0,x-x1)+(.59-v)*sin(PI*u)**.62*((female?3.98:2.76)+u*.79);
-    const lash=mix(paint(x,y,female),[.017,.010,.014],vTint);
+    const y=lid(x)[1]+.31*max(0,x-x1)+(.57-v)*sin(PI*u)**.55*((female?3.98:3.08)+u*.96);
+    const lash=mix(paint(x,y,female),[.014,.010,.014],vTint);
     return [sign*x,y,dome(x,y)+.34,lash,0];
   });
   g.bone=head;
   patch(g,female,24,3,(u,v)=>{
     const x=lerp(x0,x1,u),w=sin(PI*u);
     const y=lid(x)[0]-.41+(1-v)*1.66*w**.62;
-    const c=mix(paint(x,y,female),[.311,.163,.128],w*.41+.25*sin(PI*v));
+    const c=mix(paint(x,y,female),[.24,.133,.112],w*.49+.27*sin(PI*v));
     return [sign*x,y,dome(x,y)+.22,c,.15];
   },SKIN);
   // Eyelid folds are filled interpolated bands instead of inked borders.
@@ -199,10 +211,10 @@ function eye(g,female,sign,head){
   },SKIN);
   g.bone=head+19;
   const brow=u=>{
-    const y=(female?12.2+9.5*u:9.9+12.3*u)+3.35*sin(PI*u)-max(0,u-.77)**2*161;
-    return y+.64*sign*sin(PI*u);
+    const y=(female?12.2+9.5*u:8.55+17.2*u)+3.45*sin(PI*u)-max(0,u-.71)**2*(female?161:113);
+    return y+sign*(female?.64:.59)*sin(PI*u);
   };
-  const thickness=u=>(female?4.77:5.76)*min(1,u*7.6)**.57*(1-u**2.3);
+  const thickness=u=>(female?4.77:6.31)*min(1,u*7.9)**.55*(1-u**2.43);
   patch(g,female,33,6,(u,v)=>{
     const x=lerp(9.4,65.2,u),y=brow(u)+thickness(u)*(v-.52);
     const reveal=smooth(0,.44,sin(PI*v))*(.88+.12*sin(PI*u));
@@ -232,17 +244,18 @@ function expression(g,female,head){
   const width=female?26.4:30.7;
   patch(g,female,42,10,(u,v)=>{
     const x=width*(2*u-1),t=abs(x)/width;
-    const h=(female?7.8:5.65)*(1-t**1.78);
+    const h=(female?7.8:5.25)*(1-t**1.78);
     const bot=1-.12*bell(x,6),cup=.76-.25*bell(x,2.8)+.105*bell(abs(x)-5,2.99);
     const y=mouthY(x,female)+h*(v*2-1)*(v<.5?bot:cup);
-    const vermilion=female?[.553,.161,.128]:(v<.5?[.595,.309,.256]:[.418,.199,.169]);
+    const vermilion=female?[.553,.161,.128]:(v<.5?[.568,.285,.242]:[.399,.168,.143]);
     const c=mix(vermilion,paint(x,y,female),clamp(.74*t*t+.83*(1-2*v)**2+.065));
     return [x,y,1.08+.41*sin(PI*v),mul(c,1.018-.14*smooth(.49,.80,v)),.12+.23*bell(v-.32,.21)*bell(x,14)];
   },SKIN);
   patch(g,female,42,4,(u,v)=>{
     const x=width*(2*u-1),w=sin(PI*u);
     const y=mouthY(x,female)+(v-.51)*(1.71+.40*cos(PI*u*4))*w**.53;
-    const crease=[.154,.053,.039];
+    const handoff=smooth(.65,1,abs(x)/width);
+    const crease=mix([.130,.044,.035],[.097,.041,.033],handoff);
     const c=mix(paint(x,y,female),crease,(.33+.63*bell(v-.52,.33))*w**.31);
     return [x,y,2.16,c,.065];
   },SKIN);
@@ -311,13 +324,15 @@ export function poseFace(a,t,head){
   const blink=a.state==='dead'?1:max(pulse(phase-2.18),pulse(phase-5.6),pulse(phase-5.88));
   // Collapse on the sloped lash line instead of flattening around the origin.
   function lid(sign){
-    const slope=(female?7.5/44.3:5.2/45),y0=-5.65-slope*(female?15:14.6);
-    const s=blink*.993;
+    const [x0,x1,yBase,rise]=eyeFit(female);
+    const slope=rise/(x1-x0),y0=yBase-slope*x0;
+    const tension=!female&&(a.state==='attack'||a.state==='skill')?.14*sin(PI*clamp(a.phase||0)):0;
+    const s=max(blink*.995,tension);
     return head.clone().multiply(M().set(1,0,0,0, sign*slope*s,1-s,0,y0*s*.001, 0,0,1,0, 0,0,0,1));
   }
   const idle=a.state==='idle',lift=idle?.5+.5*sin(1.15*t+.25):0;
-  const brow=head.clone().multiply(M().makeTranslation(0,.0016*lift-.001*blink,.0002));
-  const smile=female?0:.058*(lift-.48);
+  const brow=head.clone().multiply(M().makeTranslation(0,.00128*lift-.00106*blink,.00019));
+  const smile=female?0:.075*(lift-.42);
   const lips=head.clone().multiply(M().set(1,0,0,0, 0,1+smile,0,.068*smile, 0,0,1,0, 0,0,0,1));
   return [lid(-1),lid(1),brow,lips];
 }

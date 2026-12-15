@@ -75,14 +75,15 @@ export class Camera {
     }else{
       this.auto+=!reduced&&mode==='lobby'&&this.idle>0?dt:0;
       const preview=mode==='preview',zoom=this.zoom;
-      const offset=narrow*.97,portrait=showcase?.51:1,r=zoom*(preview?6.32:4.84*portrait)*(1+.12*narrow);
+      const offset=narrow*.97,portrait=showcase?.51:1;
+      const r=preview?min(6.52,zoom*lerp(6.32,5.32,narrow)):zoom*4.84*portrait*(1+.12*narrow);
       const center=smooth(3.97,1.12,r),angle=this.yaw+(preview?.21:.108)+(reduced?0:.45*sin(this.auto*.213));
       const tx=(preview?-.76:showcase?0:-.66)*(1-offset)*(1-center),h=lerp(preview?1:1.035,1.68,center);
       const aim=V(tx*cos(angle),h+(.11*narrow),-tx*sin(angle));
-      cam=orbit(aim,r,angle,this.pitch+lerp(preview?.147:.039,.028,center),preview?39:33.4+6*narrow);
+      cam=orbit(aim,r,angle,this.pitch+lerp(preview?.147:.039,.028,center),preview?39+14*narrow:33.4+6*narrow);
       if(!preview&&!showcase){
         const initial=lobbyShot(aspect);
-        const pan=this.yaw+(reduced?0:.36*sin(this.auto*.189));
+        const pan=this.yaw+(reduced?0:.165*sin(this.auto*.143));
         const aim=initial.aim.clone().lerp(V(0,1.665,0),center);
         const yAxis=V(0,1,0);
         const eye=initial.eye.clone().sub(initial.aim).multiplyScalar(zoom);

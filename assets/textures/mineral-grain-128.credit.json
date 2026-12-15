@@ -1,0 +1,70 @@
+{
+  "source": {
+    "asset": "Rock Tile Floor",
+    "author": "Charlotte Baglioni",
+    "publisher": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_tile_floor",
+    "license": "CC0 1.0 Universal",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "inputs": [
+    {
+      "upstream": {
+        "file": "rock_tile_floor_diff_4k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/rock_tile_floor/rock_tile_floor_diff_4k.jpg",
+        "sha256": "39731b8404cfca8e142fc51df0f09acc5289d4d13b23ffeef5a993c0778aa91b"
+      },
+      "working_copy": {
+        "file": "rock_tile_floor_diff_1k.jpg",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "de2a44dd117bcd27651cf8a953b9587c2204bda3e0f3442fbe67f278c90a6963",
+        "note": "Local downsample of the listed upstream 4k JPEG. Not the official 1k download."
+      }
+    },
+    {
+      "upstream": {
+        "file": "rock_tile_floor_nor_gl_4k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/rock_tile_floor/rock_tile_floor_nor_gl_4k.jpg",
+        "sha256": "32fdccd6bce2e60e04a2e65ac8718a6fef7a7ce0d50b813dc2ddafbe84132a87"
+      },
+      "working_copy": {
+        "file": "rock_tile_floor_nor_gl_1k.jpg",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "b28494aea6753046ec3735359dc76c666a43bb199ed0153145d2a05ffd5cb075",
+        "note": "Local downsample of the listed upstream 4k JPEG. Not the official 1k download."
+      }
+    },
+    {
+      "upstream": {
+        "file": "rock_tile_floor_rough_4k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/rock_tile_floor/rock_tile_floor_rough_4k.jpg",
+        "sha256": "15a700acbab097051c779579a7a6415ea2956b5a957d277ce88d2f0a49a70734"
+      },
+      "working_copy": {
+        "file": "rock_tile_floor_rough_1k.jpg",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "6ef8625c38dc1d1bff214de7a4cb4d37f749d535370ef1c04ef3a526ec4765f3",
+        "note": "Local downsample of the listed upstream 4k JPEG. Not the official 1k download."
+      }
+    }
+  ],
+  "derivative": {
+    "file": "mineral-grain-128.rgba.deflate",
+    "width": 128,
+    "height": 128,
+    "bytes": 49755,
+    "sha256": "7e9cfc3d6563453a73dcdafd6ccbffd6243dd66984998823d3b197d2a2f1ba39",
+    "encoding": "zlib-wrapped DEFLATE, row-major unorm RGBA8",
+    "channels": [
+      "mineral albedo residual",
+      "OpenGL tangent normal x residual",
+      "OpenGL tangent normal y residual",
+      "roughness residual"
+    ],
+    "edits": "Seam-free inner-face crops; low frequencies and vendor grout discarded; quadrants overlapped on a periodic torus. Wetness, slab boundaries and palette remain authored in Legue Of Sm.",
+    "notice": "Based on Rock Tile Floor by Charlotte Baglioni, distributed by Poly Haven under CC0 1.0. Project-specific derivative, not a sponsorship."
+  }
+}

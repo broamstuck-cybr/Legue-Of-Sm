@@ -34,3 +34,19 @@ indices, normalized weights, one armature and the corresponding inverse bind mat
   sampled combat phases using the actual runtime pose. It measures change in length, not
   self-intersection or visual quality. Inspect the shoulder at the launcher apex, the left
   sleeve during the scarf adjustment, and both feet at contact in real renders as well.
+
+## Rain court
+
+`node tools/bake-skylight.cjs` rebuilds the 256 × 96 linear ground receiver map from
+the static sanctuary geometry. The bake samples 96 cosine-weighted upper-hemisphere
+directions against projected triangle footprints and estimates one diffuse return
+plus steady lantern spill. It is not a path-traced lighting solution; it does not
+resolve moving characters or local reflections. The worker maps the result into
+the unused normal/roughness data of the atmospheric layer. Shadows, sloped sunlight,
+surface roughness, sky, depth-of-field and planar reflection remain live in both backends.
+
+The 128 × 128 mineral skin uses cropped interiors from the CC0 *Rock Tile Floor*
+by Charlotte Baglioni at Poly Haven. Original and working-copy hashes, licence and
+modifications are in `assets/textures/mineral-grain-128.credit.json`.
+`node tools/stonepack.cjs <working-copy-directory>` reproduces the packed derivative
+when those inputs and ImageMagick are available. A normal build only reads the packed file.

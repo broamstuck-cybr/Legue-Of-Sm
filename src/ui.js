@@ -127,6 +127,7 @@ const settings=`<section id="settings" class="overlay" hidden role="dialog" aria
         ${mark}
         <h2>Legue Of Sm</h2>
         <h3>Đồ họa</h3><p>WebGL 2 · WebGPU<br>Three.js · MIT</p>
+        <h3>Chất liệu đá</h3><p>Rock Tile Floor · Charlotte Baglioni<br>Poly Haven · CC0 1.0</p>
         <h3>Kiểu chữ</h3><p>Noto Serif Display · OFL 1.1<br>Be Vietnam Pro · OFL 1.1</p>
         <p>Toàn văn giấy phép được đính kèm trong mã nguồn HTML.</p>
       </div>

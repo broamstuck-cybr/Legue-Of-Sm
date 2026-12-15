@@ -46,7 +46,7 @@ function shared(gpu){
   +fun(gpu,'vec3','haze','vec3 dir',`
     float forward=sat(dot(dir,u.sun.xyz));
     float t=smoothstep(-0.24,0.62,dir.y);
-    return mix(vec3(0.32,0.471,0.523),vec3(0.051,0.156,0.212),t)+vec3(1.13,0.627,0.183)*pow(forward,11.0);
+    return mix(vec3(0.173,0.253,0.265),vec3(0.039,0.114,0.168),t)+vec3(0.62,0.33,0.118)*pow(forward,14.0);
   `);
 }
 function surfaces(gpu){
@@ -125,18 +125,38 @@ const SURFACE=`
     }
   }
   if(kind==13.0||kind==14.0){
-    float facing=sat(dot(n,normalize(vec3(-0.38,0.52,0.77))));
-    float skylight=sat(n.y*0.5+0.5);
-    vec3 skinTint=tint.rgb*mix(vec3(0.28,0.255,0.27),vec3(0.93,0.86,0.78),0.64*facing+0.36*skylight);
-    skinTint=skinTint+tint.rgb*vec3(0.13,0.066,0.052)*sat(dot(n,normalize(vec3(0.85,0.23,0.12))));
-    skinTint=skinTint+vec3(0.052,0.103,0.144)*pow(1.0-sat(dot(n,v)),3.6)*u.fx.z;
-    if(kind==14.0){skinTint=tint.rgb*(0.71+0.17*facing);}
+    // Broad warm bounce from camera-left, blue sky edge on the shaded cheek.
+    vec3 portraitKey=normalize(vec3(-0.773,0.412,0.401));
+    float facing=dot(n,portraitKey);
+    float ramp=smoothstep(-0.22,0.53,facing);
+    float top=sat(0.5+0.5*n.y);
+    float foil=sat(dot(n,normalize(vec3(0.65,0.26,-0.52))));
+    float profile=pow(1.0-sat(dot(n,v)),2.4);
+    float iris=tex.z;
+    float grain=albedo(tex.xy*8.7,3.0).b-0.77;
+    vec3 reflectedKey=normalize(v+portraitKey);
+    float moist=pow(sat(dot(n,reflectedKey)),18.0+71.0*iris)*iris;
+    float cheek=exp(-abs(tex.y+0.054)*47.0)*tex.w;
+    vec3 baseSkin=tint.rgb*(1.0+grain*tex.w*0.21);
+    vec3 dusk=vec3(0.142,0.144,0.189)+vec3(0.085,0.12,0.124)*top;
+    vec3 lightSkin=vec3(0.806,0.604,0.446)*(0.34*ramp+0.66*sat(facing));
+    vec3 rosy=vec3(0.138,0.038,0.023)*cheek*(1.0-0.51*ramp);
+    vec3 skinTint=baseSkin*(dusk+lightSkin+rosy);
+    skinTint=skinTint+vec3(0.098,0.132,0.17)*profile*foil*u.fx.z;
+    skinTint=skinTint+vec3(0.41,0.29,0.207)*moist;
+    if(kind==14.0){
+      float sparkle=pow(sat(dot(n,normalize(v+normalize(vec3(-0.34,0.69,0.93))))),141.0);
+      skinTint=tint.rgb*(vec3(0.55,0.59,0.61)+vec3(0.19,0.12,0.065)*ramp)+iris*vec3(0.29,0.33,0.36)*sparkle;
+    }
     return vec4(mix(skinTint,vec3(2.19,2.37,2.35),hurt),1.0);
   }
   if(kind==10.0){
-    float fog=1.0-exp(-0.015*dist);
+    float fog=1.0-exp(-0.015*max(dist-21.0,0.0));
     float sky=0.59+0.32*sat(n.y)+0.29*sat(dot(n,l));
-    return vec4(mix(tint.rgb*tint.a*sky,fogColor*0.82,fog),1.0);
+    float altitude=smoothstep(-2.0,11.0,pos.y);
+    vec3 escarpment=tint.rgb*mix(vec3(1.27,0.99,0.76),vec3(0.69,1.06,1.07),altitude);
+    float trough=1.0-smoothstep(-2.0,5.8,pos.y+1.17*sin(pos.x*0.41));
+    return vec4(mix(escarpment*tint.a*sky,fogColor*0.82,sat(fog+trough*0.19)),1.0);
   }
   if(kind==9.0){
     vec4 a=albedo(tex.xy+vec2(0.0,t*.21),4.0);
@@ -175,12 +195,22 @@ const SURFACE=`
   if(kind==19.0){bump=0.03;rough=0.56;}
   float contact=1.0;
   if(kind==4.0){
-    wet=smoothstep(0.12,0.87,base.a*0.71+0.29*albedo(uv*2.3,4.0).g)*0.89+0.061;
+    // Aggregate beneath the walk path is high. Rain pools in the broken seams and
+    // lower islands instead of painting one mirror coat across the whole floor.
+    vec2 path=pos.xz;
+    vec4 basin=albedo(path*0.079+vec2(0.138,0.735),4.0);
+    vec4 eddy=albedo(path*0.173+vec2(0.679,0.19),4.0);
+    float approach=smoothstep(0.17,0.72,abs(path.x+0.16*path.y)+0.42*(eddy.g-0.5));
+    float depression=0.37*base.a+0.34*basin.r+0.29*eddy.g+0.057*approach;
+    float rimBand=1.0-smoothstep(0.0,0.095,abs(depression-0.642));
+    wet=smoothstep(0.591,0.692,depression);
     float wind=sin(pos.x*43.4+pos.z*17.3+sin(pos.z*23.0+t*2.62))*0.32+sin(pos.z*67.0+t*2.0)*0.22;
-    bump=mix(0.61,0.027,wet);
-    data=vec4(data.xy+vec2(wind,-wind*0.7)*wet*0.13,data.zw);
-    rough=mix(0.68,0.105,wet);
-    paint=paint*(1.0-0.42*wet);
+    bump=mix(0.58,0.024,wet);
+    data=vec4(data.xy+vec2(wind,-wind*0.7)*wet*0.16,data.zw);
+    rough=mix(max(data.b,0.603),0.108,wet);
+    float worn=smoothstep(0.48,0.8,basin.g+data.a*0.28);
+    paint=paint*mix(vec3(1.02,1.02,0.96),vec3(0.726,0.809,0.628),worn);
+    paint=paint*(1.0-0.58*wet-0.12*rimBand);
     for(int j=0;j<16;j++){
       vec4 foot=u.feet[j];
       vec2 sep=pos.xz-foot.xy;
@@ -196,7 +226,7 @@ const SURFACE=`
   if(kind==3.0||kind==11.0||kind==12.0){bump=0.23;}
   if(kind==15.0){
     float stitch=smoothstep(0.085,0.65,base.a);
-    paint=paint*(1.12+0.93*stitch);
+    paint=paint*(1.04+0.47*stitch);
     rough=max(0.48,rough-0.067*stitch);
     bump=0.22;
   }
@@ -210,8 +240,25 @@ const SURFACE=`
   float occlusion=tint.a*mix(0.79,1.0,sat(0.5+0.5*n.y));
   float sun=visibility(pos,n);
   float bounce=0.53+0.47*n.y;
-  vec3 irradiance=mix(vec3(0.116,0.10,0.084),vec3(0.298,0.47,0.57),bounce);
+  vec3 irradiance=mix(vec3(0.098,0.081,0.076),vec3(0.219,0.338,0.404),bounce);
   vec3 direct=vec3(1.68,1.29,0.82)*sun*nl;
+  if(wp.w<0.5&&abs(pos.z)<5.72&&abs(pos.x)<17.65){
+    vec4 pool=detail(pos.xz/vec2(36.0,12.0)+vec2(0.5),4.0);
+    float amount=(1.0-smoothstep(0.03,1.94,pos.y))*(1.0-smoothstep(0.12,1.7,-pos.y));
+    vec3 stoneBounce=pool.rgb*(0.34+0.66*bounce)+vec3(0.058,0.049,0.046);
+    irradiance=mix(irradiance,stoneBounce,amount*0.95);
+    occlusion=occlusion*mix(1.0,0.51+0.49*pool.a,amount);
+  }
+  if(wp.w<0.5){
+    // Project the opening in the north gallery roof along the real light vector.
+    vec2 shadePoint=pos.xz-l.xz/l.y*pos.y;
+    float trace=shadePoint.x-0.66*shadePoint.y;
+    float slat=1.0-smoothstep(0.77,1.87,abs(trace+0.798));
+    float small=1.0-smoothstep(0.12,0.46,abs(trace-2.08));
+    float fringe=albedo(shadePoint*0.16,4.0).g;
+    float opening=sat(0.71*slat+0.43*small+0.47*(fringe-0.27));
+    direct=direct*(0.37+1.06*opening);
+  }
   vec3 diffuse=paint*(irradiance+direct)*occlusion;
   float smoothness=1.0-rough;
   float specPower=4.0+smoothness*smoothness*smoothness*325.0;
@@ -226,24 +273,24 @@ const SURFACE=`
       vec2 wobble=n.xz*vec2(0.029,0.077)+vec2(sin(pos.z*31.0+t*1.3),sin(pos.x*17.0+t))*0.0008;
       vec2 echo=clamp(st+wobble,vec2(0.002),vec2(0.998));
       vec3 mirror=reflected(echo);
-      col=mix(col,mirror,clamp((0.054+wet*(0.26+0.52*fres)),0.0,0.86));
+      col=mix(col,mirror,wet*(0.21+0.49*fres));
     }
-    col=col*contact*mix(0.60,1.0,wet);
+    col=col*contact;
     float lampDistance=length(vec2(abs(pos.x)-2.92,pos.z+2.10));
-    col=col+vec3(0.165,0.054,0.008)*exp(-lampDistance*2.97);
+    col=col+vec3(0.252,0.074,0.011)*exp(-lampDistance*2.72);
   }
   if(wp.w<0.5&&kind!=4.0){
     float lightDist=length(vec3(abs(pos.x)-2.92,pos.y-0.636,pos.z+2.10));
-    col=col+vec3(0.4,0.126,0.017)*exp(-lightDist*3.95);
+    col=col+vec3(0.64,0.181,0.022)*exp(-lightDist*3.38);
   }
   if(wp.w>0.5){
-    float keyLight=sat(dot(n,normalize(vec3(-0.59,0.51,0.69))));
+    float keyLight=sat(dot(n,normalize(vec3(-0.792,0.481,0.314))));
     float sideLight=sat(dot(n,normalize(vec3(0.75,0.21,0.42))));
     float shadeRamp=smoothstep(0.07,0.60,keyLight);
-    col=col+paint*(vec3(0.49,0.42,0.34)*(keyLight+shadeRamp*0.44)+vec3(0.093,0.16,0.19)*sideLight);
+    col=col+paint*(vec3(0.90,0.64,0.41)*(keyLight+shadeRamp*0.41)+vec3(0.135,0.212,0.291)*sideLight);
     if(kind==16.0){
       col=col+vec3(0.044,0.096,0.105)*pow(1.0-nv,2.25)*sat(dot(n,vec3(-0.36,0.58,0.58)));
-      col=col*vec3(0.88,0.81,0.76);
+      col=col*vec3(0.767,0.763,0.895);
     }
     if(kind==18.0){col=col+vec3(0.047,0.041,0.029)*pow(sat(dot(n,normalize(vec3(-0.19,0.69,0.92)))),12.0);}
     if(kind>=15.0){col=col*mix(0.28,1.0,tint.a);}
@@ -251,14 +298,19 @@ const SURFACE=`
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
     if(kind==3.0||kind>=15.0){rim=rim*0.47;}
-    col=col+edge*rim*0.81+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
+    col=col+edge*rim*0.72+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
     col=col+vec3(1.28,1.56,1.66)*hurt*(0.43+0.38*nv+0.27*nl);
   }
   vec3 impact=u.strike.xyz-pos;
   float d2=dot(impact,impact);
   col=col+vec3(0.045,0.59,0.77)*u.strike.w/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
-  float fog=1.0-exp(-max(0.0,dist-4.15)*(0.002+0.013*smoothstep(5.0,26.0,dist)+0.0033*(1.0-smoothstep(0.0,12.0,pos.y))));
-  fog=1.0-(1.0-fog)*(1.0-smoothstep(0.0,5.0,-pos.y)*0.58);
+  float fog=1.0-exp(-max(0.0,dist-6.83)*(0.001+0.012*smoothstep(13.0,34.0,dist)+0.0025*(1.0-smoothstep(0.0,12.0,pos.y))));
+  float valley=1.0-smoothstep(-2.6,3.9,pos.y+0.6*sin(pos.z*0.52+pos.x*0.27));
+  fog=1.0-(1.0-fog)*(1.0-valley*smoothstep(13.7,37.0,dist)*0.51);
+  if(kind==1.0){
+    float ridge=smoothstep(0.0,9.5,pos.y);
+    col=col*mix(vec3(1.12,0.991,0.84),vec3(0.81,1.04,1.13),ridge);
+  }
   return vec4(mix(col,fogColor,fog),1.0);
 `;
 const PARTICLES=`
@@ -328,7 +380,13 @@ const SCATTER=`
       vec3 p=origin+delta*t;
       if(max(abs(p.x),abs(p.y))<0.998){
         float litSample=step(shadowAt(p.xy*0.5+vec2(0.5)),p.z+0.0001);
-        float density=1.0-smoothstep(1.0,11.0,eye.y+dir.y*rayLength*t);
+        vec3 samplePoint=eye+dir*rayLength*t;
+        float density=1.0-smoothstep(1.0,10.0,samplePoint.y);
+        vec2 entry=samplePoint.xz-u.sun.xz/u.sun.y*samplePoint.y;
+        float trace=entry.x-0.66*entry.y;
+        float aperture=1.0-smoothstep(0.41,1.32,abs(trace+0.798));
+        float thin=1.0-smoothstep(0.13,0.375,abs(trace-2.08));
+        litSample=litSample*(0.17+1.58*aperture+0.86*thin);
         shaft=shaft+litSample*(0.4+0.6*density)*(1.0-0.36*t);
       }
     }
@@ -349,7 +407,30 @@ const TONE=`
   vec2 pixel=u.size.zw;
   vec3 avg=(bright(st+vec2(pixel.x,0.0))+bright(st-vec2(pixel.x,0.0))+bright(st+vec2(0.0,pixel.y))+bright(st-vec2(0.0,pixel.y)))*0.25;
   vec3 c=base+clamp((base-avg)*0.24,vec3(-0.032),vec3(0.063));
-  c=c+optics.rgb*u.opt.y+vec3(0.73,0.49,0.23)*optics.a*0.51;
+  // Inverse of the exact reverse-Z projection (.055, 260) gives the focal plane.
+  // Reject foreground taps against a distant subject to protect the eye/eyelash silhouette.
+  if(u.weather.w>0.16&&u.weather.x>0.6&&u.weather.y>0.0){
+    float focal=u.weather.y;
+    float lens=0.055*260.0/(0.055+depthAt(st)*259.945);
+    float shape=abs(1.0-focal/lens);
+    float coc=smoothstep(0.021,0.48,shape)*u.weather.w*min(1.0,u.size.y/720.0);
+    if(coc>0.055){
+      vec3 field=base;
+      float total=1.0;
+      for(int k=0;k<12;k++){
+        float h=float(k)+0.5;
+        float a=2.399963*h;
+        vec2 tap=st+vec2(cos(a),sin(a))*pixel*(7.1*coc*sqrt(h/12.0));
+        float z=0.055*260.0/(0.055+depthAt(tap)*259.945);
+        float accept=smoothstep(0.014,0.32,abs(1.0-focal/z));
+        if((z-focal)*(lens-focal)<0.0){accept=0.0;}
+        field=field+bright(tap)*accept;
+        total=total+accept;
+      }
+      c=mix(c,field/total,smoothstep(0.07,0.28,coc));
+    }
+  }
+  c=c+optics.rgb*u.opt.y+vec3(0.77,0.47,0.215)*optics.a*0.52;
   vec2 off=st-vec2(0.5);
   float vignette=1.0-0.47*u.opt.x*smoothstep(0.075,0.52,dot(off,off));
   c=max(c*exp2(u.fx.w)*vignette,vec3(0.0));

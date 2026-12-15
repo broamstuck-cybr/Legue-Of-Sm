@@ -2,7 +2,7 @@ const path=require('path');
 const resolve=name=>require.resolve(name,{paths:[process.cwd(),path.resolve('../build/test')]});
 const {chromium}=require(resolve('playwright-core')),esbuild=require(resolve('esbuild'));
 const options={bundle:true,write:false,format:'iife',nodePaths:[path.resolve('../build/test/node_modules')]};
-const worker=esbuild.buildSync({...options,entryPoints:['src/materials.worker.js']}).outputFiles[0].text;
+const worker=esbuild.buildSync({...options,entryPoints:['src/materials.worker.js'],define:{STONE_PACK:require('./stonepack.cjs').readStone(),COURT_SKY:require('./bake-skylight.cjs').readSky()}}).outputFiles[0].text;
 const source=`
 import {Renderer,makeMaps} from './src/render.js';
 import {Mesh,block,FLOOR} from './src/mesh.js';
