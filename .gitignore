@@ -1,0 +1,9 @@
+node_modules/
+tmp/
+.DS_Store
+evidence/local/
+*.log
+*.tmp
+.env*
+.studio/
+tools/probe.cjs
