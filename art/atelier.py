@@ -126,7 +126,14 @@ def rig(staged):
         j=obj['joint'];groups={}
         for v in obj.data.vertices:
             q=v.co;k,w=influences(obj,(q.x,q.z,-q.y))
-            for joint,f in ((j,1-w),(k,w)):
+            primary=j
+            if j==17 and obj.name.startswith("14"):
+                # A two-joint window travels down each lock. No vertex ever
+                # jumps from the root directly to a free tip.
+                length=-.71*q.x+.49*q.y-.51*q.z
+                if length<.189:k,w=30,smooth(.016,.189,length)
+                else:primary,k,w=30,31,smooth(.189,.395,length)
+            for joint,f in ((primary,1-w),(k,w)):
                 if f<=1e-5:continue
                 if joint not in groups:groups[joint]=obj.vertex_groups.new(name=tag(joint))
                 groups[joint].add([v.index],f,'REPLACE')
@@ -408,7 +415,7 @@ def finish(name):
     OUTPUT.mkdir(parents=True,exist_ok=True)
     bpy.context.view_layer.objects.active=staged[0]
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT/(name+'.glb')),export_format='GLB',
-        export_yup=True,export_normals=True,export_texcoords=True,export_materials='EXPORT',
+        export_yup=True,export_normals=True,export_texcoords=True,export_tangents=name=='1001-Plume',export_materials='EXPORT',
         export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_extras=True,
         export_cameras=False,export_lights=False,export_animations=False,export_attributes=False,
         export_skins=True,export_all_influences=False,export_influence_nb=4)

@@ -63,9 +63,12 @@ const move=(a,b,u,shot)=>({
   aperture:lerp(a.aperture,b.aperture??0,u)
 });
 
-const LOW=[[-1.89,.254,1.06],[-1.81,.241,1.08],[-.92,.270,1.83],[-.69,.277,2.16]];
-const COURT=[[-3.96,2.59,6.60],[-3.67,2.38,6.33],[-2.44,1.78,5.42],[-1.31,1.55,4.60]];
-const EYES=[[-.75,1.67,1.98],[-.69,1.657,1.92],[-.35,1.622,1.75],[-.279,1.628,1.72]];
+// The private atelier reel has its own lenses. All coordinates are in actual
+// world metres; the opening cannot disguise leg motion with a boot-only crop.
+const STUDY_WALK=[[4.49,1.17,1.51],[4.46,1.17,1.49],[4.28,1.21,1.41],[4.20,1.22,1.40]];
+const STUDY_CUFF=[[-2.74,1.43,3.98],[-2.57,1.46,3.68],[-1.82,1.55,2.86],[-1.61,1.56,2.80]];
+const STUDY_EYES=[[-.88,1.64,2.04],[-.75,1.65,1.96],[-.49,1.645,1.81],[-.421,1.647,1.79]];
+const STUDY_STANCE=[[-1.84,1.23,4.19],[-1.74,1.25,4.16],[-1.12,1.30,4.13],[-.97,1.31,4.10]];
 
 export function lobbyShot(aspect){
   const narrow=smooth(1.28,.63,aspect);
@@ -76,41 +79,32 @@ export function lobbyShot(aspect){
 export function characterTrailer(t,aspect,end,hero){
   t=clamp(t,0,CHARACTER_FILM);
   aspect=Number.isFinite(aspect)&&aspect>0?aspect:16/9;
-  end=end??lobbyShot(aspect);
-  const narrow=smooth(1.31,.62,aspect);
+  const narrow=smooth(1.32,.58,aspect);
   let cam;
   if(t<CAST_CUTS[0]){
-    const ramp=settle(.03,2.78,t);
-    const h=hero??{};
-    const z=Number.isFinite(h.z)?h.z:cos(YAW)*introTravel(t);
-    const x=Number.isFinite(h.x)?h.x:sin(YAW)*introTravel(t);
-    // Let the first foot enter the pool of reflected lantern light before tracking.
-    const advance=settle(.26,1.90,t);
-    const shoe=V(.41*x-.13,.15,z+.035+advance*.13);
-    const mirror=V(shoe.x-.07,.035,z+.59+.09*advance);
-    cam=frame(rail(LOW,ramp),mirror,34+6*narrow,aspect,.02+.10*advance,.035,.35,'reflection',shoe);
+    // At t=0 the silhouette is already in frame. Track only a third of its
+    // travel: the heel can visibly pin to a tile while the body advances.
+    const p=settle(.12,2.32,t),eye=rail(STUDY_WALK,p);
+    const station=V(.02,.984+.025*narrow,lerp(-1.25,-.47,p));
+    cam=frame(eye,station,34.6+9.4*narrow,aspect,.032*(1-narrow),.01,.17,
+      'study walk',V(hero?.x??0,1.01,hero?.z??cos(YAW)*introTravel(t)));
   }else if(t<CAST_CUTS[1]){
-    const u=(t-CAST_CUTS[0])/(CAST_CUTS[1]-CAST_CUTS[0]),p=.22*u+.78*settle(2.70,5.55,t);
-    const point=V(0,lerp(1.07,1.18,p),0);
-    // Lowering the lens instead of zooming keeps the arch, trees and hero
-    // moving at different rates. Keep the cuff gesture in frame on approach.
-    cam=frame(rail(COURT,p),point,lerp(43,36.4,p)+7*narrow,aspect,
-      lerp(-.055,.043,p)*(1-narrow),lerp(-.19,-.045,p),.12,'courtyard');
+    const p=settle(2.82,5.06,t),eye=rail(STUDY_CUFF,p);
+    // The natural cuff/scarf adjustment peaks near 4.56. Finish with enough
+    // room below the collar to read the moving fingers and sheath, not just eyes.
+    const torso=V(.018,lerp(1.10,1.335,p),.02);
+    cam=frame(eye,torso,lerp(32.7,30.2,p)+7.2*narrow,aspect,.08*(1-narrow),-.035,.29,
+      'study gesture',V(.015,1.31,.096));
   }else if(t<CAST_CUTS[2]){
-    // We're almost still just as the eyes meet the lens. No screen shake or
-    // oscillating look-at; the life in this shot comes from actor, rain and cloth.
-    const p=.94*settle(6.50,8.18,t)+.06*settle(8.05,9.15,t);
-    const eye=rail(EYES,p),iris=V(-.009,1.626+.005*p,.103);
-    const shoulder=V(.013,1.558+.002*p,.019);
-    cam=frame(eye,shoulder,21.3+8*narrow,aspect,.062*(1-narrow),-.045,.72,'eyes',iris);
+    const p=.93*settle(6.64,8.0,t)+.07*settle(8.05,9.13,t),eye=rail(STUDY_EYES,p);
+    const face=V(-.016,1.630+lerp(.005,.029,p),.065);
+    cam=frame(eye,face,23.5+7.7*narrow,aspect,.026*(1-narrow),.018,.43,
+      'study gaze',V(-.013,1.626,.102));
   }else{
-    const u=settle(9.19,11.95,t);
-    // Give the settled stance its own clean silhouette before typography fades in.
-    // Leave a quiet left-hand field, or overhead space on a portrait display.
-    const eye=V(lerp(-1.65,-.55,u),lerp(1.18,1.32,u)+.22*narrow,lerp(5.32,5.06,u)+.36*narrow);
-    const anchor=V(0,1.045+.18*narrow,0);
-    const plate=frame(eye,anchor,32.4+6.6*narrow,aspect,.39*(1-narrow),-.015-.035*narrow,.18,'title');
-    cam=move(plate,end,settle(10.85,CHARACTER_FILM,t),'title');
+    const p=settle(9.33,11.28,t),eye=rail(STUDY_STANCE,p);
+    const anchor=V(0,1.065+.077*narrow,0);
+    cam=frame(eye,anchor,34.2+8.7*narrow,aspect,.081*(1-narrow),-.065,.214,
+      'study standing',V(0,1.24,.06));
   }
   return {...cam,...gaze(t)};
 }

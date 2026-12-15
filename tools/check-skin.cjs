@@ -29,13 +29,14 @@ for(let j=0;j<i.length;j+=3)for(let k=0;k<3;k++){
   if(d>.002)edges.set(a*points.length+b,[x,y,1/d]);
 }
 for(const name of [1,2,4,5,7,8,24,25,28,29])assert.ok(slots.has(name));
+if(wardrobeSets.has('Plume'))for(const slot of [3,17,30,31])assert.ok(slots.has(slot));
 assert.ok(weighted>1000&&edges.size>3000);
 const samples=Array.from(edges.values()),temp=V();
 let largest=0,smallest=Infinity,outliers=0,total=0,frames=0,maxAt,minAt;
 const shoePoints=points.filter(p=>[12,15,18,19].includes(p.s)&&p.p.y<.004);
 let minSole=Infinity,maxSole=-Infinity;
 function measure(actor,t,scene=0){
-  const mats=heroPalette(pose(actor,t,1/60,scene,-.125));
+  const mats=heroPalette(pose(actor,t,1/60,scene,-.125),actor,t,1/60);
   for(const point of points){
     const {p,s,other,w,world}=point;
     if(!mats[s]||(w&&!mats[other]))throw Error('Missing driven clothed joint');

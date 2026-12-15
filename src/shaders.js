@@ -11,7 +11,7 @@ const uniformFields=[
   ['vec4','viewDir'],['vec4','weather'],['vec4','strike'],['vec4','splash']
 ];
 function wg(s){
-  return s.replace(/\b(vec[234]|float|int|mat4)\s+(\w+)\s*=/g,'var $2:$1=')
+  return s.replace(/\b(vec[234]|float|int|bool|mat4)\s+(\w+)\s*=/g,'var $2:$1=')
     .replace(/\bvec([234])\b/g,'vec$1f').replace(/\bmat4\b/g,'mat4x4f')
     .replace(/\bfloat\b/g,'f32').replace(/\bint\b/g,'i32')
     .replace(/\binversesqrt\b/g,'inverseSqrt').replace(/\batan\(/g,'atan2(')
@@ -113,9 +113,11 @@ const SURFACE=`
   float refl=u.opt.w;
   if(refl>0.5&&pos.y<0.001){discard;}
   int actor=int(floor(wp.w/32.0+0.001));
+  bool drape=kind==30.0;
+  if(drape){actor=int(tex.w+0.001);kind=16.0;}
   float hurt=0.0;
   float dissolve=0.0;
-  if(wp.w>0.5){
+  if(wp.w>0.5||drape){
     hurt=u.actors[actor].x;
     dissolve=u.actors[actor].y;
     if(dissolve>0.0){
@@ -124,9 +126,36 @@ const SURFACE=`
       if(ashNoise<dissolve*1.29-0.04){return vec4(3.5,0.62,0.17,1.0);}
     }
   }
+  if(kind==19.0){
+    // Use the smooth, skinned Mikk bitangent rather than per-triangle
+    // derivatives: light follows a lock through its entire curl.
+    vec3 fibre=flow.xyz*inversesqrt(max(0.00001,dot(flow.xyz,flow.xyz)));
+    float root=tex.x*6.2831853;
+    float wave=sin(root*3.0+tex.y*4.3)+0.65*sin(root*7.0-tex.y*3.7);
+    float band=sin(root*13.0+wave*2.1+tex.y*1.5);
+    float hairline=sin(root*34.0+wave*2.74-tex.y*0.9);
+    float aa=1.0-smoothstep(0.008,0.026,fwidth(tex.x));
+    float thread=0.92+(0.068*band+0.028*hairline)*aa+0.067*wave;
+    vec3 left=normalize(vec3(-0.675,0.59,0.28));
+    vec3 back=normalize(vec3(0.744,0.213,-0.43));
+    vec3 HS=normalize(v+left);
+    float lobe=abs(dot(fibre,HS))-0.086+0.021*wave;
+    float broad=pow(sat(1.0-lobe*lobe),13.0);
+    float sharp=pow(sat(1.0-lobe*lobe),50.0);
+    float shape=sat(dot(left,n)+0.34);
+    float nv0=sat(dot(v,n));
+    float edge=pow(1.0-nv0,2.9)*u.fx.z;
+    float shoulder=0.59+0.41*sat(0.46+n.y);
+    vec3 dye=vec3(tint.r*0.78,tint.g*0.92,tint.b*0.81);
+    vec3 locks=dye*thread*(vec3(0.68,0.72,0.76)+vec3(0.73,0.701,0.601)*shape);
+    vec3 steel=vec3(0.018,0.025,0.031)*shape*(0.53*broad+0.34*sharp);
+    vec3 wisps=vec3(0.047,0.078,0.104)*edge*(0.26+0.72*sat(dot(back,n))+0.26*shape);
+    vec3 hair=(locks*shoulder+steel*thread+wisps)*mix(0.21,1.0,tint.a);
+    return vec4(hair+vec3(1.03,1.47,1.54)*hurt,1.0);
+  }
   if(kind==13.0||kind==14.0){
     // Broad warm bounce from camera-left, blue sky edge on the shaded cheek.
-    vec3 portraitKey=normalize(vec3(-0.773,0.412,0.401));
+    vec3 portraitKey=normalize(vec3(-0.793,0.462,0.363));
     float facing=dot(n,portraitKey);
     float ramp=smoothstep(-0.22,0.53,facing);
     float top=sat(0.5+0.5*n.y);
@@ -138,10 +167,11 @@ const SURFACE=`
     float moist=pow(sat(dot(n,reflectedKey)),18.0+71.0*iris)*iris;
     float cheek=exp(-abs(tex.y+0.054)*47.0)*tex.w;
     vec3 baseSkin=tint.rgb*(1.0+grain*tex.w*0.21);
-    vec3 dusk=vec3(0.142,0.144,0.189)+vec3(0.085,0.12,0.124)*top;
-    vec3 lightSkin=vec3(0.806,0.604,0.446)*(0.34*ramp+0.66*sat(facing));
+    vec3 dusk=vec3(0.121,0.122,0.156)+vec3(0.085,0.106,0.113)*top;
+    vec3 lightSkin=vec3(0.738,0.531,0.396)*(0.31*ramp+0.69*sat(facing));
     vec3 rosy=vec3(0.138,0.038,0.023)*cheek*(1.0-0.51*ramp);
-    vec3 skinTint=baseSkin*(dusk+lightSkin+rosy);
+    float veil=smoothstep(-0.012,0.046,tex.y+0.004*sin(214.0*tex.x))*0.286;
+    vec3 skinTint=baseSkin*(dusk+lightSkin+rosy)*(1.0-veil);
     skinTint=skinTint+vec3(0.098,0.132,0.17)*profile*foil*u.fx.z;
     skinTint=skinTint+vec3(0.41,0.29,0.207)*moist;
     if(kind==14.0){
@@ -318,14 +348,14 @@ const SURFACE=`
   float bounce=0.53+0.47*n.y;
   vec3 irradiance=mix(vec3(0.098,0.081,0.076),vec3(0.219,0.338,0.404),bounce);
   vec3 direct=vec3(1.68,1.29,0.82)*sun*nl;
-  if(wp.w<0.5&&abs(pos.z)<5.72&&abs(pos.x)<17.65){
+  if(wp.w<0.5&&!drape&&abs(pos.z)<5.72&&abs(pos.x)<17.65){
     vec4 pool=detail(pos.xz/vec2(36.0,12.0)+vec2(0.5),4.0);
     float amount=(1.0-smoothstep(0.03,1.94,pos.y))*(1.0-smoothstep(0.12,1.7,-pos.y));
     vec3 stoneBounce=pool.rgb*(0.34+0.66*bounce)+vec3(0.058,0.049,0.046);
     irradiance=mix(irradiance,stoneBounce,amount*0.95);
     occlusion=occlusion*mix(1.0,0.51+0.49*pool.a,amount);
   }
-  if(wp.w<0.5){
+  if(wp.w<0.5&&!drape){
     // Project the opening in the north gallery roof along the real light vector.
     vec2 shadePoint=pos.xz-l.xz/l.y*pos.y;
     float trace=shadePoint.x-0.66*shadePoint.y;
@@ -365,7 +395,7 @@ const SURFACE=`
     float lightDist=length(vec3(abs(pos.x)-2.92,pos.y-0.636,pos.z+2.10));
     col=col+vec3(0.64,0.181,0.022)*exp(-lightDist*3.38);
   }
-  if(wp.w>0.5){
+  if(wp.w>0.5||drape){
     float keyLight=sat(dot(n,normalize(vec3(-0.792,0.481,0.314))));
     float sideLight=sat(dot(n,normalize(vec3(0.75,0.21,0.42))));
     float shadeRamp=smoothstep(0.07,0.60,keyLight);
@@ -567,9 +597,17 @@ const VERTEX=`
   int id=int(position.w);
   vec3 world=position.xyz;
   vec3 normal=norm.xyz;
+  vec4 dye=color;
+  vec4 comb=vec4(0.0);
   if(id>0){
     mat4 joint=skin.mat[id];
     world=(joint*vec4(world,1.0)).xyz;
+    if(norm.w==19.0){
+      vec4 localHair=vec4(floor(color.rgb)/255.5-vec3(1.0),0.0);
+      comb=joint*localHair;
+      if(uv.z< -0.5){comb=mix(comb,skin.mat[int(-uv.z)]*localHair,uv.w);}
+      dye=vec4(fract(color.rgb),color.a);
+    }
     normal=normalize((joint*vec4(normal,0.0)).xyz);
     if(uv.z< -0.5){
       mat4 adjacent=skin.mat[int(-uv.z)];
@@ -592,7 +630,7 @@ export function shader(pass,gpu){
   const post=['scatter','blur','tone'].includes(pass);
   const body=({surface:SURFACE,sky:SKY,particle:PARTICLES,scatter:SCATTER,blur:BLUR,tone:TONE})[pass];
   const h=globals(gpu),common=shadow?'':shared(gpu)+(post?postSamplers(gpu):surfaces(gpu));
-  const VERTS=['wp','nm','tint','tex'];
+  const VERTS=['wp','nm','tint','tex','flow'];
   if(!gpu){
     const vin=scene?`
 layout(location=0) in vec4 position;
@@ -602,7 +640,7 @@ layout(location=3) in vec4 uv;
 `:'';
     const varying=scene&&!shadow?VERTS.map(n=>'vec4 '+n+';'):['vec2 coords;'];
     const vert=h+vin+(shadow?'':varying.map(v=>'out '+v+'\n').join(''))+`void main(){
-    ${scene?VERTEX+(!shadow?'wp=vec4(world,position.w);nm=vec4(normal,norm.w);tint=color;tex=uv;':'')+'gl_Position=vec4(clip.xy,2.0*clip.z-clip.w,clip.w);':
+    ${scene?VERTEX+(!shadow?'wp=vec4(world,position.w);nm=vec4(normal,norm.w);tint=dye;tex=uv;flow=comb;':'')+'gl_Position=vec4(clip.xy,2.0*clip.z-clip.w,clip.w);':
     'coords=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(coords*2.0-1.0,-1.0,1.0);'}
 }`;
     const frag=shadow?h+'void main(){}':h+common+varying.map(v=>'in '+v+'\n').join('')+`out vec4 fragColor;
@@ -620,7 +658,7 @@ let position=input.position;let norm=input.norm;let color=input.color;let uv=inp
 ${wg(VERTEX)}
 var o:Vout;
 o.p=clip;
-${shadow?'':'o.wp=vec4f(world,position.w);o.nm=vec4f(normal,norm.w);o.tint=color;o.tex=uv;'}
+${shadow?'':'o.wp=vec4f(world,position.w);o.nm=vec4f(normal,norm.w);o.tint=dye;o.tex=uv;o.flow=comb;'}
 return o;
 }`:`
 @vertex fn vertex(@builtin(vertex_index) ix:u32)->Vout {
@@ -628,7 +666,7 @@ var o:Vout; o.coords=vec2f(f32((ix<<1u)&2u),f32(ix&2u));o.p=vec4f(o.coords*2.-ve
 }`;
   const frag=shadow?'':`
 @fragment fn fragment(input:Vout)->@location(0) vec4f {
-${scene?'let wp=input.wp;let nm=input.nm;let tint=input.tint;let tex=input.tex;let st=vec2f(input.p.x*u.size.z,1.-input.p.y*u.size.w);':'let st=input.coords;'}
+${scene?'let wp=input.wp;let nm=input.nm;let tint=input.tint;let tex=input.tex;let flow=input.flow;let st=vec2f(input.p.x*u.size.z,1.-input.p.y*u.size.w);':'let st=input.coords;'}
 ${wg(body)}
 }`;
   return {module:h+common+iostruct+vert+frag};

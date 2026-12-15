@@ -15,6 +15,8 @@ blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
   --python "$PWD/art/travel.py" -- --bake
 blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
   --python "$PWD/art/bracers.py" -- --bake
+blender -b --factory-startup -Y --offline-mode --python-exit-code 2 \
+  --python "$PWD/art/plume.py" -- --bake
 node tools/check-skin.cjs
 npm run build
 ```
@@ -38,6 +40,17 @@ indices, normalized weights, one armature and the corresponding inverse bind mat
   sampled combat phases using the actual runtime pose. It measures change in length, not
   self-intersection or visual quality. Inspect the shoulder at the launcher apex, the left
   sleeve during the scarf adjustment, and both feet at contact in real renders as well.
+
+### Hair and silk
+
+The plume exports MikkTSpace tangents. The importer reconstructs the bitangent
+of each combed lock from its tangent sign and normal, packs that direction beside
+the low-range dye in the staging buffer, then skins it through the same two-joint
+window as the position. Soft anisotropic bands follow the strands instead of
+switching facets. Three spring-driven frames (17, 30 and 31) follow the skull.
+The crown, temple ornaments and knot stay attached to the head. The two scarf
+streamers instead solve 27 constrained spans each in world space, with a
+twisting, rolled cross-section and separate frayed ends.
 
 ## Rain court
 

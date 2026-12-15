@@ -1,4 +1,4 @@
-import {M,V,rot,loc,clamp} from './math.js';
+import {M,V,rot,loc,frame,clamp,sin,cos,wrap} from './math.js';
 
 // Purposefully narrow GLB 2.0 subset: authored interlocking pieces sharing one rig,
 // global neutral-space points, translation-only inverse binds and at most two
@@ -56,6 +56,7 @@ export function dress(g,offset){
       for(const primitive of doc.meshes[node.mesh].primitives){
         const attrs=primitive.attributes;
         const P=accessor(attrs.POSITION),N=accessor(attrs.NORMAL),UV=accessor(attrs.TEXCOORD_0);
+        const hair=kind===19?accessor(attrs.TANGENT):null;
         const color=accessor(attrs.COLOR_0),norm=color instanceof Uint16Array?1/65535:color instanceof Uint8Array?1/255:1;
         const joints=accessor(attrs.JOINTS_0),weights=accessor(attrs.WEIGHTS_0);
         const indices=accessor(primitive.indices),base=g.n;
@@ -66,7 +67,17 @@ export function dress(g,offset){
             throw Error('Invalid weight set on '+node.name);
           }
           const ao=clamp(color[k]*norm,.22,1);
-          g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,r,b,c,ao,
+          // Pack MikkTSpace bitangent into the integral part of the dye only
+          // for combed hair. Dye stays scene-linear, with no extra vertex stream.
+          let R=r,G=b,B=c;
+          if(hair){
+            const h=hair[k+3],a=hair[k],v=hair[k+1],q=hair[k+2];
+            const code=x=>Math.round((1+clamp(x,-1,1))*255.5);
+            R+=code(h*(N[j+1]*q-N[j+2]*v));
+            G+=code(h*(N[j+2]*a-N[j]*q));
+            B+=code(h*(N[j]*v-N[j+1]*a));
+          }
+          g.v.push(P[j],P[j+1],P[j+2],primary+offset,N[j],N[j+1],N[j+2],kind,R,G,B,ao,
             UV[i*2],UV[i*2+1],w?-secondary-offset:0,w);
         }
         for(const i of indices)g.i.push(i+base);
@@ -82,8 +93,45 @@ function hinge(a,b,p,t){
   const q=rot().slerp(swing,t).multiply(qOf(a));
   return loc(V().setFromMatrixPosition(p),q,V().setFromMatrixScale(a));
 }
-export function heroPalette(source){
+// A restrained, damped two-section follow-through behind the skull knot.
+// The three bind offsets are shared with the exported neutral armature. Root
+// motion supplies turn and step impulses; a frozen camera never advances them.
+const motion=new WeakMap();
+function plumePose(mats,actor,time,dt){
+  const head=mats[3],a=head.elements;
+  const heading=Math.atan2(a[8],a[10]);
+  let s=motion.get(actor);
+  if(!s){
+    s={heading,x:a[12],y:a[13],z:a[14],lift:0,curl:0,tail:0,up:0,yaw:0,whip:0};
+    motion.set(actor,s);
+  }
+  if(dt>0){
+    const turn=clamp(wrap(heading-s.heading)/dt,-7.3,7.3);
+    const step=clamp(Math.hypot(a[12]-s.x,a[14]-s.z)/dt/4.5);
+    const vertical=clamp((a[13]-s.y)/dt,-4,4);
+    const pulses=actor.state==='attack'||actor.state==='skill'?sin(actor.phase*Math.PI):0;
+    const wind=sin(time*1.94)*.042+sin(time*3.9+.46)*.019;
+    const height=.036*sin(time*2.66-.32)-.027*vertical+.061*step+.068*pulses;
+    const bend=wind-.026*turn+.054*pulses;
+    const steps=Math.max(1,Math.ceil(dt*120)),h=Math.min(1/120,dt/steps);
+    for(let k=0;k<steps;k++){
+      s.up+=(height-s.lift)*116*h;s.up*=Math.exp(-h*12.7);
+      s.lift=clamp(s.lift+h*s.up,-.123,.164);
+      s.yaw+=(bend-s.curl)*107*h;s.yaw*=Math.exp(-h*11.8);
+      s.curl=clamp(s.curl+h*s.yaw,-.19,.19);
+      const target=.68*s.lift+.61*s.curl+.056*sin(time*2.24-1.46);
+      s.whip+=(target-s.tail)*66*h;s.whip*=Math.exp(-h*8.3);
+      s.tail=clamp(s.tail+h*s.whip,-.202,.211);
+    }
+    s.heading=heading;s.x=a[12];s.y=a[13];s.z=a[14];
+  }
+  mats[17]=head.clone().multiply(frame(-.021,.147,-.087,.44*s.lift,.47*s.curl,-.52*s.lift));
+  mats[30]=mats[17].clone().multiply(frame(-.163,.025,-.153,.84*s.lift,.92*s.curl,-.61*s.lift));
+  mats[31]=mats[30].clone().multiply(frame(-.111,-.121,-.085,s.tail,.68*s.tail,-.73*s.tail));
+}
+export function heroPalette(source,actor={},time=0,dt=0){
   const mats=source.slice();
+  if(wardrobeSets.has('Plume'))plumePose(mats,actor,time,dt);
   for(let i=0;i<2;i++){
     const shoulder=4+3*i,knee=11+3*i;
     // Cloth follows the inside of the crease softly while the cuff and boots

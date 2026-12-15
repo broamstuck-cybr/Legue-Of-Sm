@@ -38,21 +38,31 @@ function model(kind,id){
   if(kind==='hero')dress(g,offset);
   return g.seal();
 }
-const profiles=[{length:1.14,width:.049,offset:0},{length:.926,width:.042,offset:.89}];
+const profiles=[{length:.881,width:.048,offset:0},{length:.724,width:.043,offset:.89}];
 class Tail {
   constructor(profile){this.profile=profile;this.nodes=[]}
   simulate(anchor,axis,depth,scale,t,dt,fast,red){
-    const n=22,p=this.profile,length=p.length*scale*(red?.72:1),step=length/n;
+    const n=27,p=this.profile,length=p.length*scale*(red?.91:1),step=length/n;
     const target=(u)=>{
       const offset=p.offset;
-      const wave=sin(t*2.87-u*6.15+.86*offset),pull=cos(1.87*t-u*3.71+offset);
-      const point=anchor.clone().addScaledVector(axis,u*length*(.91-.31*fast));
-      point.addScaledVector(depth,length*u*(.26+fast*.59+pull*.21+offset*.129));
-      point.y+=length*(.065*sin(PI*u)+u*(.106*wave-.355+fast*.32-.213*offset)+u*.037*sin(u*8.7-t*3.76));
+      const wave=sin(t*2.63-u*6.4+1.13*offset),pull=cos(1.81*t-u*4.18+offset);
+      const wind=sin(u*PI*2.76-1.61*t+.71*offset),near=sin(PI*u);
+      const point=anchor.clone().addScaledVector(axis,u*length*(.744-.342*fast-.092*offset+.051*wind));
+      point.addScaledVector(depth,length*(u*(.39+fast*.417+pull*.109+.1*offset)+.072*near));
+      point.y+=length*(.072*near+u*(.112*wave-.403+fast*.461-.258*offset)
+        +.048*u*sin(u*10.1-t*3.17)-.042*sin(u*PI*2.04));
       return point;
     };
-    if(!this.nodes.length||this.nodes[0].p.distanceToSquared(anchor)>.46||dt<0){
-      this.nodes=Array.from({length:n+1},(_,k)=>{const pt=target(k/n);return{p:pt,old:pt.clone()}});
+    const fresh=!this.nodes.length||this.nodes[0].p.distanceToSquared(anchor)>.46||dt<0;
+    if(fresh){
+      // Start at rest with every span already its authored length. Without
+      // this projection the first constraint pass injects a false gust.
+      const knots=Array.from({length:n+1},(_,k)=>target(k/n));
+      let point=anchor.clone();
+      this.nodes=knots.map((p,k)=>{
+        if(k)point=point.clone().addScaledVector(p.clone().sub(knots[k-1]).normalize(),step);
+        return {p:point,old:point.clone()};
+      });
     }
     const segments=this.nodes,count=max(1,Math.ceil(dt*90)),h=clamp(dt/count,0,1/60);
     for(let k=0;k<count;k++){
@@ -60,14 +70,14 @@ class Tail {
       for(let j=1;j<=n;j++){
         const {p,old}=segments[j],u=j/n,prev=p.clone();
         p.addScaledVector(p.clone().sub(old),Math.exp(-h*7.2));
-        p.addScaledVector(target(u).sub(p),h*h*(96+90*(1-u)));
+        p.addScaledVector(target(u).sub(p),h*h*(124+104*(1-u)));
         old.copy(prev);
       }
       // Flexural resistance makes the silk bend instead of buckling into accordion folds.
       for(let rep=0;rep<3;rep++){
         for(let j=1;j<n;j++){
           const pt=segments[j].p,adj=segments[j-1].p.clone().lerp(segments[j+1].p,.5);
-          pt.lerp(adj,.36);
+          pt.lerp(adj,.24);
         }
         for(let j=1;j<=n;j++){
           const a=segments[j-1].p,b=segments[j].p,delta=b.clone().sub(a);
@@ -77,34 +87,51 @@ class Tail {
         }
       }
     }
+    if(fresh)for(const node of segments)node.old.copy(node.p);
   }
-  write(g,t,scale,c){
-    const n=this.nodes.length-1,p=this.profile;
+  write(g,t,scale,c,id){
+    const n=this.nodes.length-1,p=this.profile,cols=12;
     const curve=this.nodes.map((q,i,points)=>{
       if(i===0||i===n)return q.p;
       return points[max(0,i-2)].p.clone().addScaledVector(points[i-1].p,4)
         .addScaledVector(q.p,6).addScaledVector(points[i+1].p,4).add(points[min(n,i+2)].p).multiplyScalar(.0625);
     });
-    let previous=null;
+    const grid=[],start=g.n,fray=[.079,.024,.038,.001,.054,.011,.024,.018,.046,.013,.031,.009,.059];
+    let grain=UP.clone();
     for(let j=0;j<=n;j++){
       const u=j/n,o=curve[j];
-      const tang=curve[min(n,j+1)].clone().sub(curve[max(0,j-1)]).normalize();
-      const across=V().crossVectors(tang,UP).normalize();
-      const normal=V().crossVectors(across,tang).normalize();
-      normal.applyAxisAngle(tang,.65*sin(u*5.3-t*1.64+p.offset)+.35*u);
-      const w=p.width*scale*(1.0-.37*u-.36*u**5+.071*sin(u*11+t*2.72));
+      const along=curve[min(n,j+1)].clone().sub(curve[max(0,j-1)]).normalize();
+      if(abs(along.dot(grain))>.996)grain=V(0,0,1);
+      if(abs(along.dot(grain))>.996)grain=V(1,0,0);
+      const normal=V().crossVectors(along,grain).normalize();
+      grain=V().crossVectors(normal,along).normalize();
+      const shift=.56*sin(u*8.7-t*1.62+p.offset)+.38*u+.35*p.offset;
+      const selvedge=grain.clone().applyAxisAngle(along,shift);
+      normal.applyAxisAngle(along,shift);
+      const w=p.width*scale*(.784+.274*sin(PI*u)-.411*u**4+.071*sin(u*11+t*2.72));
       const stations=[];
-      for(let l=0;l<7;l++){
-        const s=l/3-1;
-        const v=o.clone().addScaledVector(normal,s*w).addScaledVector(across,.0052*sin(s*3.12+u*4.7));
-        if(j===n)v.addScaledVector(tang,-.028*(l%2)-.012*s*s);
+      for(let l=0;l<=cols;l++){
+        const k=l/cols,s=2*k-1,roll=sin(8.7*s+4.3*u+shift);
+        const crease=.0053*sin(3.15*s+u*4.39)+.0021*roll+.0038*s*s*cos(u*9.7+shift);
+        const v=o.clone().addScaledVector(selvedge,s*w).addScaledVector(normal,scale*crease);
+        v.addScaledVector(along,-scale*u**7*fray[l]);
         stations.push(v);
       }
-      if(previous)for(let l=0;l<6;l++){
-        const tone=l===0||l===5?mul(c,1.37):mul(c,1.12+.126*sin(l*3.12+t));
-        g.quad(previous[l],previous[l+1],stations[l+1],stations[l],tone,CLOTH,1,null,3.5);
+      grid.push(stations);
+    }
+    for(let j=0;j<=n;j++)for(let l=0;l<=cols;l++){
+      const A=grid[j][min(cols,l+1)].clone().sub(grid[j][max(0,l-1)]);
+      const B=grid[min(n,j+1)][l].clone().sub(grid[max(0,j-1)][l]);
+      const norm=A.cross(B).normalize(),end=j/n;
+      const light=l===0||l===cols?1.34:.823+.198*sin(l*2.71+end*3.12)+.094*end;
+      const tone=mul(c,light);
+      // Positions here are already simulated in world space. No skin matrix
+      // should transform them again; tex.w links hit flashes to their owner.
+      g.vertex(grid[j][l],norm,tone,30,l/cols*.27,end*1.56,.97,0,id);
+      if(j<n&&l<cols){
+        const a=start+j*(cols+1)+l,b=a+cols+1;
+        g.i.push(a,a+1,b+1,b+1,b,a);
       }
-      previous=stations;
     }
   }
 }
@@ -150,10 +177,10 @@ export class Fighters {
         m.tails.forEach((tail,k)=>{
           const o=origin.clone();o.y-=.034*k;
           if(dt>0||!tail.nodes.length)tail.simulate(o,side,forward,scale,t,dt,fast,red);
-          if((a.dissolve||0)<.41)tail.write(this.fibers,t,scale,red?crimson:azure);
+          if((a.dissolve||0)<.41)tail.write(this.fibers,t,scale,red?crimson:azure,id);
         });
       }
-      const palette=a.kind==='hero'?heroPalette(mats):mats;
+      const palette=a.kind==='hero'?heroPalette(mats,a,t,dt):mats;
       for(let j=1;j<palette.length;j++)if(palette[j])palette[j].toArray(buffer,(j+offset)*16);
       a.blade={root:place(weapon,0,.143,0),tip:place(weapon,.045,1.14,0)};
       a.feet=[12,15].map(j=>place(mats[j],0,-.104,.032));

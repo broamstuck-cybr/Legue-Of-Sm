@@ -31,9 +31,9 @@ function section(y,female){
   return [f(1)*taper,f(2),f(3),f(4)];
 }
 function mouthY(x,female){
-  const u=x/(female?27.2:30.8);
+  const u=x/(female?27.2:28.9);
   return female?-68.4+.95*bell(x,5.9)-.83*u*u
-    :-69.4+.62*bell(x,7.0)+u*u*(3.78+1.53*u)-.46*bell(abs(x)-12,6.8);
+    :-69.5+.37*bell(x,7.6)+u*u*(2.08+1.67*u)-.32*bell(abs(x)-10,6.8);
 }
 function relief(x,y,female){
   const d=abs(x),a=female?.787:1,edge=1-smooth(57,74,d);
@@ -58,9 +58,11 @@ function relief(x,y,female){
   const buccal=-(female?2.1:4.56)*bell(d-48,17.5)*bell(y+56,17.25);
   const chin=(female?1.25:2.65)*bell(d,female?24:18.8)*bell(y+92.4,9.75);
   const lip=y-mouthY(x,female);
-  const lips=bell(d,19.5)*(3.3*bell(lip-3.4,3.4)+3.8*bell(lip+4.3,3.8)-1.28*bell(lip+11,4.8))
-    +(1.6*bell(d-4.8,2.7)-.72*bell(d,2.6))*bell(y+60.2,6.5)
-    -1.53*bell(d-(female?26:31),5.8)*bell(lip,3.8);
+  const columns=female?(1.6*bell(d-4.8,2.7)-.72*bell(d,2.6))*bell(y+60.2,6.5):
+    (.64*bell(d-4.2,4.1)-.36*bell(d,2.85))*bell(y+60.9,4.35);
+  const lips=bell(d,19.5)*((female?3.3:2.72)*bell(lip-3.4,female?3.4:4.7)
+    +3.8*bell(lip+4.3,3.8)-(female?1.28:.88)*bell(lip+11,4.8))
+    +columns-(female?1.53:1.28)*bell(d-(female?26:28.9),5.8)*bell(lip,3.8);
   return edge*(nose+malar+orbit+buccal+cheekPlane+chin+lips);
 }
 function contour(s,c){
@@ -89,14 +91,14 @@ function paint(x,y,female){
   const subnose=bell(d,13)*bell(y+51,4.0);
   const sidewall=bell(d-12,7)*bell(y+22,20);
   const cheek=bell(d-58,15)*bell(y+51,16.5);
-  const corner=bell(d-(female?25:30),5)*bell(lip,4.65);
-  const line=(1-smooth(female?17:23,female?26:31,d))*.16*bell(lip+.13,1.65);
-  const shadow=(female?.43:.47)*orbit+.16*lid+.12*alae+.15*subnose+.117*sidewall+.167*cheek+.13*corner+line
+  const corner=bell(d-(female?25:27.8),5)*bell(lip,4.65);
+  const line=(1-smooth(female?17:23,female?26:28.9,d))*.16*bell(lip+.13,1.65);
+  const shadow=(female?.43:.47)*orbit+.16*lid+.12*alae+(female?.15:.087)*subnose+.117*sidewall+.167*cheek+(female?.13:.109)*corner+line
     +.14*bell(d,18)*bell(lip+10,5.7)+.17*smooth(48,72,d)
     +.29*smooth(5,53,y)+.28*smooth(-90,-111,y);
   const skin=mix(tone,female?[.86,.26,.22]:[.795,.387,.295],clamp(.37*warmth+.36*orbit+.205*sidewall));
-  const lipColor=female?[.51,.149,.129]:[.58,.299,.251];
-  const color=mix(skin,lipColor, .64*bell(d,19)*bell(lip+1.1,6.7));
+  const lipColor=female?[.51,.149,.129]:[.59,.295,.247];
+  const color=mix(skin,lipColor, .64*bell(d,19)*bell(lip+1.1,female?6.7:5.65));
   // Small fixed feldspar modulation is baked in local space, never animated.
   const toneVariation=.009*sin(.45*x+.13*y)*sin(.21*y-.59*x)+.006*cos(1.15*x+.623*y);
   return mul(color,max(.17,1-shadow+toneVariation));
@@ -150,16 +152,16 @@ function patch(g,female,cols,rows,fn,m=EYE){
 const eyeFit=female=>female?[15,59.3,-5.65,7.5]:[14.8,59.9,-6.45,8.25];
 function eye(g,female,sign,head){
   const center=(female?35.7:36.1)+sign*(female?.48:.72);
-  const radius=female?11.2:10.4;
-  const irisY=female?.8:1.75;
+  const radius=female?11.2:10.93;
+  const irisY=female?.8:1.2;
   const [x0,x1,base,rise]=eyeFit(female);
   const lid=x=>{
     const t=clamp((x-x0)/(x1-x0)),w=sin(PI*t);
     const foot=base+rise*t+(female?.5:-.31)*w;
     const soft=max(0,w)**(female?.77:.67);
     const lop=sin(PI*(.2+.8*t));
-    const hood=female?11.3+1.12*lop:6.85+1.1*lop+.68*sin(PI*(1.28*t+.08));
-    return [foot-(female?1.45:1.15)*soft,foot+soft*hood];
+    const hood=female?11.3+1.12*lop:6.96+1.05*lop+.65*sin(PI*(1.28*t+.08))+.17*sign;
+    return [foot-(female?1.45:(1.65+.13*sign))*soft,foot+soft*hood];
   };
   const dome=(x,y)=>{
     const u=clamp((x-x0)/(x1-x0));
@@ -180,12 +182,12 @@ function eye(g,female,sign,head){
     const iris=mix(female?[.123,.043,.023]:[.011,.05,.072],
       female?[.88,.279,.076]:[.062,.251,.337],arc*fibril);
     const tinted=mix(iris,female?[.075,.037,.026]:[.016,.033,.039],smooth(.82,1.01,r)*.69);
-    const pupil=mix([.004,.009,.011],tinted,smooth(.35,.493,r));
+    const pupil=mix([.004,.009,.011],tinted,smooth(female?.35:.329,female?.493:.468,r));
     let c=mix(pupil,sclera,smooth(.96,1.063,r));
     const glint=bell(sign*(x-center)+2.08,female?.96:.68)*bell(y-2.32,female?.69:.48)*smooth(.68,.42,r);
     const bounce=bell(sign*(x-center)-3.45,.48)*bell(y+1.09,.32)*smooth(.81,.53,r);
-    c=mix(c,[.81,.92,.984],.71*glint+.19*bounce);
-    return [sign*x,y,dome(x,y),c,lerp(female?.76:.62,.27,smooth(.82,1.04,r))];
+    c=mix(c,[.81,.92,.984],(female?.71:.61)*glint+.19*bounce);
+    return [sign*x,y,dome(x,y),c,lerp(female?.76:.55,.27,smooth(.82,1.04,r))];
   },EYE);
   // Upper lash hugs the cornea. Only the far edge briefly tapers upward.
   patch(g,female,28,4,(u,v)=>{
@@ -199,7 +201,8 @@ function eye(g,female,sign,head){
   patch(g,female,24,3,(u,v)=>{
     const x=lerp(x0,x1,u),w=sin(PI*u);
     const y=lid(x)[0]-.41+(1-v)*1.66*w**.62;
-    const c=mix(paint(x,y,female),[.24,.133,.112],w*.49+.27*sin(PI*v));
+    const liner=female?[.24,.133,.112]:[.206,.11,.095];
+    const c=mix(paint(x,y,female),liner,w*(female?.49:.56)+.27*sin(PI*v));
     return [sign*x,y,dome(x,y)+.22,c,.15];
   },SKIN);
   // Eyelid folds are filled interpolated bands instead of inked borders.
@@ -212,7 +215,7 @@ function eye(g,female,sign,head){
   g.bone=head+19;
   const brow=u=>{
     const y=(female?12.2+9.5*u:8.55+17.2*u)+3.45*sin(PI*u)-max(0,u-.71)**2*(female?161:113);
-    return y+sign*(female?.64:.59)*sin(PI*u);
+    return y+sign*(female?.64:(.7+.61*u))*sin(PI*u)+(female?0:.45*sin(2.7*u)*sign);
   };
   const thickness=u=>(female?4.77:6.31)*min(1,u*7.9)**.55*(1-u**2.43);
   patch(g,female,33,6,(u,v)=>{
@@ -241,23 +244,24 @@ function expression(g,female,head){
     },SKIN);
   }
   g.bone=head+20;
-  const width=female?26.4:30.7;
+  const width=female?26.4:28.9;
   patch(g,female,42,10,(u,v)=>{
     const x=width*(2*u-1),t=abs(x)/width;
-    const h=(female?7.8:5.25)*(1-t**1.78);
+    const h=(female?7.8:5.08)*(1-t**1.78);
     const bot=1-.12*bell(x,6),cup=.76-.25*bell(x,2.8)+.105*bell(abs(x)-5,2.99);
     const y=mouthY(x,female)+h*(v*2-1)*(v<.5?bot:cup);
-    const vermilion=female?[.553,.161,.128]:(v<.5?[.568,.285,.242]:[.399,.168,.143]);
+    const vermilion=female?[.553,.161,.128]:(v<.5?[.539,.249,.207]:[.431,.214,.176]);
     const c=mix(vermilion,paint(x,y,female),clamp(.74*t*t+.83*(1-2*v)**2+.065));
-    return [x,y,1.08+.41*sin(PI*v),mul(c,1.018-.14*smooth(.49,.80,v)),.12+.23*bell(v-.32,.21)*bell(x,14)];
+    const sheen=female?.12+.23*bell(v-.32,.21)*bell(x,14):.068+.118*bell(v-.28,.23)*bell(x,13);
+    return [x,y,1.08+.41*sin(PI*v),mul(c,1.018-.14*smooth(.49,.80,v)),sheen];
   },SKIN);
   patch(g,female,42,4,(u,v)=>{
     const x=width*(2*u-1),w=sin(PI*u);
-    const y=mouthY(x,female)+(v-.51)*(1.71+.40*cos(PI*u*4))*w**.53;
+    const y=mouthY(x,female)+(v-.51)*((female?1.71:1.43)+.40*cos(PI*u*4))*w**.53;
     const handoff=smooth(.65,1,abs(x)/width);
     const crease=mix([.130,.044,.035],[.097,.041,.033],handoff);
     const c=mix(paint(x,y,female),crease,(.33+.63*bell(v-.52,.33))*w**.31);
-    return [x,y,2.16,c,.065];
+    return [x,y,female?2.16:1.84,c,female?.065:.021];
   },SKIN);
   g.bone=head;
 }
@@ -321,18 +325,34 @@ export function sculptFace(g,kind){
 export function poseFace(a,t,head){
   const female=a.kind==='ronin',phase=(t+(female?1.1:0))%7.1;
   const pulse=d=>smooth(-.067,0,d)*smooth(.122,.023,d);
-  const blink=a.state==='dead'?1:max(pulse(phase-2.18),pulse(phase-5.6),pulse(phase-5.88));
+  const doubleBlink=max(pulse(phase-2.18),pulse(phase-5.6),pulse(phase-5.88));
+  const film=!female&&Number.isFinite(a.cinematicTime);
+  const clock=film?a.cinematicTime:t;
+  const close=d=>smooth(-.052,.005,d)*smooth(.128,.032,d);
+  const relaxed=max(close(phase-2.27),close(phase-5.72));
+  const cues=film?max(close(clock-1.54),close(clock-4.51),close(clock-6.68),close(clock-9.37),close(clock-11.58)):relaxed;
+  const blink=a.state==='dead'?1:female?doubleBlink:cues;
+  // Parallel sub-millimetre eye lead in the same direction on both sides.
+  // The folded lids and eye shell remain inside the painted rim at all times.
+  const hx=head.elements[8],hy=head.elements[9],hz=head.elements[10];
+  const targetYaw=Number.isFinite(a.lookYaw)?a.lookYaw:atan2(hx,hz);
+  const delta=targetYaw-atan2(hx,hz);
+  const leadX=female?0:clamp(atan2(sin(delta),cos(delta))*.00172,-.00048,.00048)*(1-blink);
+  const targetPitch=Number.isFinite(a.lookPitch)?a.lookPitch:atan2(-hy,Math.hypot(hx,hz));
+  const leadY=female?0:clamp((atan2(-hy,Math.hypot(hx,hz))-targetPitch)*.00156,-.00019,.00019)*(1-blink);
   // Collapse on the sloped lash line instead of flattening around the origin.
   function lid(sign){
     const [x0,x1,yBase,rise]=eyeFit(female);
     const slope=rise/(x1-x0),y0=yBase-slope*x0;
     const tension=!female&&(a.state==='attack'||a.state==='skill')?.14*sin(PI*clamp(a.phase||0)):0;
-    const s=max(blink*.995,tension);
-    return head.clone().multiply(M().set(1,0,0,0, sign*slope*s,1-s,0,y0*s*.001, 0,0,1,0, 0,0,0,1));
+    const s=max(blink*(female?.995:.9994),tension);
+    const seal=female?0:-.00052*blink;
+    return head.clone().multiply(M().set(1,0,0,leadX, sign*slope*s,1-s,0,y0*s*.001+seal+leadY, 0,0,1,0, 0,0,0,1));
   }
   const idle=a.state==='idle',lift=idle?.5+.5*sin(1.15*t+.25):0;
-  const brow=head.clone().multiply(M().makeTranslation(0,.00128*lift-.00106*blink,.00019));
-  const smile=female?0:.075*(lift-.42);
-  const lips=head.clone().multiply(M().set(1,0,0,0, 0,1+smile,0,.068*smile, 0,0,1,0, 0,0,0,1));
+  const tilt=female?0:(.010+.014*lift+.007*(film?smooth(6.79,7.64,clock):0))*(1-.6*blink);
+  const brow=head.clone().multiply(M().set(1,0,0,0, tilt,1,0,.00128*lift-.00106*blink, 0,0,1,.00019, 0,0,0,1));
+  const smile=female?0:.048*(lift-.42),crook=female?0:.018*lift;
+  const lips=head.clone().multiply(M().set(1,0,0,0, crook,1+smile,0,.0695*smile, 0,0,1,0, 0,0,0,1));
   return [lid(-1),lid(1),brow,lips];
 }
