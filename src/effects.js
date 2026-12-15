@@ -40,6 +40,31 @@ function edge(g,p,n,width,opacity,color,steel,join){
   if(join)segment(g,j);
 }
 
+
+// Each accent is an authored world-space cubic, mirrored about the facing.
+// Near edges pass the target, not the whole player. Most of the energy sits
+// *behind* the actor until the final hook sweeps back across the wet course.
+// Coordinates are local metres, not screen-aligned streak endpoints.
+const ink=[
+  [[-3.74,2.31,.55],[-1.48,2.58,-1.35],[1.81,-.41,-.45],[3.88,.51,1.72]],
+  [[-3.81,-.48,.41],[-.61,-.11,-.73],[1.28,2.67,-.33],[3.87,1.67,1.13]],
+  [[-3.86,1.57,-.84],[-.45,2.09,-1.85],[4.99,1.39,-.45],[2.54,-.49,1.88]],
+  [[-3.14,-.32,1.23],[-1.99,.58,-.73],[1.36,2.54,-1.12],[3.79,1.68,.85]],
+  [[-3.4,2.84,.23],[-1.87,2.43,-1.35],[1.87,-.89,.43],[3.81,.54,1.06]]
+];
+function strokeR(p,n,a,s,offset){
+  const [A,B,C,D]=ink[(a.serial-1)%ink.length];
+  const q=1-s,k0=q*q*q,k1=3*q*q*s,k2=3*q*s*s,k3=s*s*s;
+  const dx=q*q*(B[0]-A[0])+2*q*s*(C[0]-B[0])+s*s*(D[0]-C[0]);
+  const dy=q*q*(B[1]-A[1])+2*q*s*(C[1]-B[1])+s*s*(D[1]-C[1]);
+  n.set(-a.dir*dy,dx,.11).normalize();
+  const lift=a.serial===2||a.serial===3||a.serial===4?max(.61,a.y):a.y;
+  p.set(a.x+a.dir*(k0*A[0]+k1*B[0]+k2*C[0]+k3*D[0]),
+    lift,a.z+k0*A[2]+k1*B[2]+k2*C[2]+k3*D[2]);
+  p.y+=k0*A[1]+k1*B[1]+k2*C[1]+k3*D[1];
+  p.addScaledVector(n,offset);
+}
+
 export class Effects {
   constructor(){
     this.fx=new Mesh('Ink cut · blade and sparks',true);
@@ -127,12 +152,12 @@ export class Effects {
   sweep(a,t){
     const g=this.fx,p=this.tmp,n=this.norm,m=a.move,d=a.dir,enemy=a.id!==0;
     const spin=m==='e'||m==='attack3',burst=m==='r',dash=m==='q',launch=m==='w';
-    const rise=launch||m==='attack2'||m==='air2'||(burst&&a.serial%2===0);
+    const rise=launch||m==='attack2'||m==='air2';
     const power=burst||a.heavy, color=enemy?RED:ICE;
-    const initial=burst?.67:dash?.40:.53;
+    const initial=burst?.72:dash?.40:.53;
     const front=initial+(1-initial)*smooth(0,.54,t),back=.93*smooth(.15,1,t);
     const alpha=(1-smooth(.36,1,t))*(enemy?.76:power?.9:.77);
-    const segments=Math.round((spin?38:24)*(.64+.36*this.quality));
+    const segments=Math.round((spin?38:burst?34:24)*(.64+.36*this.quality));
     const trails=this.quality>.54&&!enemy?2:1;
     for(let strand=0;strand<trails;strand++){
       for(let j=0;j<=segments;j++){
@@ -148,10 +173,7 @@ export class Effects {
           p.set(a.x+d*(-.54+s*(2.17+2.9*front)),a.y+.615+s*.55+sin(PI*s)*.127+offset,a.z+.19+.26*sin(PI*s));
           n.set(-.14*d,1,.05);
         }else if(burst){
-          const side=rise?1:-1;
-          p.set(a.x+d*(-3.85+7.7*s),a.y+1.05+side*(s-.5)*1.81+.23*sin(PI*s)+offset,
-            a.z+.14+.59*sin(s*PI));
-          n.set(-side*.33*d,1,.06);
+          strokeR(p,n,a,s,offset*(.43+.57*sin(PI*s)));
         }else{
           const angle=rise?(-1.39+2.64*s):(1.35-2.59*s);
           const height=launch?1.16:.91,width=(launch?2:enemy?1.7:1.9);
@@ -159,7 +181,8 @@ export class Effects {
             a.z+.08+.61*sin(s*PI));
           n.set(d*cos(angle),sin(angle),.26).normalize();
         }
-        const width=(strand?.013:(power?.195:dash?.111:.144))*(1-t*.55)*taper*plume;
+        const brush=burst?(a.serial===5?.168:.116):power?.195:dash?.111:.144;
+        const width=(strand?.013:brush)*(1-t*.55)*taper*plume;
         edge(g,p,n,max(.0005,width),alpha*(strand?.51:1)*taper*plume,strand?HOT:color,!enemy&&!strand,j);
       }
     }

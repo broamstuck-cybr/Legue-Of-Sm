@@ -108,7 +108,7 @@
     "silhouetteProportions": 76,
     "microSurfaceFiligree": 70,
     "lightingReflections": 76,
-    "combatVfx": 68,
+    "combatVfx": 79,
     "uiCraft": 78,
     "fpsStability": 50
   },
@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Native chromium touch emulation at 375×667, 320×568 and 667×375. 1280×720 route through genuine f41 attack2, f348 heavy hit, two earned ultimates and victory in 1,523 fixed 60 Hz frames. Identical simulation digest to 55c2eb2e; no performance inference.",
-      "next": "Give earned R its own deliberate cut with reduced-motion equivalent, restore wide reading, check touch during combat and fit the real floor below the pad."
+      "evidence": "Six native WebGL 2 replay manifests: 198 gallery samples across 1280×720, 375×667 and 320×568, including a legal rightward reversal, paused first insert and reduced-motion control. Normal/reduced/prior victory state hash bddf275d for 1,523 steps; both reversed variants 72a0c958 over 766. Both HDR targets passed package smoke; these are not frame-time results.",
+      "next": "Prove the mobile cliff toe below the joystick as a geometry-only A/B, then compare a readable slash reflection to the revised granular wet/dry boundary."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,16 @@
     }
   ],
   "candidates": [
+    {
+      "id": "combat-02-van-anh",
+      "date": "2026-12-15",
+      "status": "CLEARED",
+      "scope": "Earned Vạn Ảnh presentation and contact contrast, not approval of all combat, all actual devices or performance.",
+      "packageSha256": "0fd088ec1fdd7fbef372d18479c69397176dbf8d79a3a7a22a6cc1307652f0b3",
+      "tests": 45,
+      "evidence": "Six native WebGL 2 replay manifests: 198 gallery samples across 1280×720, 375×667 and 320×568, including a legal rightward reversal, paused first insert and reduced-motion control. Normal/reduced/prior victory state hash bddf275d for 1,523 steps; both reversed variants 72a0c958 over 766. Both HDR targets passed package smoke; these are not frame-time results.",
+      "next": "Prove the mobile cliff toe below the joystick as a geometry-only A/B, then compare a readable slash reflection to the revised granular wet/dry boundary."
+    },
     {
       "id": "pace-01-balanced",
       "date": "2026-12-15",

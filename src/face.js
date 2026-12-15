@@ -398,7 +398,9 @@ export function poseFace(a,t,head){
   const close=d=>smooth(-.052,.005,d)*smooth(.128,.032,d);
   const relaxed=max(close(phase-2.27),close(phase-5.72));
   const cues=film?max(close(clock-1.54),close(clock-4.51),close(clock-6.68),close(clock-9.37),close(clock-11.58)):relaxed;
-  const blink=a.state==='dead'?1:female?doubleBlink:cues;
+  // Do not let the idle blink cycle close the eyes on a committed gaze.
+  const poised=a.state==='skill'&&a.move==='r'&&a.phase<.2;
+  const blink=a.state==='dead'?1:female?doubleBlink:poised?0:cues;
   if(!female){
     a.eyeLine=eyeLine(a,t,head);
     a.eyes=cornealCentre(head);

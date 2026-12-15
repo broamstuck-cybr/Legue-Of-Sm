@@ -6,10 +6,14 @@ const digest=bytes=>require('node:crypto').createHash('sha256').update(bytes).di
 const entry=process.argv[2]||'Legue-Of-Sm.html';
 const packageSHA=()=>digest(fs.readFileSync(entry));
 const quality=process.env.QUALITY||'Balanced';
+const reduced=!!process.env.REDUCED,duelTouch=!!process.env.TOUCH_DUEL;
+const detailed=!!process.env.CUT_FRAMES,turn=!!process.env.RIGHT_FIRST;
+const interrupt=!!process.env.CHECK_MODAL;
+const firstOnly=turn||!!process.env.FIRST_ONLY;
 const root='evidence/local';
 fs.mkdirSync(root,{recursive:true});
 const dir=fs.mkdtempSync(path.join(root,'gallery-'));
-const report={entrySHA256:packageSHA(),quality,clock:'fixed 60 Hz; not a hardware benchmark',
+const report={entrySHA256:packageSHA(),quality,clock:'fixed 60 Hz battle replay; not a hardware benchmark',
   images:{},input:[],events:[],errors:[]};
 console.log(dir);
 function valid(s){
@@ -101,7 +105,7 @@ async function inspect(browser,portrait=false){
   };
   const initial=await step(1,0);valid(initial);
   report.renderer=initial.renderer;
-  if(portrait){
+  if(portrait&&!duelTouch){
     await button('film','skip');await step(28);
     const inputInfo=()=>page.evaluate(()=>({focus:document.activeElement.dataset.act||document.activeElement.id,
       width:innerWidth,height:innerHeight,coarse:matchMedia('(pointer:coarse)').matches,dpr:devicePixelRatio}));
@@ -164,27 +168,38 @@ async function inspect(browser,portrait=false){
     await native.detach();
     await page.close();return;
   }
-  await step(9,.25);await record('basin',true);
-  await step(20,.25);await record('gate');
-  await step(36,.25);
-  assert.equal((await record('valley',true)).camera.shot,'valley');
-  await key('Escape');await step(18);
-  await record('lobby',true);
-  await button('lobby','showcase');await step(43);
-  await wheel(-380);await wheel(-380);
-  await record('portrait',true);
-  // The full-size photograph is viewed without a synthetic lens override.
-  await drag(-115,-20);await record('portrait-angle');
-  await key('Escape');await step(49);
-  await key('c');await step();
-  await drag(-182,-151,'right');await drag(0,-25);await wheel(-380);await wheel(-260);
-  await record('grazing',true);
-  await key('Escape');await step(3);
+  if(duelTouch||reduced||turn){
+    await key('Escape');await step(22);
+    if(reduced){
+      await button('toolbar','settings');
+      await page.locator('#settings [data-option="reducedMotion"]').check();
+      await key('Escape');assert.ok((await step()).prefs.reducedMotion);
+    }
+  }else{
+    await step(9,.25);await record('basin',true);
+    await step(20,.25);await record('gate');
+    await step(36,.25);
+    assert.equal((await record('valley',true)).camera.shot,'valley');
+    await key('Escape');await step(18);
+    await record('lobby',true);
+    await button('lobby','showcase');await step(43);
+    await wheel(-380);await wheel(-380);
+    await record('portrait',true);
+    // The full-size photograph is viewed without a synthetic lens override.
+    await drag(-115,-20);await record('portrait-angle');
+    await key('Escape');await step(49);
+    await key('c');await step();
+    await drag(-182,-151,'right');await drag(0,-25);await wheel(-380);await wheel(-260);
+    await record('grazing',true);
+    await key('Escape');await step(3);
+  }
   await button('lobby','battle');
-  let current=await step(1);
+  let current=await step(1,0);
   for(let i=0;i<80&&current.entry>0;i++)current=await step(1);
   assert.equal(current.entry,0);assert.equal(current.mode,'battle');
-  await record('wide-hud',true);
+  report.reducedMotion=current.prefs.reducedMotion;
+  assert.equal(report.reducedMotion,reduced);
+  await record(duelTouch?'touch-duel':'wide-hud',true);
 
   // Fixed legitimate rhythm. Q must be queued immediately before J on the
   // first tick; this both requests an actual skill and exercises buffered J.
@@ -203,13 +218,32 @@ async function inspect(browser,portrait=false){
       await key(k);
     }
     if(frame===0)await page.keyboard.down('j');
+    if(turn&&frame===682)await page.keyboard.down('ArrowRight');
+    if(turn&&frame===683)await page.keyboard.up('ArrowRight');
     current=await step();
     const {hero,enemies,time,combo,rage,cooldowns,wave,hitstop}=current.combat;
     flow.push([frame,time,wave,hero.move,hero.phase,hero.hp,hero.x,hero.y,hero.z,combo,rage,
       cooldowns,hitstop,...enemies.map(e=>[e.hp,e.x,e.y,e.z])]);
     if(hero.move==='r'||shots.has(frame)){
       report.events.push({frame,mode:current.mode,move:hero.move,phase:hero.phase,time,wave,combo,hitstop,
-        rage,hero:hero.hp,foes:enemies.map(e=>e.hp),camera:current.camera});
+        rage,hero:hero.hp,foes:enemies.map(e=>e.hp),camera:current.camera,lens:current.lens});
+    }
+    if(interrupt&&frame===686){
+      assert.equal(hero.move,'r');
+      await key('Escape');
+      const frozen=await step(1,.125);
+      assert.deepEqual(frozen.combat,current.combat,'pause advanced the duel');
+      assert.equal(frozen.mode,'pause');assert.deepEqual(frozen.lens,current.lens);
+      await record('interrupted',true);
+      await key('Escape');
+      // A pause releases held keys, just as focus loss does during play.
+      await page.keyboard.up('j');await page.keyboard.down('j');
+      const resumed=await step(1,0);
+      assert.equal(resumed.mode,'battle');assert.deepEqual(resumed.combat,current.combat);
+      assert.deepEqual(resumed.camera,current.camera);report.resumed=true;
+    }
+    if(detailed&&((frame>=680&&frame<=697)||(frame>=1213&&frame<=1229))&&!shots.has(frame)){
+      await record('cut-'+frame,true);
     }
     if(shots.has(frame)){
       if(frame===41){assert.equal(hero.move,'attack2');assert.equal(combo,3)}
@@ -217,23 +251,28 @@ async function inspect(browser,portrait=false){
       if([682,690,693,706,727,743,1215,1222,1225,1239,1278].includes(frame)){
         assert.equal(hero.move,'r');assert.equal(rage,0);
       }
+      if(frame===690)assert.equal(hero.facing,turn?1:-1);
+      if([690,1222].includes(frame))assert.equal(current.camera.shot,reduced?'battle':'ultimate gaze');
+      if([693,1225].includes(frame))assert.equal(current.camera.shot,reduced?'battle':'ultimate sweep');
+      if([765,1304].includes(frame))assert.equal(current.camera.shot,'battle');
       await record(shots.get(frame),true);
     }
+    if(firstOnly&&frame===765)break;
   }
   await page.keyboard.up('j');
-  assert.equal(current.mode,'victory');
+  assert.equal(current.mode,firstOnly?'battle':'victory');
   const earned=await page.evaluate(()=>Legue.cues.filter(c=>c.event.type==='ultimate'));
-  assert.equal(earned.length,2);
+  assert.equal(earned.length,firstOnly?1:2);
   report.duel={frames:flow.length,hp:current.combat.hero.hp,earned,simulationHash:digest(JSON.stringify(flow))};
-  await record('victory',true);
+  if(!firstOnly)await record('victory',true);
   await page.close();
 }
 (async()=>{
   const browser=await launch();
   try{
     report.browser=browser.version();
-    if(!process.env.WIDE_ONLY)await inspect(browser,true);
-    if(!process.env.PHONE_ONLY)await inspect(browser);
+    if(duelTouch||!process.env.WIDE_ONLY)await inspect(browser,true);
+    if(!duelTouch&&!process.env.PHONE_ONLY)await inspect(browser);
     assert.deepEqual(report.errors,[]);
     assert.equal(packageSHA(),report.entrySHA256);
     report.passed=true;
@@ -241,5 +280,5 @@ async function inspect(browser,portrait=false){
     await browser.close();
     fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
   }
-  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash);
+  console.log('PASS',dir,report.entrySHA256,report.duel?.simulationHash||'touch');
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -138,7 +138,7 @@ export class Renderer {
     this.vp=vp;
     u.fill(0);
     light.toArray(u,32);
-    u.set([sunDir.x,sunDir.y,sunDir.z,1],52);
+    u.set([sunDir.x,sunDir.y,sunDir.z,p.reducedMotion?0:cam.ink||0],52);
     u.set([+p.reflections,+p.shafts,+p.rim,p.exposure],60);
     u.set([+p.vignette,p.bloom?.21:0,q.shadow,0],64);
     u.set([dir.x,dir.y,dir.z,environment.battle],68);

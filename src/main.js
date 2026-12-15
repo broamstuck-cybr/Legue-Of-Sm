@@ -245,7 +245,8 @@ class Game {
     return{...v,prefs:{...v.prefs},clock:this.clock,entry:this.entry,renderer:r.stats(),
       camera:{eye:c.eye.toArray(),aim:c.aim.toArray(),fov:c.fov,shot:c.shot||this.mode},
       lens:{focus:r.u[73],aperture:r.u[75],exposure:r.u[63],
-        gaze:[r.u[150],r.u[151]],cheek:r.u[81],eyes:b.hero.eyes?.toArray()},
+        gaze:[r.u[150],r.u[151]],cheek:r.u[81],eyes:b.hero.eyes?.toArray(),
+        ink:r.u[55],grip:b.hero.blade?Array.from(r.pose.subarray(16*16+12,16*16+15)):null},
       combat:{hero:actor(b.hero),enemies:b.enemies.map(actor),time:b.time,status:b.status,combo:b.combo,wave:b.wave,waves:b.waves,
         rage:b.rage,cooldowns:{...b.cooldowns},hitstop:b.hitstop}};
   }

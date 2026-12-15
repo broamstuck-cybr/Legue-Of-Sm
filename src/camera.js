@@ -1,5 +1,6 @@
 import {V,sin,cos,PI,clamp,lerp,smooth,damp,min,max,abs,axialDepth} from './math.js';
 import {FILM,YAW,entrance,trailer,lobbyShot} from './director.js';
+import {artTiming} from './combat.js';
 export {FILM,YAW,entrance};
 const mix=(a,b,t)=>({
   eye:a.eye.clone().lerp(b.eye,t),aim:a.aim.clone().lerp(b.aim,t),fov:lerp(a.fov,b.fov,t),
@@ -15,6 +16,60 @@ export function focusPortrait(cam,eyes){
     cam.focus=lerp(cam.stageFocus,axialDepth(cam.eye,cam.aim,eyes),cam.portrait);
   }
 }
+
+// Vạn Ảnh is a camera cut at an existing combat beat, not a second
+// character, a time warp, a paused input queue or an extra invulnerability.
+// Keep the ordinary tracker running under the insert for a clean hand-back.
+function frameUltimate(cam,hero,narrow,actors){
+  const {duration,at}=artTiming.r;
+  const t=hero.phase*duration, dir=hero.facing<0?-1:1;
+  if(t<at[0]-1e-6){
+    const u=smooth(0,at[0],t);
+    // One anchored dolly into the eyeline. Leave negative space on the
+    // opponent's side; preserve left/right even on the opposite facing.
+    // A close guard's shoulder can otherwise cover the hero's eyes.
+    let pressure=0;
+    for(const other of actors){
+      if(!other.hp||other===hero)continue;
+      const gap=Math.hypot(other.x-hero.x,other.z-hero.z)/other.scale;
+      pressure=max(pressure,smooth(1.32,.79,gap));
+    }
+    // A tall viewport gets a half-body shot, not a crop of the desktop one.
+    // Include the hand even when a direction input turns the rig mid-cast.
+    const radius=1.89-.16*u+1.57*narrow-(.38-.19*narrow)*pressure;
+    const yaw=dir*(.59+.045*u-.33*pressure);
+    const lead=dir*.15*(1-.64*pressure);
+    const aim=V(hero.x+lerp(lead,dir*(.035+.096*u)-.096,narrow),
+      hero.y+1.535-.094*u+.021*pressure-.19*narrow-.026*(1-u)*(1-narrow),hero.z);
+    const eye=aim.clone().add(V(sin(yaw)*radius,-.126+.04*u,cos(yaw)*radius));
+    return {eye,aim,fov:31+11*narrow,shot:'ultimate gaze',portrait:1,ink:.56+.36*u,
+      focus:radius,stageFocus:radius,aperture:.51};
+  }
+  // A clear, lower horizon at impact. Return to normal tracking before
+  // recovery, so the following buffered action never inherits a cut.
+  const hold=1-smooth(at[3],duration,t);
+  const s=smooth(at[0],at[2],t), focus=cam.aim.clone();
+  // R is radial: the adversary can be behind the new facing. Compose
+  // around the active span, not an imaginary target in front of the blade.
+  let lo=hero.x,hi=hero.x;
+  for(const other of actors){
+    if(other===hero)continue;
+    const dx=other.x-hero.x,dz=other.z-hero.z;
+    const nearby=smooth(5.1,4.21,Math.hypot(dx,1.146*dz));
+    const x=hero.x+nearby*dx*(1-smooth(.035,.51,other.dissolve||0));
+    lo=min(lo,x);hi=max(hi,x);
+  }
+  const target=V(lerp(hero.x+dir*.44,(lo+hi)*.5,narrow),1.18+hero.y*.42,hero.z);
+  focus.lerp(target,(.79+.175*narrow)*hold);
+  const p=cam.eye.clone().sub(cam.aim),angle=dir*(.14-.23*s);
+  const r=p.length()*(.87+.12*narrow+.08*s)+narrow*max(0,hi-lo-3.12)*1.16;
+  const view=V(sin(angle),.056+.069*s,cos(angle)).normalize().multiplyScalar(r);
+  cam.aim=focus;
+  cam.eye=focus.clone().add(p.lerp(view,hold));
+  cam.shot='ultimate sweep';
+  return cam;
+}
+
 export class Camera {
   constructor(){this.reset()}
   reset(){
@@ -81,7 +136,8 @@ export class Camera {
       const aim=V(this.trackX,1.04+this.trackY,this.trackZ);
       const distance=(6.65+narrow*3.22+(wave===3?.57:0)+this.trackY*.83+max(0,z-this.trackZ)*.76)*(1-(reduced?0:this.punch));
       cam=orbit(aim,distance,this.heading,.191,43+narrow*9);
-      if(!reduced&&this.shake>.001){
+      if(!reduced&&hero.state==='skill'&&hero.move==='r')cam=frameUltimate(cam,hero,narrow,actors);
+      if(!reduced&&cam.shot!=='ultimate gaze'&&this.shake>.001){
         const shift=V(.71*sin(clock*92.44),.54*sin(clock*71.3+1.1),.19*cos(clock*111.2)).multiplyScalar(this.shake);
         cam.aim.add(shift);cam.eye.add(shift);
       }

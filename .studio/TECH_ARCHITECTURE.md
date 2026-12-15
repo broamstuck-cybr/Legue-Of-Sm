@@ -43,3 +43,9 @@ The zero-based battle route queues Q before held J, then requests the next skill
 ### Isolated timing
 
 `QUALITY=Balanced node tools/benchmark.cjs` uses real RAF and an ephemeral profile. The optional local HTML argument fixes the release under test; the script hashes it before and after. Compare lobby and battle separately. Draws and Chromium JS heap are inspected only at the interval boundaries. Do not run with gallery exports, screen capture, other GPU benchmarks or profiler queries. JS heap figures may be unavailable or quantized; they omit driver texture storage, resident GPU memory and surrounding browser overhead.
+
+### Vạn Ảnh uses the simulation's own first strike
+
+The shot samples the existing R phase, not a second wall clock or a pause. At the first active instant in artTiming.r the insert ends. During anticipation, project the animated eyes to the lens plane, limit the camera's proximity to guards by relative distance, and back up on a narrow display to include the raised wrist. The first strike can hit behind a reversed cast; the sweep therefore follows the affected span instead of pointing into empty space. The hidden tracking camera continues to advance and blends fully back before recovery. An existing spare light scalar confines the foreground/background treatment to the shot; it never writes the user's exposure. Reduced motion bypasses the cut and its stage treatment.
+
+The capture route queues Q before holding J, requests Q/W/E/R through actual input, and waits for the real meter to fill. The combat-step digest excludes camera state by design. An alternate replay holds ArrowRight only on frame 682; compare that digest only to the matching opposite-input replay. Touch-sized duel profiles use keyboard events; the independent phone-only path dispatches native touch input. Shot samples and compositor screen grabs are not a GPU timer.

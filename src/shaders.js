@@ -545,12 +545,25 @@ const SURFACE=`
     vec3 edge=vec3(0.30,0.60,0.71);
     if(actor>0){edge=vec3(0.68,0.27,0.15);}
     if(kind==3.0||kind>=15.0){rim=rim*0.47;}
+    if(actor==0&&u.sun.w>0.0){
+      float catchLight=pow(1.0-nv,1.89)*sat(dot(n,normalize(vec3(-0.35,0.66,0.464))));
+      col=col+vec3(0.09,0.29,0.394)*catchLight*u.sun.w*u.fx.z;
+    }
     col=col+edge*rim*0.72+vec3(0.94,0.81,0.51)*sun*pow(1.0-nv,3.5)*nl*0.41;
-    col=col+vec3(1.28,1.56,1.66)*hurt*(0.43+0.38*nv+0.27*nl);
+    // A narrow white signature travels round the struck planes, keeping
+    // the opposite side of the armour dark enough to read through hitstop.
+    if(hurt>0.001){
+      float contour=pow(1.0-nv,2.6);
+      float facets=smoothstep(0.52,0.95,nl);
+      vec3 toHit=pos-u.strike.xyz;
+      float core=max(0.0,1.0-1.8*dot(toHit,toHit))*sat(u.strike.w);
+      float pulse=0.033+0.156*facets+0.69*contour+0.57*core*core;
+      col=col+vec3(1.19,1.43,1.55)*hurt*pulse;
+    }
   }
   vec3 impact=u.strike.xyz-pos;
   float d2=dot(impact,impact);
-  col=col+vec3(0.045,0.59,0.77)*u.strike.w/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
+  col=col+vec3(0.045,0.59,0.77)*u.strike.w*(1.0-0.59*hurt)/(0.44+d2*1.73)*(0.31+0.69*sat(dot(normalize(impact),n)));
   float fog=1.0-exp(-max(0.0,dist-6.83)*(0.001+0.012*smoothstep(13.0,34.0,dist)+0.0025*(1.0-smoothstep(0.0,12.0,pos.y))));
   float valley=1.0-smoothstep(-2.6,3.9,pos.y+0.6*sin(pos.z*0.52+pos.x*0.27));
   fog=1.0-(1.0-fog)*(1.0-valley*smoothstep(13.7,37.0,dist)*0.51);
@@ -719,6 +732,14 @@ const TONE=`
     }
   }
   c=c+optics.rgb*u.opt.y+vec3(0.77,0.47,0.215)*optics.a*0.52;
+  if(u.sun.w>0.0){
+    // Let the charged steel take the key for this beat. Compress only
+    // colour behind the focal plane; the user's EV remains untouched.
+    float metres=0.055*260.0/(0.055+depthAt(st)*259.945);
+    float wash=u.sun.w*smoothstep(0.42,2.46,metres-u.weather.y);
+    vec3 steelInk=vec3(0.65,0.82,0.87)*dot(c,vec3(0.209,0.706,0.085));
+    c=mix(c,0.39*mix(c,steelInk,0.58),wash);
+  }
   vec2 off=st-vec2(0.5);
   float vignette=1.0-0.47*u.opt.x*smoothstep(0.075,0.52,dot(off,off));
   c=max(c*exp2(u.fx.w)*vignette,vec3(0.0));
