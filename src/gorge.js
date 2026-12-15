@@ -130,21 +130,22 @@ function brokenEdge(g,r,rim,x,y,z,d){
     const F=V(a.x-x,0,a.z-z).normalize();
     const span=sqrt(dx*dx+dz*dz);
     if(a.z<z-.27*d&&z<0)continue;
-    const pieces=highEdge?2:1;
+    if(r()<.267)continue;
+    const pieces=highEdge&&r()<.322?2:1;
     for(let k=0;k<pieces;k++){
       const t=(k+r(.19,.86))/pieces;
-      const p=a.clone().lerp(b,t),h=d*r(.114,.302),length=span*r(.346,.64)/pieces;
+      const p=a.clone().lerp(b,t),h=d*r(.108,.353),length=span*r(.315,.822)/pieces;
       const s=V(dx,0,dz).normalize(),shape=(u,v,q)=>p.clone().addScaledVector(s,length*u).addScaledVector(F,d*q).add(V(0,h*v,0));
-      const ext=r(.052,.148),lift=r(.11,.42);
+      const ext=r(.031,.095),lift=r(.056,.299);
       const H=shape(-1,.03,-.18),I=shape(1,.04,-.18);
       const A=shape(-1,lift*.6,ext*.37),B=shape(.684,lift,ext);
       const C=shape(1,lift*.72,.004),D=shape(-.82,-.44,ext*1.11),E=shape(.47,-.69,ext*.79);
-      const G=shape(.19,-1.41,-.092);
+      const G=shape(.19,-.89,-.059);
       const mossTop=paint(schist,fern,r(.12,.72)),bed=paint(dusk,warm,r(.16,.61));
       g.quad(H,A,B,I,mossTop,CLIFF,.97);g.tri(I,B,C,bed,CLIFF,.75);
       g.tri(H,A,D,bed,CLIFF,.67);g.quad(A,D,E,B,bed,CLIFF,.79);
       g.tri(C,B,E,bed,CLIFF,.97);g.tri(D,G,E,deep,CLIFF,.55);g.tri(E,G,C,dusk,CLIFF,.75);
-      if(r()<.47){
+      if(r()<.71){
         const root=shape(-.19,lift*.68,ext*.88);
         for(let j=0;j<4;j++){
           const c=add(root,r(-.18,.18),r(-.14,.02),r(-.093,.093)),v=h*r(.25,.57),w=length*r(.54,1.038);
@@ -169,7 +170,7 @@ function orchard(g,r,x,y,z,w,d,colour,trees=5,h=1.8,option={}){
 function cataract(g,r,x,y,z,w,height,reversed=1){
   // Bed, river source, two real brink edges and a spray terrace. Angles are
   // biased towards the valley rather than the camera, so profiles survive orbit.
-  const drop=height*.33,level=y-drop;
+  const drop=height*.33,level=y-drop,bank=rng(Math.floor(x*1645));
   const bed=(X,Y,Z,width,depth,foam)=>{
     const base=g.n,cols=18,rows=9;
     for(let i=0;i<=cols;i++){
@@ -212,18 +213,25 @@ function cataract(g,r,x,y,z,w,height,reversed=1){
       outcrop(g,r,X,h,Z,size,.54,paint(storm,fern,r(.07,.24)),{stages:5,N:8,base:level-.59,rough:.128,edge:.13});
     }
   }
+  // The pool lip is not a flat rectangular weir. Two channels fit between a
+  // stubborn rib and chipped overhanging ledges; water breaks over them.
+  for(const [pocket,lift,rad,forward] of [[-.54,.112,.218,2.10],[-.428,.056,.114,2.49],
+        [-.208,.061,.069,2.57],[-.184,.021,.071,2.73],[.443,.155,.157,2.46],[.637,.136,.218,2.16]]){
+    const X=x+w*pocket*reversed;
+    outcrop(g,bank,X,level+lift,z+forward,w*rad,.42,storm,{base:level-.856,stages:4,N:9,rough:.124,capDepth:.028});
+  }
   function sheet(X,Y,Z,width,h,dz,seed,stream=1){
-    const columns=8,rows=12,base=g.n;
+    const columns=width>.35?19:5,rows=15,base=g.n;
     for(let i=0;i<=columns;i++){
       const c=i/columns*2-1;
       const rip=.042*sin(14*c+seed)+.023*cos(21*c+3*seed);
       for(let j=0;j<=rows;j++){
         // Feed level upstream then leave the lip in a parabolic curtain.
-        const q=(j-2)/(rows-2),b=max(0,q),k=b*b;
-        const depth=Z+(q<0?4.95*q:dz*q)+rip*(1+k)+.089*sin(c*4+q*3.2+seed);
+        const q=(j-1)/(rows-1),b=max(0,q),k=b*b;
+        const depth=Z+(q<0?2.61*q:dz*q)+rip*(1+k)+.089*sin(c*4+q*3.2+seed);
         const scatter=(.97-.19*sin(PI*k)+.21*k)*(.47+.026*sin(q*7+seed));
         const along=X+width*(c*scatter+.073*reversed*b+.044*sin(k*6.2+seed)*b);
-        const p=V(along,Y-h*k+.017*cos(c*7.6+q*3.7+seed),depth);
+        const p=V(along,Y-h*k+.012*cos(c*7.6+q*3.7+seed)-.025*(q<0?1:0),depth);
         const n=V(.127*sin(c*16+seed),dz,h*2.13*b).normalize();
         g.vertex(p,n,[.155,.271,.285],WATERFALL,c,k,stream,seed,h);
       }
@@ -235,8 +243,8 @@ function cataract(g,r,x,y,z,w,height,reversed=1){
   }
   sheet(x,y+.03,z+.19,w*.799,drop+.073,1.155,.76+reversed*.41);
   sheet(x+.028*w*reversed,y+.041,z+.311,w*.24,drop+.08,1.24,.15,.71);
-  sheet(x+reversed*.153*w,level+.061,z+2.611,w*.631,height-drop,1.336,.917);
-  sheet(x-reversed*.31*w,level+.061,z+2.517,w*.182,height-drop+.45,1.671,.596,.78);
+  sheet(x+reversed*.114*w,level+.082,z+2.541,w*.692,height-drop,1.336,.917);
+  sheet(x-reversed*.318*w,level+.075,z+2.507,w*.207,height-drop+.45,1.671,.596,.78);
   for(let i=0;i<8;i++){
     const lip=r(-.38,.42),bias=r(.138,.278);
     sheet(x+w*lip,y+r(.008,.031),z+.253+bias,w*r(.024,.063),drop+.083,r(1.126,1.354),r(),r(.41,.92));

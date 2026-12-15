@@ -177,7 +177,8 @@ const SURFACE=`
     float glide=0.38+0.49*smoothstep(0.0,0.12,z)+0.23*sat(0.55-z);
     float fleck=sat((thin.b-0.34)*1.29);
     float churn=(0.21+thin.g*0.24)*(1.0-smoothstep(0.0,0.014,z));
-    float froth=0.32*foam+0.085*fleck+0.217*smoothstep(0.89,1.0,z)+churn;
+    float jets=smoothstep(0.14,0.77,river.g+0.476*thin.g-0.264*abs(tex.x));
+    float froth=0.203*foam+0.061*fleck+0.095*jets+0.286*smoothstep(0.89,1.0,z)+0.52*churn;
     vec3 water=mix(tint.rgb*vec3(0.52,0.65,0.72),vec3(0.491,0.697,0.703),froth);
     vec3 outflow=water*glide*tint.a;
     float waterMist=0.098+0.59*(1.0-smoothstep(-4.8,1.92,pos.y));
@@ -190,10 +191,10 @@ const SURFACE=`
     vec4 flecks=albedo(flow,4.0);
     vec4 rings=albedo(flow*2.14+vec2(0.04,t*0.074),4.0);
     float turnover=smoothstep(0.948,0.999,span);
-    float swell=exp(-12.87*abs(span-0.504+(rings.b-0.5)*0.276));
+    float swell=exp(-6.31*abs(span-0.504+(rings.b-0.5)*0.276));
     float crown=tex.z*swell*(0.41+0.59*smoothstep(0.24,0.61,rings.g));
-    float rimFoam=turnover*(0.27+0.56*flecks.g);
-    vec3 pool=mix(tint.rgb,vec3(0.13,0.24,0.27),flecks.g)*(1.0-0.37*side);
+    float rimFoam=turnover*(0.12+0.35*flecks.g)*smoothstep(0.35,0.56,rings.g);
+    vec3 pool=mix(tint.rgb,vec3(0.086,0.183,0.207),flecks.g)*(1.0-0.37*side);
     return vec4(mix(pool,vec3(0.648,0.786,0.771),sat(crown+rimFoam)),1.0);
   }
   if(kind==28.0){
@@ -223,10 +224,13 @@ const SURFACE=`
     if(tex.w>4.5){
       vec4 cluster=albedo(tex.xy,tex.w);
       if(cluster.a<0.38){discard;}
-      leafTint=leafTint*cluster.rgb;
+      leafTint=leafTint*min(vec3(1.21),cluster.rgb/max(cluster.a,0.442));
     }
-    float action=0.32+0.54*sat(dot(n,l));
-    vec3 leaf=leafTint*tint.a*(vec3(action)+vec3(0.54,0.27,0.09)*pow(sat(dot(-v,l)),3.0));
+    float action=0.31+0.42*sat(dot(n,l));
+    vec3 transmitted=vec3(0.42,0.28,0.092)*pow(sat(dot(-v,l)),3.0);
+    float canopy=albedo(pos.xz*0.116,4.0).g;
+    vec3 leaf=leafTint*tint.a*(vec3(action)+transmitted)*(0.53+canopy*0.92);
+    if(abs(pos.z)>12.0){leaf=leaf+vec3(0.008,0.010,0.011)*smoothstep(8.0,18.0,dist);}
     return vec4(mix(leaf,fogColor,1.0-exp(-max(dist-6.0,0.0)*0.010)),1.0);
   }
   float steel=0.0;
@@ -500,8 +504,32 @@ const TONE=`
   vec4 optics=bloom(st);
   vec3 base=bright(st);
   vec2 pixel=u.size.zw;
-  vec3 avg=(bright(st+vec2(pixel.x,0.0))+bright(st-vec2(pixel.x,0.0))+bright(st+vec2(0.0,pixel.y))+bright(st-vec2(0.0,pixel.y)))*0.25;
-  vec3 c=base+clamp((base-avg)*0.24,vec3(-0.032),vec3(0.063));
+  // Contrast-aware resolve. Avoid the dark fringe an unconditional sharpen
+  // creates along a leaf, hair lock or roof against the bright valley.
+  vec3 e=bright(st+vec2(pixel.x,0.0));
+  vec3 w=bright(st-vec2(pixel.x,0.0));
+  vec3 a0=bright(st+vec2(0.0,pixel.y));
+  vec3 b0=bright(st-vec2(0.0,pixel.y));
+  vec3 avg=(e+w+a0+b0)*0.25;
+  vec3 luma=vec3(0.238,0.674,0.088);
+  float lm=dot(luma,base);
+  float north=dot(luma,a0);
+  float south=dot(luma,b0);
+  float east=dot(luma,e);
+  float west=dot(luma,w);
+  float high=max(lm,max(max(north,south),max(east,west)));
+  float low=min(lm,min(min(north,south),min(east,west)));
+  float contrast=(high-low)/(high+0.014);
+  float weight=smoothstep(0.22,0.81,contrast);
+  vec3 c=base+clamp((base-avg)*0.121,vec3(-0.014),vec3(0.038))*(1.0-weight);
+  if(weight>0.015){
+    vec2 across=vec2(north-south,west-east);
+    vec2 tap=pixel*across*(0.784/(length(across)+0.0003));
+    vec3 line=0.5*(bright(st+tap)+bright(st-tap));
+    float isoline=abs(dot(avg,luma)-lm)/(0.003+high-low);
+    vec3 soft=mix(line,avg,0.29+0.37*smoothstep(0.17,0.78,isoline));
+    c=mix(c,soft,weight*0.52);
+  }
   // Inverse of the exact reverse-Z projection (.055, 260) gives the focal plane.
   // Reject foreground taps against a distant subject to protect the eye/eyelash silhouette.
   if(u.weather.w>0.16&&u.weather.x>0.6&&u.weather.y>0.0){
