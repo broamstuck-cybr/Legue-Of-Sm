@@ -17,3 +17,7 @@ Lưu sáu góc, phép đo khác biệt giữa ảnh dựng lưới và ảnh Web
 ## Vòng 1 · Loại ở cửa kiểm tra tài nguyên
 
 Checkpoint tách rời 3010293. Dùng Blender 5.3 thu gọn các phần trang phục không có biến dạng khăn, tỷ lệ 0,088. Kết quả 15.184 tam giác cho trang phục, dự kiến 31.346 khi ghép phần còn lại. Lỗi kỹ thuật lưu ở artifacts/rejected/001. Đã xác minh danh sách và mã băm của tệp tạm trước khi hoàn tác và bỏ worktree. Không dựng thử tệp lỗi, không thay đổi bản chơi. Số lần trượt liên tiếp là 1. Hướng khác là tạo lại đường lưới theo luồng tóc và hình dáng chính.
+
+## Kiểm tra đường nhập · sau vòng 1
+
+Chín phép thử xác nhận phát hiện mép hở, vỏ ngược, pháp tuyến sai, hai vỏ dính một điểm, bộ đo không đúng gói, bộ dựng phần mềm và trường hợp 60 FPS nhưng quá 16,6 ms. Đã xác minh chữ ký sáu ảnh. Cổng tiền kiểm dừng đúng ở tài nguyên cũ, trước khi ghi build. Phần sau cửa chặn chưa chạy nối tiếp trên một ứng viên đạt.

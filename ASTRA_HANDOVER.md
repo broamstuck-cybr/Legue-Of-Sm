@@ -51,3 +51,9 @@ Tạo đường dẫn kết quả mới mỗi lần. Replay cũ có 1.523 bướ
 ## Cập nhật · vòng 1
 
 Mốc QA 3010293 đã có đủ [sáu ảnh và số đo](artifacts/baseline/metrics.json). Từ mốc này, vòng 1 thử giảm lưới đều trong Blender rồi bị loại trước khi đưa vào game. Đã dọn bản thử tách rời và giữ [báo cáo](artifacts/rejected/001/asset_audit.json). Chưa có thay đổi nào với HTML. Đọc [kiểm duyệt](FINAL_VISUAL_REPORT.md). **Việc tiếp theo chỉ xử lý mái tóc theo từng lọn**. Dành riêng tam giác cho mặt, chừa khoảng trán và lọn bạc phía phải. Không lặp giảm đều toàn trang phục.
+
+## Chạy cổng kiểm tra · sau aeaca11
+
+Chạy `.venv-qa/bin/python tools/test-rpg-gate.py` để thử chín trường hợp dữ liệu. Sau đó trong worktree ứng viên mới, chạy `.venv-qa/bin/python tools/rpg-gate.py ../review-002` với thư mục kết quả bên ngoài chưa tồn tại. Cổng tự dừng ở tài nguyên, build, shader, hiệu năng rồi replay và Blender theo thứ tự. Mã 1 cùng thông báo `rejected before packaging` là kết quả dự kiến khi chạy với tài nguyên cũ. Bản gốc không bị ghi đè. Điểm kết thúc thành công của công cụ là chờ đánh giá hình ảnh độc lập. Chỉ kiểm duyệt thật mới được cấp điểm và thay bản tốt nhất.
+
+Trạng thái bàn giao hiện tại là 1 lần thử lưới thất bại, 0 bản mới được duyệt. Các phép thử công cụ không tính thành vòng mỹ thuật. Giữ nguyên thứ tự ưu tiên mái tóc, mắt, lớp áo và chỉ sau đó mở rộng bản đồ.

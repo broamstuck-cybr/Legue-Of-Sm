@@ -1,3 +1,6 @@
+> **Nhánh RPG · Đèo Vọng Nguyệt**　 [Bàn giao Astra](ASTRA_HANDOVER.md) · [Thiết kế 1001](ART_BIBLE.md) · [Chiến đấu](GDD_COMBAT_AND_SYSTEMS.md) · [Kiểm duyệt](FINAL_VISUAL_REPORT.md)
+> Tranh bốn góc đã chốt hướng thiết kế. Tệp chơi và trailer bên dưới vẫn thuộc bản đấu trường Hắc Môn.
+
 <p align="center"><sub>B R O A M S T U C K　 S T U D I O　　◆　　C H Ư Ơ N G　 I</sub></p>
 
 <h1 align="center">Legue Of Sm　·　Hắc Môn</h1>
