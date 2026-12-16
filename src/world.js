@@ -1,3 +1,4 @@
+import {courtSill} from './court-edge.js';
 import {pass} from './gorge.js';
 import {moonGate} from './moongate.js';
 import {garden} from './garden.js';
@@ -394,7 +395,7 @@ function ruins(r,lights){
   }
   for(let s of [-1,1]){
     chain(g,V(s*3.48,3.74,-6.56),V(s*6.41,2.14,-4.54),.99,.114,.024);
-    chain(g,V(s*6.31,2.14,-4.51),V(s*11.8,2.37,-4.68),1.406,.141,.026);
+    courtSill(g,s);
     chain(g,V(s*3.81,4.83,-6.41),V(s*5.1,2.5,-6.43),.25,.086,.016);
   }
   for(let j=0;j<64;j++){
