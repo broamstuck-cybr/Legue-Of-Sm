@@ -241,3 +241,9 @@ The separate browser utility reads exact index and vertex uploads, native palett
 ### Offhand pattern rest positions
 
 When the two original authored offhand surfaces are placed in Blender, keep their previous points for calculating bind influence. Shape only the central sleeve field and its carried stitch; the existing shoulder and hem do not move. This preserves exported skin slots, weights and indices without counter-deforming combat, and lets the source AO bake follow nearby cloth faces. The opt-in native witness and pure W/R windows remain the gate; no pipeline or shader changes.
+
+### Outer court comparison
+
+Run `node tools/court-read.cjs evidence/local/court/stock` with a copy of the standalone package named `Legue-Of-Sm.html` in that directory. Repeat with a second folder and compare `scene.json` and the actual PNGs. This harness dispatches ordinary keyboard and pointer input to the shipped game. The output includes a 1280 × 720 High pass and a 375 × 667 Balanced touch layout with keyboard input. Only selected ticks draw to the framebuffer. The other ticks still advance the game but suppress WebGL draw, clear and blit calls. Compare the camera, state digest, hero, wave and actual fight outcome. Inspect the scenery at 348, 765, 774, 993 and 1225. Frame numbers count from entry into combat and start at zero.
+
+`FILM=1` records two video ranges at one frame per two simulation steps. The game clock advances at 60 Hz. Keep timing results from the separate, unmodified RAF benchmark. The still and video modes do not measure display FPS.
