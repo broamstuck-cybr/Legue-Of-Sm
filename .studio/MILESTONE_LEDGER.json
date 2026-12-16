@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "77 body/gesture and 52 live-match views per build on both High and Ultra. On High, all 77 + 251 captured matrix palettes remained identical. Both full matches repeated 34 commands, 1,523 steps, 106 HP and two earned ultimates; a separate 766-step right-facing branch repeated the first cast. The 375px input check also passed. Reference, previous, and revised portraits checked side by side.",
-      "next": "The old opening no longer shows sky through the seam, but the silhouette remains rounder and the hair clumps heavier than the concept. Keep the individual folds legible from the moving camera; avoid extra black trim and untested silhouette changes."
+      "evidence": "Actual stock geometry and live poses captured before lighting in secondary TF, same-tick direct beauty, and clay/open topology inspected in local Blender. No Genshin references or private concept assets committed. No game or package changes.",
+      "next": "Keep geometry gate opt-in. Trial a restrained 1001 off-hand sleeve fold edit independently if the matte and actual combat lenses both agree. Preserve bind, layered outline, hit timing and controls."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,52 @@
     }
   ],
   "candidates": [
+    {
+      "id": "geometry-witness",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The geometry check now distinguishes intentionally gathered cloth from broken weights. No visual or speed credit for tooling.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Mechanical and visual topology evidence only. No runtime, material, shader, camera, collider, mesh or asset change.",
+      "packageSha256": "72c4e3093703b9d09bec6637f088f349fe5079bd55dd9f57b863e05679e181ab",
+      "control": "72c4e3093703b9d09bec6637f088f349fe5079bd55dd9f57b863e05679e181ab",
+      "tests": 104,
+      "checks": {
+        "directNativeBattleShots": 6,
+        "studyShots": 3,
+        "mirrorShots": 1,
+        "exactLoadedIndices": true,
+        "smallCpuVboProceduralTolerance": true,
+        "originalGpuVertexStage": true,
+        "heroTriangles": 130182,
+        "authoredGeometryTriangles": 114020,
+        "independentGLBs": 4,
+        "maxRawWeights": 2,
+        "nativeFullDuel": {
+          "ticks": 1523,
+          "hp": 106,
+          "earned": 2,
+          "sha256": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713"
+        },
+        "rightPrefix": {
+          "ticks": 689,
+          "earned": 1,
+          "sha256": "902f382b9eb06860cc86daab1448b818ac6d2bef04fc8d7223a08a6e57a1354e"
+        },
+        "elbowJ07Areas": {
+          "left": [
+            0.83298,
+            1.19172
+          ],
+          "right": [
+            0.83303,
+            1.19168
+          ]
+        }
+      },
+      "evidence": "Actual stock geometry and live poses captured before lighting in secondary TF, same-tick direct beauty, and clay/open topology inspected in local Blender. No Genshin references or private concept assets committed. No game or package changes.",
+      "next": "Keep geometry gate opt-in. Trial a restrained 1001 off-hand sleeve fold edit independently if the matte and actual combat lenses both agree. Preserve bind, layered outline, hit timing and controls."
+    },
     {
       "id": "short-landscape-flow",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

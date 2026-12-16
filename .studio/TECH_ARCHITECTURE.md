@@ -233,3 +233,7 @@ The existing flex row remains the only layout box. An isolated negative-z, point
 ### Compact landscape combat flow
 
 Let the vitals and combo occupy two rows of the battle grid only in the short-landscape interval. The first row keeps the 82 px minimum in the sampled short view; enlarged vitals grow it. Allocate leftover header width to the noninteractive mark. Anchor the temporary hint to the measured four-target toolbar width and leave the actual controls absolute under the same scene root. Move the independently enabled frame meter to the joystick column. Match real touch and the settled Settings animation before judging bounds; an in-flight translation does not define a settled hit zone.
+
+### Opt-in geometry witness
+
+The separate browser utility reads exact index and vertex uploads, native palette and uniform data from the shipped WebGL2 path. It compares uploaded EBOs by kind and stable pose slot, as slot IDs may be reused on the next wave. The original surface vertex shader feeds transform feedback in a diagnostic context; no call edits the game pose. A same-evaluation direct image grab uses the live drawing buffer. These are not production render passes. Blender in a fresh background process handles direct GLB import and works with exported posed fields; new output directories are required. See the asset checklist for scope and intentional seams.

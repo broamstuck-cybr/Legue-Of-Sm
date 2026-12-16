@@ -344,3 +344,11 @@ At 480 × 320 with 150% root text and asymmetric safe areas, the old 11-hit labe
 **What held.** Same 783-step battle prefix on each 480/125%, 480/150% and 539/150% coarse browser trial. At 480/150%, 5 px between count and health, 8.02 px horizontal between the health plate and toolbar, at least 12.47 px between settled guard and Q/R, and 21.21 px minimum to three sampled points on 1001. Readable Vietnamese at the original size. A native touch replay moved, struck, cast, cancelled and retried with the same eight hit targets (smallest 44 CSS px). Closing Settings returns focus; Pause still scrolls when its short card exceeds the viewport.
 
 **Limits.** Scope 480 to below 540 CSS px, landscape, coarse pointer and height at least 320. 540 and 375 portrait tested as no-change controls; 72 paired raw samples matched, not every possible viewport. Browser text and safe-area emulation are not physical-device or compliance results. No change to the renderer, simulation, timing or shipped script.
+
+### Geometry gate · not a new mesh
+
+Ordinary contact, airborne W, raised R from each direction and the Oni exchange were checked in the exact packaged game. Use the direct same-tick game beauty alongside Blender matte and wire derived from the vertex-stage export. The black results of early post-compositor grabs are not imagery evidence. The 1001 GLBs were also imported directly in the local DCC; its generated bone-display helpers are not costume geometry.
+
+At f690 and mirrored f688 the exposed offhand sleeve reads over-gathered even without material, but its measured J07 panel area is 0.833–1.192× rest with no triangles below half or above 1.5× in that pair. This is an authored fold/art issue, not a demonstrated collapse, a hole, or an IK bug. Preserve true fabric construction. The left study and W still require visual checks if folds move; the W pose varies more on the opposite arm.
+
+The referenced package remains byte-identical. Six actual match instants, three actor-study instants and the mirrored cast, not frame-rate, physics simulation or broad artistic acceptance.

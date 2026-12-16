@@ -12,3 +12,5 @@ evidence/local/
 !.studio/MILESTONE_LEDGER.json
 !.studio/VISUAL_CRITIC_LOG.md
 tools/probe.cjs
+
+!.studio/ASSET_GEOMETRY.md
