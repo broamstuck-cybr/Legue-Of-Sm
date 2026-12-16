@@ -1,0 +1,48 @@
+{
+  "asset": "Fabric Pattern 05",
+  "author": [
+    "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fabric_pattern_05",
+  "license_url": "https://polyhaven.com/license",
+  "date": "2026-12-16",
+  "files": [
+    {
+      "map": "col_01",
+      "file": "fabric_pattern_05_col_01_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_col_01_1k.jpg",
+      "sha256": "b9ece89a45044945ce4d1402672cfd605f1f074b313cb3cc12b7b2ea66fad7fe"
+    },
+    {
+      "map": "col_02",
+      "file": "fabric_pattern_05_col_02_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_col_02_1k.jpg",
+      "sha256": "7ce006aee12e0098ee07337b42e580ea13f036f5fb62681cfdc232d6c6605faf"
+    },
+    {
+      "map": "col_03",
+      "file": "fabric_pattern_05_col_03_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_col_03_1k.jpg",
+      "sha256": "9a5b4327d1593be63049d66ce0cd4af9158307501a5803c7b12e0bbaa8029a53"
+    },
+    {
+      "map": "nor_gl",
+      "file": "fabric_pattern_05_nor_gl_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_nor_gl_1k.jpg",
+      "sha256": "caa5a948c768c7173b1d8647aa2618d39b4ec5ba4575820e02fb500dac54596d"
+    },
+    {
+      "map": "nor_dx",
+      "file": "fabric_pattern_05_nor_dx_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_nor_dx_1k.jpg",
+      "sha256": "8c9b3ae0aaa7144914dfb4b692b67cd4d97b8cc6314512f7acbe99fa7b8d2940"
+    },
+    {
+      "map": "arm",
+      "file": "fabric_pattern_05_arm_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_05/fabric_pattern_05_arm_1k.jpg",
+      "sha256": "51e0a39d7b9e9a293217dc80a702d2c022111d1eaefd83116e038baaa383af24"
+    }
+  ]
+}

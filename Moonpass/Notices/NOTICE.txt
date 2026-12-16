@@ -1,0 +1,5 @@
+Hắc Môn | Moonpass, an original BroAmStuck Studio prototype.
+Materials and motion originate as described in the accompanying JSON records.
+Original game data from Genshin Impact is not included. The visual target is an art direction reference only.
+The far vista and blue silk pattern were created with image generation, then encoded for this project.
+The project uses Three.js (MIT), Pixiv three-vrm (MIT) and Rapier (Apache 2.0).

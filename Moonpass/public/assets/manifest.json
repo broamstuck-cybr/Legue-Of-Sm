@@ -1,0 +1,92 @@
+{
+  "units": [
+    {
+      "role": "hero",
+      "id": "Lotus",
+      "files": [
+        "hero/Lotus.glb"
+      ],
+      "provenance": "pixiv VRoid beta CC0. Custom fit and Quaternius motion. See Notices/Source.md."
+    },
+    {
+      "id": "Course",
+      "role": "architecture",
+      "files": [
+        "env/Course.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Minaret",
+      "role": "architecture",
+      "files": [
+        "env/Minaret.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Lintel",
+      "role": "architecture",
+      "files": [
+        "env/Lintel.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Steps",
+      "role": "architecture",
+      "files": [
+        "env/Steps.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Rail",
+      "role": "architecture",
+      "files": [
+        "env/Rail.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Beacon",
+      "role": "architecture",
+      "files": [
+        "env/Beacon.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Oracle",
+      "role": "architecture",
+      "files": [
+        "env/Oracle.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Wing",
+      "role": "prop",
+      "files": [
+        "hero/Wing.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Cuff",
+      "role": "prop",
+      "files": [
+        "hero/Cuff.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    },
+    {
+      "id": "Stream",
+      "role": "prop",
+      "files": [
+        "hero/Stream.glb"
+      ],
+      "provenance": "Original studio section drawings with CC0 Poly Haven maps. See Notices."
+    }
+  ]
+}

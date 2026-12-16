@@ -1,0 +1,36 @@
+{
+  "asset": "Rock Tile Floor",
+  "author": [
+    "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rock_tile_floor",
+  "license_url": "https://polyhaven.com/license",
+  "date": "2026-12-16",
+  "files": [
+    {
+      "map": "Diffuse",
+      "file": "rock_tile_floor_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_tile_floor/rock_tile_floor_diff_1k.jpg",
+      "sha256": "2401d2b47d180858257c0e58ef1a31173c6f562bc8cfb2aa20c7dad0c6eb7f10"
+    },
+    {
+      "map": "nor_gl",
+      "file": "rock_tile_floor_nor_gl_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_tile_floor/rock_tile_floor_nor_gl_1k.jpg",
+      "sha256": "1404e2745d6cb27f0cf4caada723ce315397ecd59f5ee731881cadcd16baf686"
+    },
+    {
+      "map": "nor_dx",
+      "file": "rock_tile_floor_nor_dx_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_tile_floor/rock_tile_floor_nor_dx_1k.jpg",
+      "sha256": "8bfce545ac4e82e46f36e6d9551d2d3ea4ca811426205baa7a7234d7ffc7fbb6"
+    },
+    {
+      "map": "arm",
+      "file": "rock_tile_floor_arm_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_tile_floor/rock_tile_floor_arm_1k.jpg",
+      "sha256": "6e4c4f533a9a124a26a89f1c8b23fc32a4dc4b09fab6d3ebc089029acf0454dc"
+    }
+  ]
+}
