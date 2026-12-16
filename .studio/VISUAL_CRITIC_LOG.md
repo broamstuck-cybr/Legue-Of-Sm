@@ -373,3 +373,24 @@ The approved 1001 has two tapering cyan ribbons. During the earned R close-up, t
 The direct comparison of the old flank reveals occasional hard orange rectangles at the lanterns. The same discontinuity occurs in the lobby and on the two sides of the combat camera on SwiftShader and Mesa llvmpipe. This defect is independent of the chain silhouette. Material numbers travel with the interpolated normal. A fractional residual makes exact comparisons fail, so the halo's circular mask can be skipped. Round only the numeric tag before branching for surfaces and particles.
 
 The Mesa comparison of c8fef6a3 and 7b5bed00 at 348, 765 and 774 resolves the box. All 36 sampled records match for combat, camera, lens, draw count and frame dimensions. Both test routes finish at 1,523 steps with 106 HP. Desktop High and narrow Balanced are software captures. The isolated software WebGL and WebGPU shader checks compiled all seven stages. This verifies the affected visuals and execution on the sampled software path. Physical GPU performance remains open.
+
+### 16 December · The silhouette above the court
+
+**Main, lamp mask.** On the left of the lobby, inspect the orange boundary around the smaller lamp. This pair isolates the shader change.
+
+| d1fb185 · previous | 7d566ed · corrected |
+| --- | --- |
+| [![Square boundary behind the little lamp](../media/review/court/before.jpg)](../media/review/court/before.jpg) | [![Soft edge on the same lamp](../media/review/court/lantern.jpg)](../media/review/court/lantern.jpg) |
+
+**Review branch, 130a36e.** At step 774, a row of links and the hero's profile meet. On the new edge the quieter shape of the falls separates the hair and scarf from the wall. Retain the iron at the gate. Lower just the two outer spans into fitted stone and leave space around each lantern. The low rim is harder to see in the wet shadows. Inspect that detail from the reverse before accepting it.
+
+| 7d566ed · main | 130a36e · art/hac-mon-court-edge |
+| --- | --- |
+| [![High, links behind the fighter](../media/review/court/span.jpg)](../media/review/court/span.jpg) | [![High, silhouette against mist](../media/review/court/basalt.jpg)](../media/review/court/basalt.jpg) |
+| [![Balanced, narrow control](../media/review/court/span-narrow.jpg)](../media/review/court/span-narrow.jpg) | [![Balanced, narrow trial](../media/review/court/basalt-narrow.jpg)](../media/review/court/basalt-narrow.jpg) |
+
+The linked JPEGs preserve the full frames of the WebGL 2 canvas at 1280 × 720 High and 375 × 667 Balanced. The narrow viewport ran on desktop. The 36 camera records, lens settings, simulation samples and renderer counters match across the three packages. Both replay routes reach victory in 1,523 simulation ticks at 106 HP. The comparison uses selected ticks from `tools/court-read.cjs`. The face remains partially hidden by dark fringe at 690. The white flash on the target at 348 still eats into the pose.
+
+The trial uses 1,344 triangles for the two replacement spans, down from 4,160, and a fresh bake of the court light. Both new edge tests check winding, seam closure and lamp clearance. All 110 CPU checks pass.
+
+**Timing is unresolved.** A separate real-time Balanced run on shared Mesa llvmpipe gave main 2.97 FPS in the lobby and 2.32 in battle. For the trial this was 1.65 and 2.67. The large lobby variation and software backend preclude a speed conclusion. Review both packages in A/B/B/A order on a native GPU before deciding on the trial.

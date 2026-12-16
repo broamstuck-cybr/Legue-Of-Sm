@@ -132,7 +132,7 @@
       "phase": 2,
       "status": "BUILDING",
       "evidence": "Same-lens native left and mirrored earned R, 375 px reverse, and natural studio framing. Physical anchors and simulated paths match; the shoulder still occludes the reverse tips naturally. Genuine complete duel, identical touch controls and two native HDR backends.",
-      "next": "Inspect the outer court edge in real finisher and guard frames before authoring a modular replacement. Whole-project art and frame-stability gates remain open."
+      "next": "Run native A/B/B/A on the same GPU, then review the silhouette at ticks 348, 774 and 993 in both directions. Keep the basalt edge on its branch until performance and art checks pass. On software, inspect the white contact flash and the hairline in the earned R close-up."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,85 @@
     }
   ],
   "candidates": [
+    {
+      "id": "basalt-court-edge",
+      "date": "2026-12-16",
+      "status": "CRITIQUE",
+      "branch": "art/hac-mon-court-edge",
+      "codeHead": "130a36e",
+      "controlHead": "7d566ed",
+      "scope": "Lower the outer hanging spans behind the two fighters. Keep the inner chains, hero meshes, combat, camera and lantern positions. Rebuild indirect light.",
+      "packageSha256": "c9a805aacabed891f10765e62296d0290595b2225254e43a9e6d5964fafbb5f3",
+      "control": "7b5bed0075ad317aba9717432809a2e556974a32f0f1967dbbcf24791f1b89f2",
+      "tests": 110,
+      "packageBytes": [
+        8230098,
+        8231247
+      ],
+      "checks": {
+        "matchedCameraAndCombatPairs": 36,
+        "renderPath": "WebGL 2, Mesa llvmpipe, RGBA16F",
+        "captureViews": [
+          "1280x720 High",
+          "375x667 Balanced emulated"
+        ],
+        "duels": {
+          "wide": {
+            "frames": 1523,
+            "result": "victory",
+            "hp": 106,
+            "digest": "be192b02ae8e737ec2a6d3c26aa055d573e393708d3c23ab79a0370db225a146"
+          },
+          "phone": {
+            "frames": 1523,
+            "result": "victory",
+            "hp": 106,
+            "digest": "065647d87939b01cd65a0fd3828b5371675d7f6755a077427536543fb71885ad"
+          }
+        },
+        "replacedTriangles": [
+          4160,
+          1344
+        ]
+      },
+      "timings": {
+        "hostScope": "One software pass per package, Balanced 1280x720 output. The host is shared. No native performance verdict.",
+        "lobbyFPS": [
+          2.97,
+          1.65
+        ],
+        "battleFPS": [
+          2.32,
+          2.67
+        ],
+        "lobbyP95Ms": [
+          383.4,
+          1216.7
+        ],
+        "battleP95Ms": [
+          666.7,
+          483.3
+        ]
+      },
+      "evidence": "See VISUAL_CRITIC_LOG.md for the exact wide and narrow court frames. The prior separate material fix is already on main. No full-game clearance.",
+      "next": "Run native A/B/B/A on the same GPU, then review the silhouette at ticks 348, 774 and 993 in both directions. Keep the basalt edge on its branch until performance and art checks pass. On software, inspect the white contact flash and the hairline in the earned R close-up."
+    },
+    {
+      "id": "lantern-tag-recovery",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "codeHead": "7d566ed",
+      "scope": "Round interpolated material numbers in the two shader languages. Clearance applies to recovery of the mask on the sampled software paths only.",
+      "packageSha256": "7b5bed0075ad317aba9717432809a2e556974a32f0f1967dbbcf24791f1b89f2",
+      "control": "c8fef6a359631b0aec4cb025e692767ac2dcbe050e5cff37ca8a08584d79b39e",
+      "tests": 108,
+      "checks": {
+        "matchedCameraAndCombatPairs": 36,
+        "compiledStages": 7
+      },
+      "evidence": "The square orange patch vanishes on sampled WebGL 2 views. See the lobby pair in VISUAL_CRITIC_LOG.md.",
+      "next": "Recheck both HDR backends on native hardware when available."
+    },
     {
       "id": "twin-cut-blue-ribbons",
       "date": "2026-12-16",
