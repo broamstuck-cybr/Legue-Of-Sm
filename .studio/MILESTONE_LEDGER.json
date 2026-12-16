@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Same-lens, same-tick native R/gaze through sweep and airborne W comparisons, mirrored R and 1001 cowl. Exact inputs/simulation, no extra render cost pass, standard GL2/WebGPU and touch regression included.",
-      "next": "Keep the tailoring and the geometry-first gate separate from the next authored bluff grove; the full-project art and frame-stability scorecard remains open."
+      "evidence": "Same-lens native left and mirrored earned R, 375 px reverse, and natural studio framing. Physical anchors and simulated paths match; the shoulder still occludes the reverse tips naturally. Genuine complete duel, identical touch controls and two native HDR backends.",
+      "next": "Inspect the outer court edge in real finisher and guard frames before authoring a modular replacement. Whole-project art and frame-stability gates remain open."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,60 @@
     }
   ],
   "candidates": [
+    {
+      "id": "twin-cut-blue-ribbons",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Narrow and taper only 1001’s moving scarf cross-sections inside their prior band. Keep the two simulated paths, attachment, cyan material, and combat timing.",
+      "packageSha256": "c8fef6a359631b0aec4cb025e692767ac2dcbe050e5cff37ca8a08584d79b39e",
+      "control": "0f237d8e906c6ac462f7f3acf4d3ad3d3e18e7549048bb6177f88c51922e1c7d",
+      "tests": 104,
+      "packageBytes": [
+        8229673,
+        8229852
+      ],
+      "checks": {
+        "nativePairs": 117,
+        "rawSHA256Checks": 702,
+        "matchedAttachedVertices": 9126,
+        "actualRFramesPerTrace": 29,
+        "exactDuel": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713",
+        "fixedMatchTicks": 1523,
+        "phoneControls": true,
+        "dualBackendHDR": [
+          "RGBA16F",
+          "RGBA16F"
+        ],
+        "unchangedNPC": true,
+        "newPasses": 0
+      },
+      "timings": {
+        "lobbyFPS": [
+          33.23,
+          33.19
+        ],
+        "battleFPS": [
+          36.6,
+          36.47
+        ],
+        "p95Ms": [
+          33.4,
+          33.4,
+          33.4,
+          33.4
+        ],
+        "steadyStallsOver100": 0,
+        "runOrder": [
+          "A1",
+          "B1",
+          "B2",
+          "A2"
+        ],
+        "hostScope": "1280×720 Balanced native GL2, uninstrumented. No speed gain claimed."
+      },
+      "evidence": "Same-lens native left and mirrored earned R, 375 px reverse, and natural studio framing. Physical anchors and simulated paths match; the shoulder still occludes the reverse tips naturally. Genuine complete duel, identical touch controls and two native HDR backends.",
+      "next": "Inspect the outer court edge in real finisher and guard frames before authoring a modular replacement. Whole-project art and frame-stability gates remain open."
+    },
     {
       "id": "biased-sleeve-gathers",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

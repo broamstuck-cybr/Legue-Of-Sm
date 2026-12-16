@@ -358,3 +358,12 @@ The referenced package remains byte-identical. Six actual match instants, three 
 The stock matte and wire show heavy circumferential gathers in the extended sleeve, not collapsing weights. Replace the repeated lobes with two broader diagonal pulls, leave the original shoulder and cuff seats and follow the new surface with the same stitch. Blender rebakes nearby cloth occlusion where the new fold moves. Only 609 sleeve and 60 stitch positions moved; the attach grid, underlying joins, triangles/material setup, UVs, vertex weights and bind were retained.
 
 At the same shipping lens frame 690 in R reads as tied fabric under the forearm roll. The local area ratios remain 0.830–1.186× in sampled R. The mirrored camera masks some of the changed sleeve with the scarf; it was a clearance check, not equal proof of improvement from both views. Ten exact matched pose anchors and the adjacent W/R windows at their 60 Hz scripted cadence retain timing and contact. The clean face crop is a sampled witness, not a promise of bit-for-bit whole frames. Small AO, shadow and reflection residuals are expected. Do not confuse this tailoring slice with broader anatomy, costume or fps approval.
+
+
+### Twin-cut blue scarf · one identity cue
+
+The approved 1001 has two tapering cyan ribbons. During the earned R close-up, the old fabrics sometimes read as one broad sail. The two narrower, unequal cuts stay within the prior width and preserve the cowl attachment, simulated paths and cloth material.
+
+**Exact packaged proof.** 117 matched native A/B images, vertices and indices, with 29 consecutive 60 Hz frames per R trace in both directions and 375 px reverse. The left lift clearly separates the tails; the shoulder still occludes them where expected on the reverse. The ordinary native 1,523-tick replay wins with 106 HP and two earned R on both packages. 104 CPU tests, the same 375 touch route and actual WebGL 2 and WebGPU HDR validation pass.
+
+**Limits.** Fixed-tick proof is not a device FPS result. Every uninstrumented 1280×720 Balanced A/B/B/A p95 sample was 33.4 ms. This is a scoped visual improvement, not a whole-game clearance.

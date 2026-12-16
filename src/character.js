@@ -1,4 +1,4 @@
-import {V,M,loc,frame,sin,cos,PI,clamp,max,min,abs,lerp,mul} from './math.js';
+import {V,M,loc,frame,sin,cos,PI,clamp,max,min,abs,lerp,mul,smooth} from './math.js';
 import {Mesh,STRIDE,CLOTH,BROCADE,stroke,UP} from './mesh.js';
 import {outfit,azure,deepBlue,crimson} from './wardrobe.js';
 import {pose} from './pose.js';
@@ -90,7 +90,7 @@ class Tail {
     }
     if(fresh)for(const node of segments)node.old.copy(node.p);
   }
-  write(g,t,scale,c,id){
+  write(g,t,scale,c,id,twinCut=false){
     const n=this.nodes.length-1,p=this.profile,cols=12;
     const curve=this.nodes.map((q,i,points)=>{
       if(i===0||i===n)return q.p;
@@ -110,11 +110,20 @@ class Tail {
       const selvedge=grain.clone().applyAxisAngle(along,shift);
       normal.applyAxisAngle(along,shift);
       const w=p.width*scale*(.784+.274*sin(PI*u)-.411*u**4+.071*sin(u*11+t*2.72));
+      // Blue scarf: two bias-cut silk ribbons, not a shared cape. Take all
+      // width from inside the previous band. The neck roots and both moving
+      // centerlines are unchanged; only the loose cross-sections are cut.
+      const loose=twinCut?smooth(.106,.487,u):0,tip=twinCut?smooth(.579,1,u):0,long=p.offset===0;
+      const narrow=1-(long?.208:.319)*loose-(long?.115:.168)*tip;
+      const bias=(1-narrow)*(long?.63:-.66);
+      const fold=1-.126*loose-.072*tip;
       const stations=[];
       for(let l=0;l<=cols;l++){
         const k=l/cols,s=2*k-1,roll=sin(8.7*s+4.3*u+shift);
         const crease=.0053*sin(3.15*s+u*4.39)+.0021*roll+.0038*s*s*cos(u*9.7+shift);
-        const v=o.clone().addScaledVector(selvedge,s*w).addScaledVector(normal,scale*crease);
+        const across=twinCut?w*(s*narrow+bias):s*w;
+        const depth=twinCut?scale*(crease*fold):scale*crease;
+        const v=o.clone().addScaledVector(selvedge,across).addScaledVector(normal,depth);
         v.addScaledVector(along,-scale*u**7*fray[l]);
         stations.push(v);
       }
@@ -195,7 +204,7 @@ export class Fighters {
         m.tails.forEach((tail,k)=>{
           const o=origin.clone();o.y-=.034*k;
           if(dt>0||!tail.nodes.length)tail.simulate(o,side,forward,scale,t,dt,fast,red);
-          if((a.dissolve||0)<.41)tail.write(this.fibers,t,scale,red?crimson:azure,id);
+          if((a.dissolve||0)<.41)tail.write(this.fibers,t,scale,red?crimson:azure,id,a.kind==='hero');
         });
       }
       const palette=a.kind==='hero'?heroPalette(mats,a,t,dt):mats;
