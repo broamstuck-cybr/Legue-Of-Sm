@@ -1,0 +1,36 @@
+{
+  "asset": "Metal Plate",
+  "author": [
+    "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/metal_plate",
+  "license_url": "https://polyhaven.com/license",
+  "date": "2026-12-16",
+  "files": [
+    {
+      "map": "Diffuse",
+      "file": "metal_plate_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_diff_1k.jpg",
+      "sha256": "c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5"
+    },
+    {
+      "map": "nor_gl",
+      "file": "metal_plate_nor_gl_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_nor_gl_1k.jpg",
+      "sha256": "994f851a84d52b51e97906021a1b7070ee6eac9a789fef041132268de47d8e6b"
+    },
+    {
+      "map": "nor_dx",
+      "file": "metal_plate_nor_dx_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_nor_dx_1k.jpg",
+      "sha256": "25b0cff20c06bd12877276bdff95e7bf1fa21b5cb1cb34264b39bea2b6b0c025"
+    },
+    {
+      "map": "arm",
+      "file": "metal_plate_arm_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_arm_1k.jpg",
+      "sha256": "fc4708b6700a2cc387654b693091dd0ac0cd1797ae803d75c894e62554fbef07"
+    }
+  ]
+}

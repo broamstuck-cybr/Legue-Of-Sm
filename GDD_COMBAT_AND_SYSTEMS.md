@@ -1,3 +1,5 @@
+> **Bàn giao ngày 16/12/2026** · Đọc [hướng thế giới mở và bộ tài nguyên](Preproduction/README.md) trước. Nội dung dưới đây lưu mốc cũ. Yêu cầu hiện tại chỉ gồm tài nguyên và ý tưởng.
+
 # Legue Of Sm · Hắc Môn
 ## Tài liệu thiết kế chiến đấu và hệ thống · 16.12.2026
 

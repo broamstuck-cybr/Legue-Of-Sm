@@ -1,0 +1,66 @@
+{
+  "author": "Quaternius",
+  "date": "2026-12-16",
+  "license": "CC0-1.0",
+  "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "archives": [
+    {
+      "name": "Universal Animation Library[Standard].zip",
+      "bytes": 15904933,
+      "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "inputs": [
+        {
+          "name": "UAL1_Standard.glb",
+          "bytes": 7618436,
+          "sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997"
+        },
+        {
+          "name": "UAL1_Standard_RM.glb",
+          "bytes": 7620504,
+          "sha256": "be684571ed655a1b892c2c07e6e2aeca053b606c442d34004adaf1d944090d01"
+        }
+      ]
+    },
+    {
+      "name": "Universal Animation Library 2[Standard].zip",
+      "bytes": 18735003,
+      "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68",
+      "source": "https://quaternius.itch.io/universal-animation-library-2",
+      "inputs": [
+        {
+          "name": "UAL2_Standard.glb",
+          "bytes": 8091444,
+          "sha256": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8"
+        },
+        {
+          "name": "UAL2_Standard_RM.glb",
+          "bytes": 8095936,
+          "sha256": "814eee878f82934992d3ea746c539df25e981487109c591f5efbb8dd03286f99"
+        },
+        {
+          "name": "Mannequin_F.glb",
+          "bytes": 1442824,
+          "sha256": "2ee6cc3fe888d9b144afa8cc4b2ab7bfc5d13a0d5b7548df777f61f64ad65fa6"
+        }
+      ]
+    }
+  ],
+  "edits": [
+    "48 selected in-place samples including reference pose. Made mesh node a scene root (former parent identity). Root motion files used for measuring reference distances only.",
+    "Kept pelvis translations and all normalized bone rotations at original 30 Hz. Dropped near-bind translations and near-unit scales (max component difference below 0.00005).",
+    "Female sample retains original bone offsets. Applied the local rotation delta from each male bind orientation to the matching female bind orientation. No hand or foot IK correction."
+  ],
+  "outputs": [
+    {
+      "name": "Moonpass-F.glb",
+      "bytes": 4434032,
+      "sha256": "e602b898ed374b9e457c2427ca7635d117c51271fbc4394dc77b7a32032decad"
+    },
+    {
+      "name": "Moonpass-M.glb",
+      "bytes": 3608236,
+      "sha256": "a8eaacbb9cfd295b58ad0cb0e4ae8496fd39e437cc8500d482e613d17eac4b39"
+    }
+  ]
+}

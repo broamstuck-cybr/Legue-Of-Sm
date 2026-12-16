@@ -1,3 +1,5 @@
+> **Bàn giao ngày 16/12/2026** · Đọc [hướng thế giới mở và bộ tài nguyên](Preproduction/README.md) trước. Nội dung dưới đây lưu mốc cũ. Yêu cầu hiện tại chỉ gồm tài nguyên và ý tưởng.
+
 > **Nhánh RPG · Đèo Vọng Nguyệt**　 [Bàn giao Astra](ASTRA_HANDOVER.md) · [Thiết kế 1001](ART_BIBLE.md) · [Chiến đấu](GDD_COMBAT_AND_SYSTEMS.md) · [Kiểm duyệt](FINAL_VISUAL_REPORT.md)
 > Tranh bốn góc đã chốt hướng thiết kế. Tệp chơi và trailer bên dưới vẫn thuộc bản đấu trường Hắc Môn.
 

@@ -1,0 +1,20 @@
+{
+  "Moonpass-F.glb": {
+    "validatorVersion": "2.0.0-dev.3.10",
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 2,
+    "info": [
+      "UNUSED_OBJECT"
+    ]
+  },
+  "Moonpass-M.glb": {
+    "validatorVersion": "2.0.0-dev.3.10",
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 4,
+    "info": [
+      "UNUSED_OBJECT"
+    ]
+  }
+}

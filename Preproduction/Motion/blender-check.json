@@ -1,0 +1,116 @@
+{
+  "blender": "5.3.0",
+  "tested": "Blender import, action count and durations at 30 fps. Sampled skinned mesh at start, midpoint and end of each clip. All vertex positions must be finite. Evaluated ankle positions on both rigs across each sample in four gait cycles.",
+  "samples": {
+    "Moonpass-F.glb": {
+      "bones": 65,
+      "clips": 48,
+      "mesh_samples": 144,
+      "gait": {
+        "Walk_Loop": {
+          "l": {
+            "min_ankle_m": 0.10368,
+            "max_ankle_m": 0.3453,
+            "lowest_sample_0_based": 8
+          },
+          "r": {
+            "min_ankle_m": 0.1037,
+            "max_ankle_m": 0.3453,
+            "lowest_sample_0_based": 20
+          }
+        },
+        "Jog_Fwd_Loop": {
+          "l": {
+            "min_ankle_m": 0.13698,
+            "max_ankle_m": 0.52526,
+            "lowest_sample_0_based": 1
+          },
+          "r": {
+            "min_ankle_m": 0.13023,
+            "max_ankle_m": 0.52526,
+            "lowest_sample_0_based": 15
+          }
+        },
+        "Sprint_Loop": {
+          "l": {
+            "min_ankle_m": 0.10999,
+            "max_ankle_m": 0.53026,
+            "lowest_sample_0_based": 0
+          },
+          "r": {
+            "min_ankle_m": 0.1213,
+            "max_ankle_m": 0.40896,
+            "lowest_sample_0_based": 11
+          }
+        },
+        "Crouch_Fwd_Loop": {
+          "l": {
+            "min_ankle_m": 0.10309,
+            "max_ankle_m": 0.18838,
+            "lowest_sample_0_based": 0
+          },
+          "r": {
+            "min_ankle_m": 0.0989,
+            "max_ankle_m": 0.20666,
+            "lowest_sample_0_based": 30
+          }
+        }
+      }
+    },
+    "Moonpass-M.glb": {
+      "bones": 65,
+      "clips": 48,
+      "mesh_samples": 144,
+      "gait": {
+        "Walk_Loop": {
+          "l": {
+            "min_ankle_m": 0.10368,
+            "max_ankle_m": 0.3453,
+            "lowest_sample_0_based": 8
+          },
+          "r": {
+            "min_ankle_m": 0.1037,
+            "max_ankle_m": 0.3453,
+            "lowest_sample_0_based": 20
+          }
+        },
+        "Jog_Fwd_Loop": {
+          "l": {
+            "min_ankle_m": 0.13698,
+            "max_ankle_m": 0.52526,
+            "lowest_sample_0_based": 1
+          },
+          "r": {
+            "min_ankle_m": 0.13023,
+            "max_ankle_m": 0.52526,
+            "lowest_sample_0_based": 15
+          }
+        },
+        "Sprint_Loop": {
+          "l": {
+            "min_ankle_m": 0.10999,
+            "max_ankle_m": 0.53026,
+            "lowest_sample_0_based": 0
+          },
+          "r": {
+            "min_ankle_m": 0.1213,
+            "max_ankle_m": 0.40896,
+            "lowest_sample_0_based": 11
+          }
+        },
+        "Crouch_Fwd_Loop": {
+          "l": {
+            "min_ankle_m": 0.10309,
+            "max_ankle_m": 0.18838,
+            "lowest_sample_0_based": 0
+          },
+          "r": {
+            "min_ankle_m": 0.0989,
+            "max_ankle_m": 0.20666,
+            "lowest_sample_0_based": 30
+          }
+        }
+      }
+    }
+  }
+}

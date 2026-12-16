@@ -1,0 +1,134 @@
+{
+  "status": "Proposed chain map only. Bone names checked. No pose transfer to 1001 yet.",
+  "reference": "rpg/moonpass at a80e202",
+  "source_root": "pelvis",
+  "target_root": "J01_Hips",
+  "chains": [
+    {
+      "source": [
+        "pelvis"
+      ],
+      "target": [
+        "J01_Hips"
+      ]
+    },
+    {
+      "source": [
+        "spine_01",
+        "spine_02",
+        "spine_03"
+      ],
+      "target": [
+        "J02_Spine"
+      ]
+    },
+    {
+      "source": [
+        "neck_01",
+        "Head"
+      ],
+      "target": [
+        "J03_Head"
+      ]
+    },
+    {
+      "source": [
+        "clavicle_l"
+      ],
+      "target": [
+        "J29_ClavicleL"
+      ]
+    },
+    {
+      "source": [
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l"
+      ],
+      "target": [
+        "J07_ShoulderL",
+        "J08_ElbowL",
+        "J09_WristL"
+      ]
+    },
+    {
+      "source": [
+        "clavicle_r"
+      ],
+      "target": [
+        "J28_ClavicleR"
+      ]
+    },
+    {
+      "source": [
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r"
+      ],
+      "target": [
+        "J04_ShoulderR",
+        "J05_ElbowR",
+        "J06_WristR"
+      ]
+    },
+    {
+      "source": [
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l"
+      ],
+      "target": [
+        "J13_ThighL",
+        "J14_KneeL",
+        "J15_AnkleL",
+        "J19_ToeL"
+      ]
+    },
+    {
+      "source": [
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r"
+      ],
+      "target": [
+        "J10_ThighR",
+        "J11_KneeR",
+        "J12_AnkleR",
+        "J18_ToeR"
+      ]
+    }
+  ],
+  "target_secondary": [
+    "J17_Plume",
+    "J30_PlumeBody",
+    "J31_PlumeTip",
+    "J24_SleeveCreaseR",
+    "J25_SleeveCreaseL",
+    "J26_KneePleatR",
+    "J27_KneePleatL"
+  ],
+  "checked_targets": [
+    {
+      "name": "1001-Atelier.glb",
+      "bytes": 816504,
+      "sha256": "bdfeb4436a6e4d652c5f51fae6004db343980a0cd241a818d3d043f46ecabc09"
+    },
+    {
+      "name": "1001-Bracers.glb",
+      "bytes": 949024,
+      "sha256": "d96a757112211bb568a7e432c11838507b936b2c518b45ddaf5e147d4ef52905"
+    },
+    {
+      "name": "1001-Plume.glb",
+      "bytes": 1769764,
+      "sha256": "975740b23e13135fad6a250949ea7c07b2918bd334aba7fac7d25e4ca48e3e5c"
+    },
+    {
+      "name": "1001-Travel.glb",
+      "bytes": 1697708,
+      "sha256": "6e28db69be5f3c0c9ff82458ec30f8e7df9c25d490a259ef80a8a0830a163b80"
+    }
+  ]
+}

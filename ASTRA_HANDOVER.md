@@ -1,3 +1,5 @@
+> **Bàn giao ngày 16/12/2026** · Đọc [hướng thế giới mở và bộ tài nguyên](Preproduction/README.md) trước. Nội dung dưới đây lưu mốc cũ. Yêu cầu hiện tại chỉ gồm tài nguyên và ý tưởng.
+
 # Astra · Bàn giao Legue Of Sm
 
 **Bắt đầu ở nhánh `rpg/moonpass`.** Đọc tệp này cùng [STATE.json](STATE.json), [nhật ký](OVERNIGHT_DEVLOG.md), [GDD](GDD_COMBAT_AND_SYSTEMS.md), [mỹ thuật](ART_BIBLE.md) và [quy chuẩn](ASSET_SPEC.md). Yêu cầu mới của chủ dự án thay thế ưu tiên cũ trong .studio. Dùng `git log -1` và `git ls-remote origin refs/heads/rpg/moonpass` để xác nhận mốc thực tế.
