@@ -120,7 +120,9 @@ const SKY=`
 // The contact and launch masks occupy splash.w only while shading the scene.
 const SURFACE=`
   vec3 pos=wp.xyz;
-  float kind=nm.w;
+  // Material IDs share a perspective varying with the normal. Reconstruct
+  // the discrete tag even on drivers that interpolate a constant by a few ulps.
+  float kind=floor(nm.w+0.5);
   vec2 du=stoneU(tex.xy);
   vec2 dv=stoneV(tex.xy);
   vec3 eye=u.eyeT.xyz;
@@ -773,7 +775,8 @@ const SURFACE=`
 const PARTICLES=`
   vec2 xy=tex.xy*2.0-vec2(1.0);
   float r2=dot(xy,xy);
-  float k=nm.w;
+  // A soft halo must never fall through to the unmasked billboard.
+  float k=floor(nm.w+0.5);
   float a=tint.a;
   vec3 co=tint.rgb;
   if(u.opt.w>0.5 && wp.y<0.0){discard;}

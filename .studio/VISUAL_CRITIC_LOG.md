@@ -367,3 +367,9 @@ The approved 1001 has two tapering cyan ribbons. During the earned R close-up, t
 **Exact packaged proof.** 117 matched native A/B images, vertices and indices, with 29 consecutive 60 Hz frames per R trace in both directions and 375 px reverse. The left lift clearly separates the tails; the shoulder still occludes them where expected on the reverse. The ordinary native 1,523-tick replay wins with 106 HP and two earned R on both packages. 104 CPU tests, the same 375 touch route and actual WebGL 2 and WebGPU HDR validation pass.
 
 **Limits.** Fixed-tick proof is not a device FPS result. Every uninstrumented 1280×720 Balanced A/B/B/A p95 sample was 33.4 ms. This is a scoped visual improvement, not a whole-game clearance.
+
+### 16 December · Lantern squares on software renderers
+
+The direct comparison of the old flank reveals occasional hard orange rectangles at the lanterns. The same discontinuity occurs in the lobby and on the two sides of the combat camera on SwiftShader and Mesa llvmpipe. This defect is independent of the chain silhouette. Material numbers travel with the interpolated normal. A fractional residual makes exact comparisons fail, so the halo's circular mask can be skipped. Round only the numeric tag before branching for surfaces and particles.
+
+The Mesa comparison of c8fef6a3 and 7b5bed00 at 348, 765 and 774 resolves the box. All 36 sampled records match for combat, camera, lens, draw count and frame dimensions. Both test routes finish at 1,523 steps with 106 HP. Desktop High and narrow Balanced are software captures. The isolated software WebGL and WebGPU shader checks compiled all seven stages. This verifies the affected visuals and execution on the sampled software path. Physical GPU performance remains open.
