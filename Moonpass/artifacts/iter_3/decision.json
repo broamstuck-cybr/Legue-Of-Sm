@@ -1,0 +1,9 @@
+{
+  "total_score": 0.0,
+  "keep_or_rollback": "ROLLBACK",
+  "defects": [
+    "low WebGL2 software rasterizer 2.606 fps; idle 338.26ms, combat 388.61ms, world 436.83ms, peak 383.62ms",
+    "Hair and eyes lack silhouette outlines on Low. Wrist trim, boots and cloth still read as a test costume. The rear leg looks ungrounded. Oracle looks too faceted."
+  ],
+  "next_single_mutation": "Pivot to a real GPU benchmark. Keep the six SwiftShader probes for comparison, then address planting before adding content."
+}

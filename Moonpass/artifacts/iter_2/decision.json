@@ -1,0 +1,9 @@
+{
+  "total_score": 0.0,
+  "keep_or_rollback": "ROLLBACK",
+  "defects": [
+    "low WebGL2 software rasterizer 2.296 fps; idle 326.83ms, combat 468.21ms, world 490.70ms, peak 502.74ms",
+    "The metal cap is too broad. The terrace edges have floating leaves. Boss silhouette lacks detail."
+  ],
+  "next_single_mutation": "Revise the courtyard shader and depth treatment."
+}

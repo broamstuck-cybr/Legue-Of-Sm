@@ -1,0 +1,10 @@
+{
+  "total_score": 0.0,
+  "keep_or_rollback": "ROLLBACK",
+  "defects": [
+    "Software WebGL2 frame budget, 1.451 fps. CPU contention possible during first diagnostic run.",
+    "Shoulder plate rides behind the back during locomotion. Thin scarf folds over itself.",
+    "Glints near the eyes are missing. Red foliage looks like floating diamonds."
+  ],
+  "next_single_mutation": "Rework the character attachment and cloth solver."
+}

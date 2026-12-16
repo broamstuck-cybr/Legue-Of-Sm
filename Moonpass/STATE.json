@@ -1,1 +1,13 @@
-{"best_score":0.0,"iteration":0,"consecutive_fails":0,"failed_hypotheses":[],"release":false,"stage":1}
+{
+  "best_score": 0.0,
+  "iteration": 3,
+  "consecutive_fails": 3,
+  "failed_hypotheses": [
+    "Software WebGL2 frame budget, 1.451 fps. CPU contention possible during first diagnostic run.",
+    "low WebGL2 software rasterizer 2.296 fps; idle 326.83ms, combat 468.21ms, world 490.70ms, peak 502.74ms",
+    "low WebGL2 software rasterizer 2.606 fps; idle 338.26ms, combat 388.61ms, world 436.83ms, peak 383.62ms"
+  ],
+  "release": false,
+  "stage": 1,
+  "strategy_pivot": "Move timing to an accelerated WebGL2/WebGPU host. Keep software checks as visual regression only."
+}

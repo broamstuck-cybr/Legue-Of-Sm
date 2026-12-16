@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> moonpass@0.2.0 test
+> node scripts/test.mjs
+
+PASS rig / geometry hero/Lotus 10
+PASS rig / geometry env/Course 0
+PASS rig / geometry env/Minaret 0
+PASS rig / geometry env/Lintel 0
+PASS rig / geometry env/Steps 0
+PASS rig / geometry env/Rail 0
+PASS rig / geometry env/Beacon 0
+PASS rig / geometry env/Oracle 0
+PASS rig / geometry hero/Wing 0
+PASS rig / geometry hero/Cuff 0
+PASS rig / geometry hero/Stream 0
+duel 0 88 6
+PASS ground, camera, dodge, early + stale inputs, AI, hit detection, duel, reset

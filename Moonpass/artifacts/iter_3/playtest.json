@@ -1,0 +1,411 @@
+{
+  "errors": [],
+  "history": [
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "watch",
+      "speed": 0,
+      "action": "Idle_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -0.7999999999999996,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -0.7999999999999996,
+      "fly": 0,
+      "fps": 2,
+      "kind": "WebGL2",
+      "calls": 18,
+      "location": [
+        0,
+        0,
+        4.8
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "warn",
+      "speed": 0.5632995699114126,
+      "action": "Jog_Fwd_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -2.2999999999999945,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -2.2999999999999945,
+      "fly": 0,
+      "fps": 2,
+      "kind": "WebGL2",
+      "calls": 48,
+      "location": [
+        0.6028054172954496,
+        0,
+        -0.19924308125100537
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "warn",
+      "speed": 0.06897965336779247,
+      "action": "Idle_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -2.399999999999994,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -2.399999999999994,
+      "fly": 0,
+      "fps": 2,
+      "kind": "WebGL2",
+      "calls": 50,
+      "location": [
+        0.6053839488416998,
+        0,
+        -0.22062760372297202
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 134,
+      "ai": "warn",
+      "speed": 0.012437434479582687,
+      "action": "Idle_Loop",
+      "energy": 62,
+      "score": 0,
+      "hitCount": 1,
+      "flash": 0.013333333333332701,
+      "shake": 0,
+      "wind": -2.858333333333326,
+      "attack": "",
+      "atkElapsed": 0.3250000000000002,
+      "freeze": -0.0016666666666666618,
+      "inv": -2.858333333333326,
+      "fly": 0,
+      "fps": 1,
+      "kind": "WebGL2",
+      "calls": 60,
+      "location": [
+        0.6716424388772072,
+        0,
+        -0.43818426928308046
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 108,
+      "ai": "rest",
+      "speed": 8.215734905567955e-7,
+      "action": "Spell_Simple_Shoot",
+      "energy": 76,
+      "score": 0,
+      "hitCount": 2,
+      "flash": 0.013333333333332701,
+      "shake": 0,
+      "wind": 2.8500000000000014,
+      "attack": "wind",
+      "atkElapsed": 0.3583333333333336,
+      "freeze": -0.0016666666666666618,
+      "inv": -3.3166666666666575,
+      "fly": 0,
+      "fps": 1,
+      "kind": "WebGL2",
+      "calls": 70,
+      "location": [
+        0.6718013843592643,
+        0,
+        -0.4387023464355302
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 92,
+      "ai": "rest",
+      "speed": 0.012432877978826461,
+      "action": "Idle_Loop",
+      "energy": 90,
+      "score": 0,
+      "hitCount": 3,
+      "flash": 0.013333333333332701,
+      "shake": 0,
+      "wind": 2.3916666666666697,
+      "attack": "",
+      "atkElapsed": 0.3250000000000002,
+      "freeze": -0.0016666666666666618,
+      "inv": -3.7749999999999893,
+      "fly": 0,
+      "fps": 2,
+      "kind": "WebGL2",
+      "calls": 80,
+      "location": [
+        0.7376362288978865,
+        0,
+        -0.653288683518738
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 76,
+      "ai": "warn",
+      "speed": 0.012433699197060213,
+      "action": "Sword_Regular_B",
+      "energy": 100,
+      "score": 0,
+      "hitCount": 4,
+      "flash": 0.013333333333332701,
+      "shake": 0,
+      "wind": 1.933333333333338,
+      "attack": "blade",
+      "atkElapsed": 0.3583333333333336,
+      "freeze": -0.0016666666666666618,
+      "inv": -4.233333333333333,
+      "fly": 0,
+      "fps": 3,
+      "kind": "WebGL2",
+      "calls": 90,
+      "location": [
+        0.803629950188909,
+        0,
+        -0.8683928737325209
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 14,
+      "ai": "warn",
+      "speed": 8.213267508368598e-7,
+      "action": "Sword_Regular_C",
+      "energy": 0,
+      "score": 0,
+      "hitCount": 5,
+      "flash": 0.5991666666666661,
+      "shake": 0.45833333333333376,
+      "wind": 1.4750000000000063,
+      "attack": "burst",
+      "atkElapsed": 0.3583333333333336,
+      "freeze": -0.0016666666666666618,
+      "inv": 0.37000000000000033,
+      "fly": 0,
+      "fps": 3,
+      "kind": "WebGL2",
+      "calls": 100,
+      "location": [
+        0.8037888479355362,
+        0,
+        -0.8689107952930332
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 14,
+      "ai": "rest",
+      "speed": 1.8468954873719242e-10,
+      "action": "Sword_Regular_C",
+      "energy": 0,
+      "score": 0,
+      "hitCount": 5,
+      "flash": 0,
+      "shake": 0,
+      "wind": 1.0750000000000077,
+      "attack": "burst",
+      "atkElapsed": 0.7583333333333331,
+      "freeze": -0.0016666666666666618,
+      "inv": -0.029999999999999978,
+      "fly": 0,
+      "fps": 3,
+      "kind": "WebGL2",
+      "calls": 108,
+      "location": [
+        0.8037888584300994,
+        0,
+        -0.8689108294996891
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 88,
+      "life": 0,
+      "ai": "quiet",
+      "speed": 0,
+      "action": "Idle_Loop",
+      "energy": 14,
+      "score": 1,
+      "hitCount": 6,
+      "flash": 1,
+      "shake": 1,
+      "wind": 0.7833333333333421,
+      "attack": "",
+      "atkElapsed": 0.13333333333333333,
+      "freeze": 0.04,
+      "inv": -0.3216666666666668,
+      "fly": 0,
+      "fps": 0,
+      "kind": "WebGL2",
+      "calls": 116,
+      "location": [
+        0.8518699679730606,
+        0,
+        -1.0256294980410514
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "watch",
+      "speed": 0,
+      "action": "Idle_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -0.3000000000000001,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -0.3000000000000001,
+      "fly": 0,
+      "fps": 0,
+      "kind": "WebGL2",
+      "calls": 132,
+      "location": [
+        0,
+        0,
+        4.8
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "watch",
+      "speed": 0,
+      "action": "Jump_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -1.1999999999999982,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -1.1999999999999982,
+      "fly": 0,
+      "fps": 1,
+      "kind": "WebGL2",
+      "calls": 150,
+      "location": [
+        0,
+        1.251666666666667,
+        4.8
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    },
+    {
+      "hp": 100,
+      "life": 150,
+      "ai": "chase",
+      "speed": 1.1307017026767605,
+      "action": "Jog_Fwd_Loop",
+      "energy": 48,
+      "score": 0,
+      "hitCount": 0,
+      "flash": 0,
+      "shake": 0,
+      "wind": -1.5999999999999968,
+      "attack": "",
+      "atkElapsed": 0,
+      "freeze": 0,
+      "inv": -0.021666666666666647,
+      "fly": 0,
+      "fps": 1,
+      "kind": "WebGL2",
+      "calls": 158,
+      "location": [
+        0,
+        0,
+        2.4347305229642733
+      ],
+      "renderSize": [
+        960,
+        540
+      ],
+      "probe": ""
+    }
+  ],
+  "url": "Lune-Review.html?low",
+  "includesHUD": false,
+  "realTime": true
+}

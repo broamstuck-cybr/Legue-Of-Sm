@@ -1,0 +1,85 @@
+{
+  "gates": false,
+  "errors": [],
+  "warnings": [
+    "No available adapters.",
+    "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+    "[.WebGL-0x3ccc003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x3ccc003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x3ccc003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x3ccc003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "frames": [
+    "01_face_closeup_sun_rotation",
+    "02_back_and_joints_wireframe",
+    "03_third_person_combat_combo",
+    "04_wide_3d_world_gi",
+    "05_backlight_rim_silhouette",
+    "06_ultimate_vfx_impact"
+  ],
+  "measurements": {
+    "idle": {
+      "samples": 3,
+      "elapsed": 3013.2000000001863,
+      "fps": 0.9956192751891062,
+      "ms": 1004.400000000062,
+      "p95": 1295
+    },
+    "combat": {
+      "samples": 5,
+      "elapsed": 3297.2999999998137,
+      "fps": 1.5163921996786105,
+      "ms": 659.4599999999627,
+      "p95": 904.2000000001863
+    },
+    "world": {
+      "samples": 6,
+      "elapsed": 3530,
+      "fps": 1.6997167138810196,
+      "ms": 588.3333333333334,
+      "p95": 648.2999999998137
+    },
+    "peak": {
+      "samples": 5,
+      "elapsed": 3256.5,
+      "fps": 1.5353907569476433,
+      "ms": 651.3,
+      "p95": 843.5
+    }
+  },
+  "input": {
+    "hp": 100,
+    "life": 150,
+    "ai": "chase",
+    "speed": 0.005309458781077875,
+    "action": "Spell_Simple_Shoot",
+    "energy": 48,
+    "score": 0,
+    "hitCount": 0,
+    "flash": 0,
+    "shake": 0,
+    "wind": 3.1333333333333337,
+    "attack": "wind",
+    "atkElapsed": 0.075,
+    "freeze": 0,
+    "inv": -2.5999999999999934,
+    "fly": 0,
+    "fps": 1,
+    "kind": "WebGL2",
+    "calls": 54,
+    "location": [
+      0.3023141048234479,
+      0,
+      2.2933988744825164
+    ],
+    "renderSize": [
+      960,
+      540
+    ],
+    "probe": ""
+  },
+  "context": "Vite preview, real-time samples, 960 x 540",
+  "build": true,
+  "renderer": "WebGL2",
+  "fps": 1.4507139039474688
+}

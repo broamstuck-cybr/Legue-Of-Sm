@@ -1,0 +1,130 @@
+{
+  "passed": true,
+  "stage_bytes": 14626204,
+  "units": [
+    {
+      "id": "Lotus",
+      "role": "hero",
+      "triangles": 27176,
+      "low": 1.1851408526428187e-12,
+      "high": 1.799972653388977,
+      "max_weights": 4,
+      "hashes": {
+        "hero/Lotus.glb": "2f77a24354b21c41f93c703fd578e3b840c013d22feff765795d47f7e06338c6"
+      }
+    },
+    {
+      "id": "Course",
+      "role": "architecture",
+      "triangles": 60,
+      "low": 0.0,
+      "high": 0.3100000023841858,
+      "max_weights": 0,
+      "hashes": {
+        "env/Course.glb": "b4eb9c00990d5138486125db96fd31012701d787f1a73068a9562e3d02aca56a"
+      }
+    },
+    {
+      "id": "Minaret",
+      "role": "architecture",
+      "triangles": 600,
+      "low": 0.0,
+      "high": 5.639999866485596,
+      "max_weights": 0,
+      "hashes": {
+        "env/Minaret.glb": "cf2e2ea0b00e84d1168bfb2adf6db82e4378d2256cc2227b20742c3cc8c0ac27"
+      }
+    },
+    {
+      "id": "Lintel",
+      "role": "architecture",
+      "triangles": 2688,
+      "low": 0.0,
+      "high": 3.8269999027252197,
+      "max_weights": 0,
+      "hashes": {
+        "env/Lintel.glb": "b650494926334415ca50260df3a8d1bde63232d99fa99f9554b3e179cd51f9ca"
+      }
+    },
+    {
+      "id": "Steps",
+      "role": "architecture",
+      "triangles": 240,
+      "low": 0.0,
+      "high": 0.7369999885559082,
+      "max_weights": 0,
+      "hashes": {
+        "env/Steps.glb": "84256b8c4cb05f530a17e78db2b65ee5d1051e6d74a0411abefe815e92514f08"
+      }
+    },
+    {
+      "id": "Rail",
+      "role": "architecture",
+      "triangles": 240,
+      "low": 0.0,
+      "high": 0.6169999837875366,
+      "max_weights": 0,
+      "hashes": {
+        "env/Rail.glb": "4ebcbf5a98b5ffecab3ed0f0c1ffde56ad39c9248407b7a2a5cfc1edee46e983"
+      }
+    },
+    {
+      "id": "Beacon",
+      "role": "architecture",
+      "triangles": 288,
+      "low": 0.0,
+      "high": 1.7899999618530273,
+      "max_weights": 0,
+      "hashes": {
+        "env/Beacon.glb": "1e28bf235c46da37fb013d60e05c361c310e1ce24bf57f8388c47c51eb27d456"
+      }
+    },
+    {
+      "id": "Oracle",
+      "role": "architecture",
+      "triangles": 988,
+      "low": 0.0,
+      "high": 1.215999960899353,
+      "max_weights": 0,
+      "hashes": {
+        "env/Oracle.glb": "933c9b9dce20bd1d9d1a04443ad62fbfdd7df4621e9940672871a6fb2367757a"
+      }
+    },
+    {
+      "id": "Wing",
+      "role": "prop",
+      "triangles": 1416,
+      "low": 0.0,
+      "high": 0.31164517998695374,
+      "max_weights": 0,
+      "hashes": {
+        "hero/Wing.glb": "4fb898913907bbe3773d338a3ee2faef0bf9ec2ba4b457aa07ee1be34d6400d1"
+      }
+    },
+    {
+      "id": "Cuff",
+      "role": "prop",
+      "triangles": 136,
+      "low": 0.0,
+      "high": 0.19499999284744263,
+      "max_weights": 0,
+      "hashes": {
+        "hero/Cuff.glb": "de10632d4a9fcf0670112f963e818280e30155a6235b7bea50dbd6bb7c59d7f6"
+      }
+    },
+    {
+      "id": "Stream",
+      "role": "prop",
+      "triangles": 268,
+      "low": 0.0,
+      "high": 0.8665199875831604,
+      "max_weights": 0,
+      "hashes": {
+        "hero/Stream.glb": "3d9f8172031259c3d88e9c1299f91e8bca7dbb0718acaf173c36121aff7735dd"
+      }
+    }
+  ],
+  "assembled_triangles": {},
+  "failures": [],
+  "outfit_triangles": 29400
+}
