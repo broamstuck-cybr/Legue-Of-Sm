@@ -1,0 +1,8 @@
+{
+  "total_score": 0.0,
+  "keep_or_rollback": "ROLLBACK",
+  "defects": ["budget_projection_exceeded", "open_edges", "shading_normals", "missing_NPR_maps", "ground_offset", "height"],
+  "next_single_mutation": "Retopologize 1001's swept fringe by lock, protecting the eye opening and the right silver forelock.",
+  "scored_visually": false,
+  "reason": "Asset validation failed before build. Zero is a gate rejection, not a visual grade."
+}

@@ -1,0 +1,37 @@
+{
+  "passed": false,
+  "stage_bytes": 1468284,
+  "units": [
+    {
+      "id": "1001-costume",
+      "role": "hero",
+      "triangles": 15184,
+      "low": -0.0002083039580611512,
+      "high": 2.015695095062256,
+      "max_weights": 2,
+      "hashes": {
+        "1001-Atelier.glb": "8b5244876a54615063ccd0612b0cf876d4c379326f9bc0e4e768147819053da3",
+        "1001-Bracers.glb": "de66f244060a8977095b4eefb2753fae024b3e1a9f5519c85425e50fa973f792",
+        "1001-Plume.glb": "3de72522e0a12ae122c881ad177266cd701f5a5e64deb567e68407cc78f2e6ec",
+        "1001-Travel.glb": "2fb3364d528b8f5ff46bc159da369db6312fa03903c48db5d614b750ac71fcfa"
+      }
+    }
+  ],
+  "assembled_triangles": {},
+  "failures": [
+    "1001-costume · 1001-Atelier.glb · inverted or tangent shading normals (27)",
+    "1001-costume · 1001-Atelier.glb · missing BaseColor / ILM / Normal / EmissiveMask (56)",
+    "1001-costume · 1001-Atelier.glb · open or non-manifold edges (25)",
+    "1001-costume · 1001-Bracers.glb · inverted or tangent shading normals (36)",
+    "1001-costume · 1001-Bracers.glb · missing BaseColor / ILM / Normal / EmissiveMask (103)",
+    "1001-costume · 1001-Bracers.glb · open or non-manifold edges (58)",
+    "1001-costume · 1001-Plume.glb · inverted or tangent shading normals (48)",
+    "1001-costume · 1001-Plume.glb · missing BaseColor / ILM / Normal / EmissiveMask (103)",
+    "1001-costume · 1001-Plume.glb · open or non-manifold edges (54)",
+    "1001-costume · 1001-Travel.glb · inverted or tangent shading normals (93)",
+    "1001-costume · 1001-Travel.glb · missing BaseColor / ILM / Normal / EmissiveMask (168)",
+    "1001-costume · 1001-Travel.glb · open or non-manifold edges (62)",
+    "1001-costume · sole / pivot Y differs from 0",
+    "1001-costume · height outside 1.80 ± 0.06 m"
+  ]
+}

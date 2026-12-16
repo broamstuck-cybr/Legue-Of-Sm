@@ -47,3 +47,7 @@ Tạo đường dẫn kết quả mới mỗi lần. Replay cũ có 1.523 bướ
 - Mỗi vòng một hệ thống. Chốt SHA, tạo worktree tách rời sạch. Lưu báo cáo và trạng thái ngoài vùng hoàn tác. Nếu có thay đổi từ người khác hoặc phiên đang chạy, không ghi đè. Mọi thao tác dọn bỏ chỉ trong worktree dùng một lần tự tạo.
 - Lưới, build, console và shader phải sạch. Sảnh và trận đều phải đạt ≥60 FPS và trung bình ≤16,6 ms trên máy thật. Ảnh cố định và ảnh wireframe phải đúng góc. Điểm mới phải tăng. Khi trượt, bỏ bản thử, tăng số lỗi trong STATE và ghi cách đổi hướng sau ba lần cùng lỗi. Không thay folder best bằng bản trượt.
 - Chỉ dùng `iter_<N> score=<X> fps=<Y>` cho ứng viên đạt. Mỗi mốc tài liệu, công cụ và bằng chứng có commit riêng mô tả rõ. Cập nhật ASTRA_HANDOVER, STATE và OVERNIGHT_DEVLOG khi có thay đổi. Push ngay sau từng mốc, kiểm lại SHA từ remote, không force push. Không chờ đến khi hết hạn mức mới bàn giao. Đích hoàn tất là từng trục mỹ thuật, gameplay và hiệu năng đều từ 9,5/10.
+
+## Cập nhật · vòng 1
+
+Mốc QA 3010293 đã có đủ [sáu ảnh và số đo](artifacts/baseline/metrics.json). Từ mốc này, vòng 1 thử giảm lưới đều trong Blender rồi bị loại trước khi đưa vào game. Đã dọn bản thử tách rời và giữ [báo cáo](artifacts/rejected/001/asset_audit.json). Chưa có thay đổi nào với HTML. Đọc [kiểm duyệt](FINAL_VISUAL_REPORT.md). **Việc tiếp theo chỉ xử lý mái tóc theo từng lọn**. Dành riêng tam giác cho mặt, chừa khoảng trán và lọn bạc phía phải. Không lặp giảm đều toàn trang phục.

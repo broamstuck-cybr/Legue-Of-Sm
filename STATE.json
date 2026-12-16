@@ -1,1 +1,18 @@
-{"best_score": 0.0, "iteration": 0, "consecutive_fails": 0, "failed_hypotheses": []}
+{
+  "best_score": 0.0,
+  "iteration": 1,
+  "consecutive_fails": 1,
+  "failed_hypotheses": [
+    {
+      "iteration": 1,
+      "checkpoint": "3010293",
+      "system": "costume-LOD",
+      "hypothesis": "Uniform collapse to 8.8% on the legacy costume with cowl morphs protected",
+      "failed_gate": "asset_validation",
+      "cause": "15,184 exported costume triangles + 16,162 retained runtime triangles = 31,346 projected. Open edges, normals, ground contact, height and NPR maps fail independently.",
+      "rollback": "isolated detached worktree removed after reset and clean",
+      "evidence": "artifacts/rejected/001/asset_audit.json",
+      "next": "Retopologize by component, starting at the fringe. Preserve facial detail and contact morphs."
+    }
+  ]
+}
