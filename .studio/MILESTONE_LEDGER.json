@@ -131,8 +131,8 @@
       "id": "hero-1001",
       "phase": 2,
       "status": "BUILDING",
-      "evidence": "Actual stock geometry and live poses captured before lighting in secondary TF, same-tick direct beauty, and clay/open topology inspected in local Blender. No Genshin references or private concept assets committed. No game or package changes.",
-      "next": "Keep geometry gate opt-in. Trial a restrained 1001 off-hand sleeve fold edit independently if the matte and actual combat lenses both agree. Preserve bind, layered outline, hit timing and controls."
+      "evidence": "Same-lens, same-tick native R/gaze through sweep and airborne W comparisons, mirrored R and 1001 cowl. Exact inputs/simulation, no extra render cost pass, standard GL2/WebGPU and touch regression included.",
+      "next": "Keep the tailoring and the geometry-first gate separate from the next authored bluff grove; the full-project art and frame-stability scorecard remains open."
     },
     {
       "id": "intro-lobby-world",
@@ -164,6 +164,67 @@
     }
   ],
   "candidates": [
+    {
+      "id": "biased-sleeve-gathers",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "One sleeve reads more like pulled fabric at the actual R camera. The rest of the hero, environment art and hardware frame stability retain their prior gate.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "Reshape only the original 1001 offhand sleeve centre into two diagonal gathers and move its existing stitch with the fabric. Preserve attach loops, weights, facing and launch choreography.",
+      "packageSha256": "0f237d8e906c6ac462f7f3acf4d3ad3d3e18e7549048bb6177f88c51922e1c7d",
+      "control": "72c4e3093703b9d09bec6637f088f349fe5079bd55dd9f57b863e05679e181ab",
+      "tests": 104,
+      "packageBytes": [
+        8229673,
+        8229673
+      ],
+      "checks": {
+        "changedPositions": 669,
+        "posedMaxM": 0.01101,
+        "heroTris": 130182,
+        "preservedJointsUvEbo": true,
+        "localAORestBake": true,
+        "exactDuel": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713",
+        "fixedMatchTicks": 1523,
+        "proofFrames": {
+          "R": 11,
+          "W": 9
+        },
+        "sameReadbackCameraPose": true,
+        "scopedRareas": [
+          0.83031,
+          1.18599
+        ],
+        "testedKhronosErrors": [
+          0,
+          0
+        ]
+      },
+      "timings": {
+        "lobbyFPS": [
+          33.06,
+          32.92
+        ],
+        "battleFPS": [
+          36.36,
+          36.26
+        ],
+        "p95Ms": [
+          33.4,
+          33.4
+        ],
+        "steadyStallsOver100": 0,
+        "runOrder": [
+          "A1",
+          "C1",
+          "C2",
+          "A2"
+        ],
+        "hostScope": "1280×720 Balanced native GL2, uninstrumented fixed workload. No speed gain claimed."
+      },
+      "evidence": "Same-lens, same-tick native R/gaze through sweep and airborne W comparisons, mirrored R and 1001 cowl. Exact inputs/simulation, no extra render cost pass, standard GL2/WebGPU and touch regression included.",
+      "next": "Keep the tailoring and the geometry-first gate separate from the next authored bluff grove; the full-project art and frame-stability scorecard remains open."
+    },
     {
       "id": "geometry-witness",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

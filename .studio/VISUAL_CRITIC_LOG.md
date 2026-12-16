@@ -352,3 +352,9 @@ Ordinary contact, airborne W, raised R from each direction and the Oni exchange 
 At f690 and mirrored f688 the exposed offhand sleeve reads over-gathered even without material, but its measured J07 panel area is 0.833–1.192× rest with no triangles below half or above 1.5× in that pair. This is an authored fold/art issue, not a demonstrated collapse, a hole, or an IK bug. Preserve true fabric construction. The left study and W still require visual checks if folds move; the W pose varies more on the opposite arm.
 
 The referenced package remains byte-identical. Six actual match instants, three actor-study instants and the mirrored cast, not frame-rate, physics simulation or broad artistic acceptance.
+
+### Offhand sleeve · bias, not a skin repair
+
+The stock matte and wire show heavy circumferential gathers in the extended sleeve, not collapsing weights. Replace the repeated lobes with two broader diagonal pulls, leave the original shoulder and cuff seats and follow the new surface with the same stitch. Blender rebakes nearby cloth occlusion where the new fold moves. Only 609 sleeve and 60 stitch positions moved; the attach grid, underlying joins, triangles/material setup, UVs, vertex weights and bind were retained.
+
+At the same shipping lens frame 690 in R reads as tied fabric under the forearm roll. The local area ratios remain 0.830–1.186× in sampled R. The mirrored camera masks some of the changed sleeve with the scarf; it was a clearance check, not equal proof of improvement from both views. Ten exact matched pose anchors and the adjacent W/R windows at their 60 Hz scripted cadence retain timing and contact. The clean face crop is a sampled witness, not a promise of bit-for-bit whole frames. Small AO, shadow and reflection residuals are expected. Do not confuse this tailoring slice with broader anatomy, costume or fps approval.

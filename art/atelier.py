@@ -13,6 +13,7 @@ OUTPUT = ROOT / 'assets' / 'models'
 FINE = '--fine' in sys.argv
 BAKE = '--bake' in sys.argv
 RNG = random.Random(1001)
+SLEEVE_REST = {}
 TAU=2*pi
 def sat(v): return min(1,max(0,v))
 def lerp(a,b,t): return a+(b-a)*t
@@ -127,8 +128,11 @@ def rig(staged):
         # Cloth bands can ease into the sleeve as the clavicle rotates.
         follow=obj.data.attributes.get('sleeve_follow')
         if follow and j!=28:raise ValueError('Expected upper shoulder facing')
+        resting=SLEEVE_REST.get(obj.name)
+        if resting is not None and len(resting)!=len(obj.data.vertices):raise ValueError('Sleeve bind topology changed')
         for v in obj.data.vertices:
-            q=v.co;k,w=influences(obj,(q.x,q.z,-q.y))
+            q=resting[v.index] if resting is not None else v.co
+            k,w=influences(obj,(q.x,q.z,-q.y))
             if follow:
                 k,w=4,follow.data[v.index].value
             primary=j
@@ -360,7 +364,7 @@ def sleeve(s):
     stations=[(-.355,.048,.046),(-.322,.054,.052),(-.296,.069,.061),
               (-.256,.066,.058),(-.212,.073,.064),(-.157,.068,.069),(-.094,.074,.072),
               (-.029,.073,.078),(.009,.067,.065),(.036,.046,.048),(.054,.013,.026)]
-    def p(a,t,delta=0):
+    def p(a,t,delta=0,tailored=False):
         y=lerp(-.354,.054,t)
         rx,rz=profile(stations,y)
         side=sin(a)*s;front=cos(a)
@@ -372,18 +376,45 @@ def sleeve(s):
         pull+=.007*sin(a*4-12*t)*pulse(y+.275,.069)
         pull+=.004*sin(a*3+1.2)*pulse(y+.03,.036)
         pull*=smooth(-.349,-.314,y)*smooth(.027,-.026,y)
+        if tailored:
+            # The cuff draws two biased creases toward the inside elbow.
+            # Keep the old wrist seat and shoulder roll; longer outer panels
+            # lie in tension rather than repeating a whole ring of gathers.
+            bias_low=.332+.093*cos(a-.42)-.104*sin(a-.28)
+            bias_high=.566+.106*cos(a-1.74)
+            cloth_line=smooth(-.34,.92,cos(a-.89))
+            counter=smooth(-.46,.86,cos(a-1.94))
+            revised=(.0018+.0157*cloth_line)*foldfield(t-bias_low,.043)
+            revised+=(.0021+.0099*counter)*foldfield(t-bias_high,.055)
+            revised-=.0023*pulse(t-.439-.062*side,.166)*smooth(-.42,.91,front)
+            mid=smooth(.128,.317,t)*smooth(.889,.725,t)
+            pull+=mid*max(-.011,min(.008,revised-pull))
         cap=smooth(-.042,.044,y)
         return radial(a,rx+pull+delta,rz+pull+delta,y+.006*sin(a*3+t)*cap,
                       -s*(.019*cap+.007*sin(t*4)),-.003+.007*sin(t*3.83))
-    patch('05 • Gathered upper sleeve',k,'ink' if s>0 else 'velvet',28,28,lambda u,v:p(u*TAU,v),
-          True,uvscale=(1.12,.89),sealed='shoulder' if s<0 else False)
+    sleeve_panel=patch('05 • Gathered upper sleeve',k,'ink' if s>0 else 'velvet',28,28,lambda u,v:p(u*TAU,v),
+                      True,uvscale=(1.12,.89),sealed='shoulder' if s<0 else False)
+    if s>0:
+        SLEEVE_REST[sleeve_panel.name]=[v.co.copy() for v in sleeve_panel.data.vertices]
+        for v in sleeve_panel.data.vertices:
+            row,col=divmod(v.index,28);a,t=TAU*col/28,row/28
+            v.co+=to_b(p(a,t,tailored=True)-p(a,t))
+        sleeve_panel.data.update()
     for i in range(2):
         def cuff(u,v):
             a=TAU*u
             return p(a,.038+.031*i+.039*v+.0086*cos(a),.003)
         patch('05 • Rolled sleeve hem',k,'carbon' if not i else 'fold',22,2,cuff,True)
     # Sleeve closure stitch is oriented across the arm, not around the joint centre.
-    line('05 • Sleeve stitch',k,'edge',lambda t:p((.9+.27*t)*s,.26+.6*t,.0024),.00135,11,4)
+    closure=line('05 • Sleeve stitch',k,'edge',lambda t:p((.9+.27*t)*s,.26+.6*t,.0024),.00135,11,4)
+    if s>0:
+        # Carry the stitch with its panel but retain the original bind weights
+        # and attachment loops. No new skin slots or triangulation are needed.
+        SLEEVE_REST[closure.name]=[v.co.copy() for v in closure.data.vertices]
+        for v in closure.data.vertices:
+            u=(v.index//4)/11;a,t=(.9+.27*u)*s,.26+.6*u
+            v.co+=to_b(p(a,t,tailored=True)-p(a,t))
+        closure.data.update()
     bare=5 if s<0 else 8
     def forearm(a,t,delta=0):
         y=lerp(-.294,.035,t)

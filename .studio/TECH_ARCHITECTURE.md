@@ -237,3 +237,7 @@ Let the vitals and combo occupy two rows of the battle grid only in the short-la
 ### Opt-in geometry witness
 
 The separate browser utility reads exact index and vertex uploads, native palette and uniform data from the shipped WebGL2 path. It compares uploaded EBOs by kind and stable pose slot, as slot IDs may be reused on the next wave. The original surface vertex shader feeds transform feedback in a diagnostic context; no call edits the game pose. A same-evaluation direct image grab uses the live drawing buffer. These are not production render passes. Blender in a fresh background process handles direct GLB import and works with exported posed fields; new output directories are required. See the asset checklist for scope and intentional seams.
+
+### Offhand pattern rest positions
+
+When the two original authored offhand surfaces are placed in Blender, keep their previous points for calculating bind influence. Shape only the central sleeve field and its carried stitch; the existing shoulder and hem do not move. This preserves exported skin slots, weights and indices without counter-deforming combat, and lets the source AO bake follow nearby cloth faces. The opt-in native witness and pure W/R windows remain the gate; no pipeline or shader changes.
