@@ -4,13 +4,26 @@
 
 [![Kiếm sĩ khăn xanh đứng trước cổng trăng trong sảnh Hắc Môn](media/hac-mon/lobby-ui.jpg)](https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/Legue-Of-Sm.html)
 
-<p align="center"><b><a href="https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/Legue-Of-Sm.html">Tải game ngoại tuyến</a></b>　 ◆ 　<a href="#choi">Cách chơi</a>　 ◆ 　<a href="#hinh-anh">Đồ họa</a>　 ◆ 　<a href="#studio">Góc phát triển</a></p>
+<p align="center"><b><a href="https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/Legue-Of-Sm.html">Tải game ngoại tuyến</a></b>　 ◆ 　<a href="#trailer">Xem trailer</a>　 ◆ 　<a href="#choi">Cách chơi</a>　 ◆ 　<a href="#hinh-anh">Đồ họa</a>　 ◆ 　<a href="#studio">Góc phát triển</a></p>
 
 Mưa chưa dứt trên sân đền. Bên kia cầu treo, chuông vọng qua thung lũng. Ba đợt địch đang tiến về cổng trăng.
 
 Bạn điều khiển **kiếm sĩ khăn xanh 1001**. Giữ thế trên nền đá ướt, nối đòn trên không và tích nộ để tung **Vạn Ảnh**.
 
-| Trong sân đền | Ngoài cổng trăng |
+<a id="trailer"></a>
+
+### Vạn Ảnh　·　Trailer Hắc Môn
+
+<p align="center">
+<a href="media/hac-mon/Legue-Of-Sm-Trailer.mp4"><img src="media/hac-mon/van-anh.gif" width="640" alt="Đoạn ngắn từ trận đấu của kiếm sĩ 1001, chọn để mở trailer đầy đủ"></a><br>
+<b><a href="media/hac-mon/Legue-Of-Sm-Trailer.mp4">▶ Xem trailer có âm thanh</a></b>　·　<a href="https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/media/hac-mon/Legue-Of-Sm-Trailer.mp4">Tải MP4</a>　·　18 giây　·　720p
+</p>
+
+Trailer ghép cảnh mở đầu và đoạn giới thiệu 1001 từ các bản thử trước với hai đoạn giao chiến của bản [7d566ed](https://github.com/broamstuck-cybr/Legue-Of-Sm/commit/7d566edc7d3f570463a8465399fcca6230016c32). Âm thanh được dựng bằng bộ tổng hợp của game theo nhịp cắt và các sự kiện trong trận. Video xuất ở 30 hình mỗi giây theo đồng hồ mô phỏng. Tốc độ chơi thực tế phụ thuộc thiết bị.
+
+### Khoảnh khắc trong game
+
+| Kiếm sĩ 1001 | Thung lũng và chiến trận |
 | :--- | :--- |
 | [![Chân dung kiếm sĩ 1001](media/hac-mon/portrait-angle.jpg)](media/hac-mon/portrait-angle.jpg) | [![Tháp chuông và cầu treo trong thung lũng](media/hac-mon/valley.jpg)](media/hac-mon/valley.jpg) |
 | [![Giao diện khi nối đòn](media/hac-mon/combo-ui.jpg)](media/hac-mon/combo-ui.jpg) | [![Khoảnh khắc lấy đà trong Vạn Ảnh](media/hac-mon/ultimate-cutin.jpg)](media/hac-mon/ultimate-cutin.jpg) |
