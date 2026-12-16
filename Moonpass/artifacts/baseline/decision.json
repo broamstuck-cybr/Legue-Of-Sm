@@ -1,0 +1,14 @@
+{
+  "total_score": null,
+  "keep_or_rollback": "ROLLBACK",
+  "defects": [
+    "idle frame budget missing or failed",
+    "world frame budget missing or failed",
+    "combat frame budget missing or failed",
+    "peak frame budget missing or failed",
+    "Paving has red and green triangular seams. Corrupt COLOR_0 values on the masonry.",
+    "The sky is daylight. The bell lacks a hanger.",
+    "White underlayer intersects shoulder. No reflective water or facial skin."
+  ],
+  "next_single_mutation": "Repair the masonry export before establishing Stage 1 moonlight."
+}

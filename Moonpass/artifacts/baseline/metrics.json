@@ -1,0 +1,89 @@
+{
+  "gates": false,
+  "errors": [],
+  "warnings": [
+    "No available adapters.",
+    "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+    "[.WebGL-0x3d84003b9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "THREE.TSL: Vertex attribute \"normal\" not found on geometry.",
+    "[.WebGL-0x3d84003b9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x3d84003b9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x3d84003b9e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "THREE.TSL: Vertex attribute \"normal\" not found on geometry.",
+    "THREE.TSL: Vertex attribute \"normal\" not found on geometry.",
+    "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+  ],
+  "frames": [
+    "01_face_closeup_sun_rotation",
+    "02_full_body_joints_wireframe",
+    "03_third_person_combat_combo",
+    "04_wide_3d_world_gi",
+    "05_backlight_rim_silhouette",
+    "06_ultimate_vfx_impact"
+  ],
+  "measurements": {
+    "idle": {
+      "samples": 7,
+      "elapsed": 3210.899999999907,
+      "fps": 2.180074122520229,
+      "ms": 458.6999999999867,
+      "p95": 502.5
+    },
+    "combat": {
+      "samples": 5,
+      "elapsed": 3571.8000000002794,
+      "fps": 1.399854415140716,
+      "ms": 714.3600000000558,
+      "p95": 813
+    },
+    "world": {
+      "samples": 7,
+      "elapsed": 3111.3000000002794,
+      "fps": 2.249863401150442,
+      "ms": 444.4714285714685,
+      "p95": 540.5
+    },
+    "peak": {
+      "samples": 7,
+      "elapsed": 3273.2000000001863,
+      "fps": 2.138579982891238,
+      "ms": 467.6000000000266,
+      "p95": 711.8999999999069
+    }
+  },
+  "input": {
+    "hp": 100,
+    "life": 150,
+    "ai": "chase",
+    "speed": 0.005309458781077875,
+    "action": "Spell_Simple_Shoot",
+    "energy": 48,
+    "score": 0,
+    "hitCount": 0,
+    "flash": 0,
+    "shake": 0,
+    "wind": 3.1333333333333337,
+    "attack": "wind",
+    "atkElapsed": 0.075,
+    "freeze": 0,
+    "inv": -2.999999999999992,
+    "fly": 0,
+    "fps": 2,
+    "kind": "WebGL2",
+    "calls": 62,
+    "location": [
+      -0.649068917031116,
+      0,
+      2.360088882955934
+    ],
+    "renderSize": [
+      960,
+      540
+    ],
+    "probe": ""
+  },
+  "context": "Vite preview, real-time samples, 960 x 540",
+  "build": true,
+  "renderer": "WebGL2",
+  "fps": 1.9746035603620142
+}
