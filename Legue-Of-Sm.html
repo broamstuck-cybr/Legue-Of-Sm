@@ -576,6 +576,35 @@ h3,.sup{font-size:.79em;letter-spacing:.23em;font-weight:500;text-transform:uppe
     padding:.24em .36em;line-height:1.21;
   }
 }
+/* Flow the large landscape readouts instead of pinning the count into
+   the meters. Put the temporary guard hint below the fixed toolbar. */
+@media (pointer:coarse) and (aspect-ratio > 1/1) and (480px <= width < 540px) and (min-height:320px){
+  #ui[data-scene="battle"] #battle{
+    display:grid;grid-template-columns:max-content minmax(0,1fr);
+    grid-template-rows:minmax(calc(77px - var(--t)),max-content) max-content;
+    gap:5px 0;margin:var(--t) var(--r) 0 var(--l);
+  }
+  #ui[data-scene="battle"] #battle .vitals{
+    --crest-room:calc(100vw - var(--l) - var(--r) - 4 * var(--tap) - 2px - max(clamp(156px,18vw,350px),10.8rem) - 8px);
+    --crest-size:clamp(0px,calc(var(--crest-room) - 4px),3.5em);
+    position:static;grid-column:1;grid-row:1;place-self:start;
+    gap:clamp(0px,calc(var(--crest-room) - var(--crest-size)),.6em);
+  }
+  #ui[data-scene="battle"] .vitals .mon{width:var(--crest-size);height:var(--crest-size);flex:none}
+  #ui[data-scene="battle"] .vitals .mon svg{width:100%;height:100%}
+  #ui[data-scene="battle"] #battle #combo{
+    position:static;grid-column:1;grid-row:2;place-self:start;
+  }
+  #ui[data-scene="battle"] #toast[data-kind="combat"]{
+    top:calc(var(--t) + var(--tap) + 7px);left:auto;right:var(--r);
+    width:calc(4 * var(--tap) + 2px);bottom:auto;padding:.32em .42em;
+    line-height:1.24;text-wrap:balance;
+  }
+  #ui[data-scene="battle"] #fps{
+    left:var(--l);right:auto;top:auto;
+    bottom:calc(var(--b) + clamp(92px,22vmin,169px) + 6px);
+  }
+}
 </style>
 </head>
 <body>

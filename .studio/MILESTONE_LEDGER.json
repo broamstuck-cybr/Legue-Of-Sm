@@ -145,8 +145,8 @@
       "id": "combat-audio-ui",
       "phase": 4,
       "status": "CRITIQUE",
-      "evidence": "Six same-clock profiles. All 67 raw frames agree; all 25 untouched UI pairs match including seven in 480×320. Original layouts, touch movement, attack, skill, pause and retry remain. Separate browser DOM-only input checks pass attack through the wash and touch dodge. No new performance measurement.",
-      "next": "Review the legacy tiny landscape vitals and combo collision under enlarged type; the excluded layout was preserved, not fixed."
+      "evidence": "Native same-input 11-hit and wave-3 15-hit guard samples at 480 and 539; exact normal portrait and width-540 controls, actual multi-touch attack/move/Q/retry, native focus and a scrollable Pause → Settings → resume. CSS only and no performance claim.",
+      "next": "Treat this as a tested small-display layout rather than device or general accessibility certification. Return to the larger environment art gate."
     },
     {
       "id": "visual-performance",
@@ -164,6 +164,61 @@
     }
   ],
   "candidates": [
+    {
+      "id": "short-landscape-flow",
+      "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},
+      "scoreRationale": "The narrow-landscape battle reads without clipped HP or blocked guard/controls at the tested scales; the larger visual and frame-stability work is still open.",
+      "date": "2026-12-16",
+      "status": "CLEARED",
+      "scope": "On coarse 480–539 px landscape with at least 320 px height, flow the live combo below its meters and use a right lane for the temporary guard hint. Keep proportions of interactive elements, type and lens unchanged.",
+      "packageSha256": "72c4e3093703b9d09bec6637f088f349fe5079bd55dd9f57b863e05679e181ab",
+      "control": "364683bd3cc017232c4637fc4a34ab5754eb0b3486a80d2e4ce2b0ebf6b60f26",
+      "tests": 104,
+      "packageBytes": [
+        8228175,
+        8229673
+      ],
+      "checks": {
+        "profiles": [
+          "480×320 / 125%",
+          "480×320 / 150%",
+          "539×360 / 150%",
+          "540×320 / 150% control",
+          "375×667 / 100% control"
+        ],
+        "longRouteTicks": 783,
+        "exactRawPairs": 72,
+        "scopeCrestSize": [
+          68.25,
+          21.391
+        ],
+        "edge480150": {
+          "metersToComboPx": [
+            -17.953,
+            5
+          ],
+          "metersToToolbarXPx": [
+            -46.531,
+            8.016
+          ],
+          "guardToSkillMinPx": [
+            -35.125,
+            12.469
+          ],
+          "guardToActorSamplesMinPx": [
+            -27.631,
+            21.205
+          ]
+        },
+        "touchTargets": 8,
+        "minimumTouchCssPixels": 44,
+        "emulatedInsets": true,
+        "originalFontSizes": true,
+        "explicitNoRuntimeChange": true
+      },
+      "evidence": "Native same-input 11-hit and wave-3 15-hit guard samples at 480 and 539; exact normal portrait and width-540 controls, actual multi-touch attack/move/Q/retry, native focus and a scrollable Pause → Settings → resume. CSS only and no performance claim.",
+      "next": "Treat this as a tested small-display layout rather than device or general accessibility certification. Return to the larger environment art gate."
+    },
     {
       "id": "guarded-combo-ink",
       "scores": {"silhouetteProportions":76,"microSurfaceFiligree":75,"lightingReflections":79,"combatVfx":81,"uiCraft":81,"fpsStability":49},

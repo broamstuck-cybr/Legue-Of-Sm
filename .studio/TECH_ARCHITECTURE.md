@@ -229,3 +229,7 @@ In scene uniforms, viewDir.w now distinguishes the moon-gate view (2), ordinary 
 ### Live combo backing
 
 The existing flex row remains the only layout box. An isolated negative-z, pointer-transparent pseudo-element carries a feathered wash under the text. Show it above 366 CSS px on square or tall screens or from 540 px wide; exclude the tight HUD. The old combo visibility still owns presentation. To check a future change, compare the number and caption with the background captured at the same position, time, exposure and scale. Test the guard hint with a two-digit count, plus a short landscape where no backing should render.
+
+### Compact landscape combat flow
+
+Let the vitals and combo occupy two rows of the battle grid only in the short-landscape interval. The first row keeps the 82 px minimum in the sampled short view; enlarged vitals grow it. Allocate leftover header width to the noninteractive mark. Anchor the temporary hint to the measured four-target toolbar width and leave the actual controls absolute under the same scene root. Move the independently enabled frame meter to the joystick column. Match real touch and the settled Settings animation before judging bounds; an in-flight translation does not define a settled hit zone.
