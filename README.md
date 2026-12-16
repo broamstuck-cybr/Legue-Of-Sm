@@ -1,8 +1,29 @@
-# Legue Of Sm
+<p align="center"><sub>B R O A M S T U C K　 S T U D I O　　◆　　C H Ư Ơ N G　 I</sub></p>
 
-**Hắc Môn** là bản thử nghiệm chơi đơn trên web: một sân đền sau mưa, kiếm sĩ khăn xanh 1001 và ba đợt giao chiến. Mở **[Legue-Of-Sm.html](./Legue-Of-Sm.html)** đã tải về bằng trình duyệt có tăng tốc đồ họa. Bản đóng gói chạy ngoại tuyến. Không cần tài khoản, máy chủ hay tiện ích bổ sung.
+<h1 align="center">Legue Of Sm　·　Hắc Môn</h1>
+
+[![Kiếm sĩ khăn xanh đứng trước cổng trăng trong sảnh Hắc Môn](media/hac-mon/lobby-ui.jpg)](https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/Legue-Of-Sm.html)
+
+<p align="center"><b><a href="https://github.com/broamstuck-cybr/Legue-Of-Sm/raw/refs/heads/main/Legue-Of-Sm.html">Tải game ngoại tuyến</a></b>　 ◆ 　<a href="#choi">Cách chơi</a>　 ◆ 　<a href="#hinh-anh">Đồ họa</a>　 ◆ 　<a href="#studio">Góc phát triển</a></p>
+
+Mưa chưa dứt trên sân đền. Bên kia cầu treo, chuông vọng qua thung lũng. Ba đợt địch đang tiến về cổng trăng.
+
+Bạn điều khiển **kiếm sĩ khăn xanh 1001**. Giữ thế trên nền đá ướt, nối đòn trên không và tích nộ để tung **Vạn Ảnh**.
+
+| Trong sân đền | Ngoài cổng trăng |
+| :--- | :--- |
+| [![Chân dung kiếm sĩ 1001](media/hac-mon/portrait-angle.jpg)](media/hac-mon/portrait-angle.jpg) | [![Tháp chuông và cầu treo trong thung lũng](media/hac-mon/valley.jpg)](media/hac-mon/valley.jpg) |
+| [![Giao diện khi nối đòn](media/hac-mon/combo-ui.jpg)](media/hac-mon/combo-ui.jpg) | [![Khoảnh khắc lấy đà trong Vạn Ảnh](media/hac-mon/ultimate-cutin.jpg)](media/hac-mon/ultimate-cutin.jpg) |
+
+<sub>Ảnh chụp trực tiếp từ bản chơi thử d1fb185 ở mức Cao, 1280 × 720. Thung lũng là cảnh nền của sân đền. Chọn ảnh để xem ở kích thước gốc.</sub>
+
+## Bắt đầu
+
+Mở **Legue-Of-Sm.html** bằng trình duyệt hỗ trợ WebGL 2 và tăng tốc đồ họa. Bản chơi đơn chạy ngoại tuyến ngay trong tệp đã tải, không cần tài khoản hoặc máy chủ.
 
 Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng. Nhấn **Esc**, **Space**, **Enter** hoặc chọn **Bỏ qua** để vào sảnh. Trình duyệt có thể chặn âm thanh trước lần tương tác đầu tiên. Để xem lại có tiếng, bật âm thanh rồi chọn **Xem lại mở đầu** trong sảnh. Khi bật **Giảm chuyển động**, lần mở trang tiếp theo đi thẳng vào sảnh.
+
+<a id="choi"></a>
 
 ## Chơi
 
@@ -24,6 +45,8 @@ Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng
 
 Đổi bố cục tại **Cài đặt → Điều khiển**. Tách hai bố cục để A và W không vừa di chuyển vừa tung đòn. Trên màn hình cảm ứng có cần di chuyển và nút hành động. Giao diện hẹp được thử bằng trình duyệt; chưa có bản phát hành Android hoặc PC độc lập.
 
+<a id="hinh-anh"></a>
+
 ## Hình ảnh
 
 **Auto** tự giảm độ phân giải nội bộ khi máy chịu tải. **Smooth**, **Balanced**, **High**, **Cinema** chọn mức cố định. **Ultra** dùng WebGPU khi thiết bị cho phép; nếu không khởi tạo được, trò chơi trở về WebGL 2 với nhãn mức thực tế. Thử **Smooth** và tắt phản chiếu nếu máy yếu.
@@ -31,6 +54,8 @@ Phim mở đầu chỉ quay cảnh: bồn đá, cổng trăng, rồi thung lũng
 **Vân đá nổi** thêm chiều sâu cho vết nứt khi nhìn nghiêng ở mức **Cao**, **Điện ảnh** và **Ultra**. Những mức nhẹ hơn giữ vân bề mặt, tạm tắt hiệu ứng chiều sâu nhưng vẫn nhớ lựa chọn của bạn. **Phản chiếu mặt nước** điều khiển riêng hình bóng trên các vũng nước.
 
 Mục tiêu màu tuyến tính RGBA16F phụ thuộc vào hỗ trợ render-to-float. WebGL 2 có đường dự phòng RGBA8. Dòng **16F** cho biết định dạng trung gian, không phải chế độ màn hình HDR. Hai backend dùng độ sâu đảo, bản đồ bóng, phản chiếu phẳng cho vùng nước, tán xạ màn hình và ánh xạ tông màu ACES Filmic. Ánh sáng gián tiếp tĩnh dùng bản đồ tính trước, **không** phải ray tracing thời gian thực.
+
+<a id="studio"></a>
 
 ## Phát triển và kiểm tra
 
