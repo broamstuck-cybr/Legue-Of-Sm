@@ -14,3 +14,6 @@ evidence/local/
 tools/probe.cjs
 
 !.studio/ASSET_GEOMETRY.md
+
+.venv-qa/
+__pycache__/

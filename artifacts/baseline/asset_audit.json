@@ -1,0 +1,51 @@
+{
+  "passed": false,
+  "stage_bytes": 5763830,
+  "units": [
+    {
+      "id": "1001",
+      "role": "hero",
+      "triangles": 114020,
+      "low": 0.00299999862909317,
+      "high": 2.0144612789154053,
+      "max_weights": 2,
+      "hashes": {
+        "models/1001-Atelier.glb": "bdfeb4436a6e4d652c5f51fae6004db343980a0cd241a818d3d043f46ecabc09",
+        "models/1001-Bracers.glb": "d96a757112211bb568a7e432c11838507b936b2c518b45ddaf5e147d4ef52905",
+        "models/1001-Plume.glb": "975740b23e13135fad6a250949ea7c07b2918bd334aba7fac7d25e4ca48e3e5c",
+        "models/1001-Travel.glb": "6e28db69be5f3c0c9ff82458ec30f8e7df9c25d490a259ef80a8a0830a163b80"
+      }
+    }
+  ],
+  "assembled_triangles": {
+    "hero:0": 130182,
+    "fiend:1": 12382,
+    "ronin:4": 39138,
+    "oni:6": 12682
+  },
+  "failures": [
+    "1001 · 1001-Atelier.glb · degenerate triangle (3)",
+    "1001 · 1001-Atelier.glb · inverted or tangent shading normals (2)",
+    "1001 · 1001-Atelier.glb · missing BaseColor / ILM / Normal / EmissiveMask (56)",
+    "1001 · 1001-Atelier.glb · open or non-manifold edges (43)",
+    "1001 · 1001-Bracers.glb · degenerate triangle (12)",
+    "1001 · 1001-Bracers.glb · inverted or tangent shading normals (2)",
+    "1001 · 1001-Bracers.glb · inward shell or zero volume (6)",
+    "1001 · 1001-Bracers.glb · missing BaseColor / ILM / Normal / EmissiveMask (103)",
+    "1001 · 1001-Bracers.glb · open or non-manifold edges (64)",
+    "1001 · 1001-Plume.glb · degenerate triangle (4)",
+    "1001 · 1001-Plume.glb · inverted or tangent shading normals (2)",
+    "1001 · 1001-Plume.glb · missing BaseColor / ILM / Normal / EmissiveMask (103)",
+    "1001 · 1001-Plume.glb · open or non-manifold edges (89)",
+    "1001 · 1001-Travel.glb · inverted or tangent shading normals (3)",
+    "1001 · 1001-Travel.glb · missing BaseColor / ILM / Normal / EmissiveMask (174)",
+    "1001 · 1001-Travel.glb · open or non-manifold edges (115)",
+    "1001 · 114020 tris > budget or empty (30000)",
+    "1001 · sole / pivot Y differs from 0",
+    "1001 · height outside 1.80 ± 0.06 m",
+    "hero:0 · assembled 130182 > 30000",
+    "fiend:1 · assembled 12382 > 12000",
+    "ronin:4 · assembled 39138 > 12000",
+    "oni:6 · assembled 12682 > 12000"
+  ]
+}

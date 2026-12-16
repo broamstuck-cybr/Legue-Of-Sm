@@ -1,0 +1,316 @@
+{
+  "baseline": "df93358",
+  "sourceHTML": "7b5bed0075ad317aba9717432809a2e556974a32f0f1967dbbcf24791f1b89f2",
+  "clock": "60 Hz simulation with selected draws, unsuitable for timing",
+  "duel": {
+    "frames": 1523,
+    "HP": 106,
+    "sha": "bddf275db9e0420b4827cecfc6bf378ac436efdd90c5380c64fd956b19c7f713",
+    "earned": 2
+  },
+  "errors": [],
+  "shaders": {
+    "errors": [],
+    "gpu": true,
+    "adapter": "SwiftShader software, GL and WGSL compile only"
+  },
+  "tests": 108,
+  "captures": [
+    {
+      "file": "01_idle_front.png",
+      "sha256": "68c04c60e6f649250249c41999dd3dc1902774bf60dec13a7a5af34162ed22b1",
+      "id": "front",
+      "frame": 69,
+      "source": "WebGL 2 canvas · High, llvmpipe",
+      "camera": {
+        "eye": [
+          -0.2957697391533051,
+          1.6683154641292517,
+          1.6279328952924885
+        ],
+        "aim": [
+          0,
+          1.6202887417708238,
+          0
+        ],
+        "fov": 33.4,
+        "shot": "lobby"
+      }
+    },
+    {
+      "file": "02_joint_closeup_wireframe.png",
+      "sha256": "7bf4110dae2a9b44f9f442b07a746b4ea1b0868ab574e9298423a641ec1c0d6b",
+      "id": "r-cast",
+      "frame": 690,
+      "source": "Blender 5.3 Workbench overlay from captured skinned vertices",
+      "camera": {
+        "eye": [
+          8.110653529467434,
+          1.3590060468631897,
+          1.4178685758922378
+        ],
+        "aim": [
+          9.14132224475327,
+          1.4507289709534608,
+          0
+        ],
+        "fov": 31,
+        "shot": "ultimate gaze"
+      }
+    },
+    {
+      "file": "03_mid_combo_slash.png",
+      "sha256": "cca91c3061d7bda520c876daaa0534bbd922095b59759bf8218809b1f7085d7f",
+      "id": "two-hit",
+      "frame": 41,
+      "source": "WebGL 2 canvas · High, llvmpipe",
+      "camera": {
+        "eye": [
+          4.221050170480953,
+          2.2940404762438344,
+          6.429485829321149
+        ],
+        "aim": [
+          4.283147750820071,
+          1.0517981871421467,
+          0.005182058041071072
+        ],
+        "fov": 43,
+        "shot": "battle"
+      }
+    },
+    {
+      "file": "04_wide_arena_gi.png",
+      "sha256": "3cff6d54210d528b9d1801a29510fad2ae88491c5458c4e0f60ab7308aedaa52",
+      "id": "ready",
+      "frame": 0,
+      "source": "WebGL 2 canvas · High, llvmpipe",
+      "camera": {
+        "eye": [
+          0.35938362267879637,
+          2.302441350713097,
+          6.529068986923764
+        ],
+        "aim": [
+          0.35938362267879637,
+          1.04,
+          0
+        ],
+        "fov": 43,
+        "shot": "battle"
+      }
+    },
+    {
+      "file": "05_backlight_rim_silhouette.png",
+      "sha256": "5ce2ccea61b9f0872d70bcb4e7a2b2274a93f0ba472bf4a49f5f0b27dc06f0be",
+      "id": "back",
+      "frame": 70,
+      "source": "WebGL 2 canvas · High, llvmpipe",
+      "camera": {
+        "eye": [
+          -0.01275421310777773,
+          1.7599804537957997,
+          -2.439484017733254
+        ],
+        "aim": [
+          0,
+          1.3834786380338853,
+          0
+        ],
+        "fov": 33.4,
+        "shot": "lobby"
+      }
+    },
+    {
+      "file": "06_vfx_peak_impact.png",
+      "sha256": "69d9e161abfc299960fe77a5bd13ccd2554ab6d2ec2a4a680683105da7ce2733",
+      "id": "oni",
+      "frame": 1225,
+      "source": "WebGL 2 canvas · High, llvmpipe",
+      "camera": {
+        "eye": [
+          7.741123015833489,
+          1.5390393335079686,
+          6.131559347619844
+        ],
+        "aim": [
+          8.605322600210068,
+          1.192227691468364,
+          -0.0009127170299337864
+        ],
+        "fov": 43,
+        "shot": "ultimate sweep"
+      }
+    }
+  ],
+  "timing": {
+    "note": "Separate live measurement on the same HTML hash, CPU only. No hardware GPU verdict.",
+    "package": "7b5bed0075ad317aba9717432809a2e556974a32f0f1967dbbcf24791f1b89f2",
+    "browser": "148.0.7778.179",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "tier": "Balanced",
+    "backend": "WebGL 2",
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 22.1.5 256 bits), OpenGL 4.6)",
+    "target": "RGBA16F",
+    "wasHidden": false,
+    "boundaries": {
+      "lobbyStart": {
+        "index": 19,
+        "mode": "lobby",
+        "draws": 34,
+        "pixels": {
+          "w": 1152,
+          "h": 648,
+          "output": [
+            1280,
+            720
+          ],
+          "shadow": 1536,
+          "reflection": [
+            518,
+            292
+          ]
+        },
+        "javascriptHeap": {
+          "usedBytes": 177000000,
+          "totalBytes": 239000000
+        }
+      },
+      "lobbyEnd": {
+        "index": 55,
+        "mode": "lobby",
+        "draws": 34,
+        "pixels": {
+          "w": 1152,
+          "h": 648,
+          "output": [
+            1280,
+            720
+          ],
+          "shadow": 1536,
+          "reflection": [
+            518,
+            292
+          ]
+        },
+        "javascriptHeap": {
+          "usedBytes": 177000000,
+          "totalBytes": 239000000
+        }
+      },
+      "battleStart": {
+        "index": 79,
+        "mode": "battle",
+        "draws": 40,
+        "pixels": {
+          "w": 1152,
+          "h": 648,
+          "output": [
+            1280,
+            720
+          ],
+          "shadow": 1536,
+          "reflection": [
+            518,
+            292
+          ]
+        },
+        "javascriptHeap": {
+          "usedBytes": 177000000,
+          "totalBytes": 239000000
+        }
+      },
+      "battleEnd": {
+        "index": 149,
+        "mode": "battle",
+        "draws": 44,
+        "pixels": {
+          "w": 1152,
+          "h": 648,
+          "output": [
+            1280,
+            720
+          ],
+          "shadow": 1536,
+          "reflection": [
+            518,
+            292
+          ]
+        },
+        "javascriptHeap": {
+          "usedBytes": 177000000,
+          "totalBytes": 239000000
+        }
+      }
+    },
+    "lobby": {
+      "frames": 36,
+      "seconds": 12.13,
+      "fps": 2.97,
+      "medianMs": 333.3,
+      "p95Ms": 383.4,
+      "p99Ms": 433.3,
+      "percentOver16_7": 100,
+      "hitchesAtLeast50": 36,
+      "stallsOver100": 36,
+      "internalFrames": {
+        "1152×648": 36
+      }
+    },
+    "battle": {
+      "frames": 70,
+      "seconds": 30.13,
+      "fps": 2.32,
+      "medianMs": 400,
+      "p95Ms": 666.7,
+      "p99Ms": 699.9,
+      "percentOver16_7": 100,
+      "hitchesAtLeast50": 70,
+      "stallsOver100": 69,
+      "internalFrames": {
+        "1152×648": 70
+      }
+    },
+    "starts": 1,
+    "retryEdges": [],
+    "encounters": {
+      "firstRecordedRafMs": 3439.5,
+      "warmBattleMs": 6516.4,
+      "opening": {
+        "windowMs": [
+          0,
+          1200
+        ],
+        "count": 3,
+        "stallsOver50": 3,
+        "maximumMs": 316.7,
+        "atMs": 0
+      },
+      "reinforcements": {
+        "windowMs": [
+          4700,
+          6500
+        ],
+        "count": 4,
+        "stallsOver50": 4,
+        "maximumMs": 400,
+        "atMs": 6133.1
+      },
+      "boss": {
+        "windowMs": [
+          9800,
+          10600
+        ],
+        "count": 2,
+        "stallsOver50": 2,
+        "maximumMs": 583.4,
+        "atMs": 10483
+      }
+    }
+  },
+  "assetGate": false,
+  "eligible": false
+}

@@ -91,7 +91,9 @@ let vo=parts[0].n,to=parts[0].triangles;assert.ok(vo>0&&to>0);
 for(const a of rig)for(const p of a.geometry){parts.push({...p,vertexOffset:vo,triangleOffset:to});vo+=p.n;to+=p.triangles}
 assert.equal(vo,hero.n);assert.equal(to,hero.t);
 const header={rig,objects,parts,staticNotes:'One authored skin per hero GLB. Modular foes are engine meshes (animation palette, no imported GLB). Triangle bounds are measured, not evidence of visual clearance.'};
-if(process.argv[2]!=='--native'){
+if(process.argv[2]==='--json'){
+  console.log(JSON.stringify({objects,rig:rig.map(({name,triangles})=>({name,triangles}))}));
+}else if(process.argv[2]!=='--native'){
   for(const a of rig)console.log(a.name,a.geometry.length,a.vertices,a.triangles,'max',a.maxWeights,'total rig',a.registeredJoints,'uses',a.activeJoints.length);
   console.log(objects);process.exitCode=0;
 }else native().catch(e=>{console.error(e);process.exitCode=1});
@@ -215,7 +217,8 @@ async function native(){
   fs.mkdirSync(path.dirname(dir),{recursive:true});fs.mkdirSync(dir);
   const entry=process.argv[4]||'Legue-Of-Sm.html',digest=sha(fs.readFileSync(entry)),{launch,file}=require('./browser.cjs');
   const right=process.env.GEOMETRY_RIGHT==='1',browser=await launch();
-  const report={...header,sourceHTML:digest,clock:'rendered fixed 60Hz, no same-tick redraw',errors:[],paths:[]};
+  const sample=process.env.RPG_PROBES==='1';
+  const report={...header,sourceHTML:digest,clock:sample?'60 Hz simulation with selected draws, unsuitable for timing':'rendered fixed 60Hz, no same-tick redraw',errors:[],paths:[]};
   const save=(name,base64)=>{
     const b=Buffer.from(base64,'base64');fs.writeFileSync(path.join(dir,name),b);return sha(b)
   };
@@ -223,6 +226,14 @@ async function native(){
   try{
     const page=await browser.newPage({viewport:{width:1280,height:720},offline:true});
     await page.addInitScript(tapGL,{poseFloats:BONE_COUNT*16,frameFloats:UNIFORM_FLOATS});
+    // Only the audit context may skip presentation. Keep CPU animation, camera,
+    // all uploads and simulation live. Transform feedback runs on sampled frames.
+    if(sample)await page.addInitScript(()=>{
+      const gl=WebGL2RenderingContext.prototype;
+      for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','blitFramebuffer','clear']){
+        const draw=gl[name];gl[name]=function(...args){if(!window.skipPresentation)return draw.apply(this,args)};
+      }
+    });
     page.on('pageerror',err=>report.errors.push(String(err)));
     page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});
     page.on('request',q=>{if(/^https?:/i.test(q.url()))report.errors.push('external request')});
@@ -232,7 +243,7 @@ async function native(){
       await page.evaluate(()=>document.fonts.ready)
     };
     const step=(n=1,take=false)=>page.evaluate(async ([n,take])=>{
-      for(let i=0;i<n;i++)Legue.step(1/60);
+      for(let i=0;i<n;i++){window.skipPresentation=i<n-1;Legue.step(1/60)}
       return {s:Legue.snapshot(),beauty:take?await window.__geometryBeauty():null};
     },[n,take]);
     const staticDone=new Set(),keyOf=a=>a.kind+'-'+a.id;
@@ -273,7 +284,21 @@ async function native(){
       report.paths.push(row);console.log('NATIVE',name,frame,s.mode,s.combat.hero.move,s.combat.wave,shapes.backend);
       fs.writeFileSync(path.join(dir,'partial.json'),JSON.stringify(report,null,1));
     }
-    if(!right){
+    if(sample&&!right){
+      await start();await page.keyboard.press('Escape');await step(22);
+      await page.locator('#lobby [data-act="showcase"]').click();await step(45);
+      const photo=async(name,dx,dy,zoom)=>{
+        const x=dx>0?225:862;
+        await page.mouse.move(x,375);await page.mouse.down();
+        await page.mouse.move(x+dx,375+dy,{steps:6});await page.mouse.up();
+        if(zoom){await page.mouse.wheel(0,zoom);await page.waitForTimeout(90)}
+        const view=await step(1,true);await witness(name,view.s.renderer.frames,view.beauty);
+      };
+      await photo('front',112,0,-370);
+      await photo('back',841,35,370);
+      await start();
+    }
+    if(!right&&!sample){
       await start(true);
       for(const [n,k] of [['study-cowl',275],['study-gaze',471],['study-stance',640]]){
         const pull=await step(k-(report.paths.at(-1)?.frame||0),true);await witness(n,k,pull.beauty)
@@ -297,7 +322,7 @@ async function native(){
       const chunk=await page.evaluate(async ([from,to,take])=>{
         const rows=[];let state;
         for(let f=from;f<to;f++){
-          Legue.step(1/60);state=Legue.snapshot();
+          window.skipPresentation=!take||f!==to-1;Legue.step(1/60);state=Legue.snapshot();
           const {hero,enemies,time,combo,rage,cooldowns,wave,hitstop}=state.combat;
           rows.push([f,time,wave,hero.move,hero.phase,hero.hp,hero.x,hero.y,hero.z,combo,rage,
             cooldowns,hitstop,...enemies.map(e=>[e.hp,e.x,e.y,e.z])])

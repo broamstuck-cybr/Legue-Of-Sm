@@ -1,0 +1,13 @@
+{
+  "units": [
+    {
+      "id": "1001",
+      "role": "hero",
+      "provenance": "Original project sources · art/{atelier,bracers,plume,travel}.py at df93358. Quarantined as reference for the RPG.",
+      "files": [
+        "models/1001-Atelier.glb", "models/1001-Bracers.glb",
+        "models/1001-Plume.glb", "models/1001-Travel.glb"
+      ]
+    }
+  ]
+}
